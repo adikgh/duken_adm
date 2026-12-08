@@ -826,7 +826,6 @@
 		<a href="/clients/gift.php"><i class="fal fa-gift"></i><span><?=$w('cs:Gift')?></span><i class="far fa-angle-right"></i></a>
 		<a href="/promo/"><i class="fal fa-tags"></i><span><?=$w('cs:Promotions')?></span><i class="far fa-angle-right"></i></a>
 		<a href="/receipt/"><i class="fal fa-print"></i><span><?=$w('cs:Receipt')?></span><i class="far fa-angle-right"></i></a>
-		<? if ((!$bt_t || !empty(bt::feats($bt_t)['pickup'])) && $bt_t != 12): // Дүкенде жоқ (2026-12-08). Шақыру экраны: залдағы теледидарда «Дайын — алыңыз» нөмірлері ?><a href="/call/" target="_blank" rel="noopener"><i class="fal fa-tv"></i><span><?=t::w('Call screen (TV)', 'Шақыру экраны (ТВ)')?></span><i class="far fa-angle-right"></i></a><? endif ?>
 		<a href="/kaspi/"><i class="fal fa-credit-card"></i><span><?=t::w('xp:Payments', 'Онлайн төлемдер')?></span><i class="far fa-angle-right"></i></a>
 	</div>
 	</section>
