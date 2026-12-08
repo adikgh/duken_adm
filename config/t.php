@@ -65,16 +65,8 @@ class t {
 		}
 		$all = [
 			1 => ['kz' => 'Төленбеген', 'ru' => 'Не оплачен', 'en' => 'Unpaid', 'uz' => 'To‘lanmagan', 'ky' => 'Төлөнбөгөн'], // техникалық: төленбеген себет
-			2 => ['kz' => 'Дайын', 'ru' => 'Готов', 'en' => 'Ready', 'uz' => 'Tayyor', 'ky' => 'Даяр'],
-			3 => ['kz' => 'Жолда', 'ru' => 'В пути', 'en' => 'On the way', 'uz' => 'Yo‘lda', 'ky' => 'Жолдо'],
 			4 => ['kz' => 'Сатылды', 'ru' => 'Продано', 'en' => 'Sold', 'uz' => 'Sotildi', 'ky' => 'Сатылды'], // 013: дүкенде тек 4 мен 5
 			5 => ['kz' => 'Бас тарту', 'ru' => 'Отказ', 'en' => 'Refused', 'uz' => 'Rad etildi', 'ky' => 'Баш тартуу'],
-			6 => ['kz' => 'Алғанда бас тарту', 'ru' => 'Отказ при получении', 'en' => 'Refused on delivery', 'uz' => 'Olishda rad etildi', 'ky' => 'Алууда баш тартуу'],
-			7 => ['kz' => 'Сұрақ', 'ru' => 'Вопрос', 'en' => 'Question', 'uz' => 'Savol', 'ky' => 'Суроо'],
-			8 => ['kz' => 'Дайындалуда', 'ru' => 'Готовится', 'en' => 'Cooking', 'uz' => 'Tayyorlanmoqda', 'ky' => 'Даярдалууда'],
-			9 => ['kz' => 'Столда', 'ru' => 'На столе', 'en' => 'Served', 'uz' => 'Stolda', 'ky' => 'Столдо'],
-			10 => ['kz' => 'Сыртта бас тарту', 'ru' => 'Отказ вне', 'en' => 'Refused outside', 'uz' => 'Tashqarida rad etildi', 'ky' => 'Сыртта баш тартуу'],
-			11 => ['kz' => 'Курьер тағайындалды', 'ru' => 'Курьер назначен', 'en' => 'Courier assigned', 'uz' => 'Kuryer tayinlandi', 'ky' => 'Курьер дайындалды'],
 		];
 		$def = isset($all[$id]) ? $all[$id] : null;
 		$lang = self::lang();
