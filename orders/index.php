@@ -344,7 +344,7 @@
 				<div class="">
 					<select name="status" class="on_sort_status">
 						<option data-id="" value=""><?=t::w('Status: all', 'Барлық статус')?></option>
-						<? $orders_status = db::query("select * from retail_orders_status order by number asc"); ?>
+						<? $orders_status = db::query("select * from retail_orders_status where id in (4, 5) order by number asc"); // дүкен (013): Сатылды, Бас тарту ?>
 						<? while ($orders_status_d = mysqli_fetch_assoc($orders_status)): ?>
 							<? if (trim($orders_status_d['name_ru']) == 'Вопрос' && $f_status != $orders_status_d['id']) continue; // базада қалады, тізімде шықпайды ?>
 							<option data-id="<?=$orders_status_d['id']?>" data-clr="<?=htmlspecialchars((string)($st_colors[trim($orders_status_d['name_ru'])] ?? $orders_status_d['clr']))?>" <?=($f_status == $orders_status_d['id']?'selected':'')?> value="" ><?=t::w('st:'.trim($orders_status_d['name_ru']), $orders_status_d['name_kz'] ?: $orders_status_d['name_ru'])?></option>

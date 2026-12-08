@@ -161,7 +161,7 @@
       if (@$user_right['positions_id'] == 3) { echo 'none'; exit(); } // кассир admin-да статус өзгертпейді
       $old = mysqli_fetch_assoc(db::query("select order_status from retail_orders where id = '$order_id' and company_id = '".(int)$company."' limit 1"));
       $ok = mysqli_num_rows(db::query("select id from retail_orders_status where id = '$id'"));
-      if (!$old || !$ok) { echo 'none'; exit(); }
+      if (!$old || !$ok || !in_array($id, [4, 5], true)) { echo 'none'; exit(); } // дүкен (013): тек «Сатылды» мен «Бас тарту»
       $reason = mb_substr(trim(strip_tags((string)@$_POST['reason'])), 0, 255);
       if (in_array($id, [5, 6, 10]) && $reason === '') { echo 'need_reason'; exit(); } // отказ себебі міндетті
       if (in_array($id, [5, 6, 10])) { $rs = mysqli_real_escape_string(db::$connect, $reason); db::query("UPDATE `retail_orders` SET refuse_reason = '$rs' WHERE id = '$order_id'"); db::query("INSERT INTO `retail_orders_log` (order_id, field, old_value, new_value, user_id, ins_dt) VALUES ('$order_id', 'refuse_reason', NULL, '$rs', '".(int)@$user_id."', '".date('Y-m-d H:i:s')."')"); }

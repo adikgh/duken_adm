@@ -13,12 +13,13 @@
 	<tbody>
 	<? foreach ($o_rows as $o): $oid = (int)$o['id']; $is_draft = ($o['number'] === null || $o['number'] === '');
 		$rt = (int)@$o_ret[$oid]['t']; $db = (int)@$o['debt_sum']; $os = (int)$o['order_status'];
-		// күйі: қалдырылған / бас тартылды / қайтарылды / жартылай / қарыз / төленді
+		// күйі: қалдырылған / бас тарту / қайтарылды / жартылай / қарыз / сатылды (статус тек 4 не 5, 013)
 		if ($is_draft || !$o['paid']) $bd = ['sl_b_w', t::w('sale:Parked', 'Қалдырылған')];
-		elseif ($os == 5 || ($rt && $rt >= (int)$o['total'])) $bd = ['sl_b_r', t::w('sale:Returned', 'Қайтарылды')];
+		elseif ($os == 5) $bd = ['sl_b_r', t::w('sale:Refused', 'Бас тарту')];
+		elseif ($rt && $rt >= (int)$o['total']) $bd = ['sl_b_r', t::w('sale:Returned', 'Қайтарылды')];
 		elseif ($rt) $bd = ['sl_b_p', t::w('sale:Partial return', 'Жартылай')];
 		elseif ($db) $bd = ['sl_b_d', t::w('sale:Debt', 'Қарыз').' '.$lm($db)];
-		else $bd = ['sl_b_ok', t::w('sale:Paid', 'Төленді')];
+		else $bd = ['sl_b_ok', t::w('sale:Sold', 'Сатылды')];
 		// төлем: аралас болса бөліктері
 		$pm = (string)$o['payment_method'];
 		if ($pm == 'mixed' || $pm == 'mix') { $pp = []; foreach ($pm_short as $k => $n) if ((int)@$o['pay_'.$k] > 0) $pp[] = $n.' '.$lm($o['pay_'.$k]); $pm_t = implode(' · ', $pp); }

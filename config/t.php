@@ -64,10 +64,10 @@ class t {
 			if ($q) while ($r = mysqli_fetch_assoc($q)) self::$st[(int)$r['id']] = trim((string)$r['name_ru']);
 		}
 		$all = [
-			1 => ['kz' => 'Жаңа', 'ru' => 'Новый', 'en' => 'New', 'uz' => 'Yangi', 'ky' => 'Жаңы'],
+			1 => ['kz' => 'Төленбеген', 'ru' => 'Не оплачен', 'en' => 'Unpaid', 'uz' => 'To‘lanmagan', 'ky' => 'Төлөнбөгөн'], // техникалық: төленбеген себет
 			2 => ['kz' => 'Дайын', 'ru' => 'Готов', 'en' => 'Ready', 'uz' => 'Tayyor', 'ky' => 'Даяр'],
 			3 => ['kz' => 'Жолда', 'ru' => 'В пути', 'en' => 'On the way', 'uz' => 'Yo‘lda', 'ky' => 'Жолдо'],
-			4 => ['kz' => 'Аяқталды', 'ru' => 'Завершён', 'en' => 'Completed', 'uz' => 'Yakunlandi', 'ky' => 'Аякталды'],
+			4 => ['kz' => 'Сатылды', 'ru' => 'Продано', 'en' => 'Sold', 'uz' => 'Sotildi', 'ky' => 'Сатылды'], // 013: дүкенде тек 4 мен 5
 			5 => ['kz' => 'Бас тарту', 'ru' => 'Отказ', 'en' => 'Refused', 'uz' => 'Rad etildi', 'ky' => 'Баш тартуу'],
 			6 => ['kz' => 'Алғанда бас тарту', 'ru' => 'Отказ при получении', 'en' => 'Refused on delivery', 'uz' => 'Olishda rad etildi', 'ky' => 'Алууда баш тартуу'],
 			7 => ['kz' => 'Сұрақ', 'ru' => 'Вопрос', 'en' => 'Question', 'uz' => 'Savol', 'ky' => 'Суроо'],
