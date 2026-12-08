@@ -152,6 +152,8 @@
 									<!-- телефондағы төменгі мәзір үшін -->
 									<a class="mp_topi mp_dd_m <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/"><i class="fal fa-utensils"></i><span><?=t::w('Dishes', 'Тағамдар')?></span></a>
 								</div>
+								<!-- Склад (Duken, 2026-12-08): тауар қалдығы, приемка, ауыстыру, списание, түгендеу -->
+								<a class="mp_topi <?=($menu_name=='stock'?'mp_topi_act':'')?>" href="/stock/"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span></a>
 								<!-- Закуп: накладнойлар бөлімі (тек осы жерде) -->
 								<a class="mp_topi <?=($menu_name=='waybill'?'mp_topi_act':'')?>" href="/waybill/"><i class="fal fa-shopping-basket"></i><span><?=t::w('Purchases', 'Закуп')?></span><?=$wbm_b($wbm['neg'], 'Минустағы шикізат')?></a>
 								<!-- <a class="mp_topi <?=($menu_name=='opiu'?'mp_topi_act':'')?>" href="/opiu/?time=<?=$time_sort?>">Есеп</a> -->

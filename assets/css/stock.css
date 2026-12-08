@@ -1,0 +1,18 @@
+/* Склад бөлімі (Berik Duken): waybill.css үстіне аз ғана қосымша */
+.stk_tabs .wb_tab{ height: 40px; padding: 0 14px; }
+.stk_add{ position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stk_search{ width: 340px; max-width: 100%; height: 42px; }
+.stk_add .wb_btn{ height: 42px; }
+.stk_drop{ position: absolute; top: 46px; left: 0; z-index: 50; width: 420px; max-width: 90vw; max-height: 340px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--sh); padding: 4px; }
+.stk_drop_i{ display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+.stk_drop_i span{ flex: 0 0 auto; font-size: 12px; font-weight: 600; color: var(--mut); }
+.stk_drop_i:hover, .stk_drop_act{ background: #e3f5ec; }
+.stk_drop_e{ padding: 12px; font-size: 13px; font-weight: 600; color: var(--mut); }
+.stk_min{ height: 38px; max-width: 120px; }
+.stk_saved{ border-color: var(--g); }
+.stk_s{ font-weight: 600; }
+@media (max-width: 768px){
+	.stk_search{ width: 100%; }
+	.stk_drop{ width: 100%; }
+	.stk_min{ max-width: none; }
+}
