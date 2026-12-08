@@ -78,7 +78,6 @@ return [
 	'cs:Telegram group' => ['Telegram тобы', 'Telegram group', 'Telegram guruhi', 'Telegram тобу', 'Группа Telegram'],
 	'cs:Connected' => ['Қосылған', 'Connected', 'Ulangan', 'Туташкан', 'Подключена'],
 	'cs:lead_c_pos' => ['Кассир не көреді: төлем түрлері, чек, батырмалар.', 'What the cashier sees: payment types, receipt, buttons.', 'Kassir nimani ko‘radi: to‘lov turlari, chek, tugmalar.', 'Кассир эмнени көрөт: төлөм түрлөрү, чек, баскычтар.', 'Что видит кассир: способы оплаты, чек, кнопки.'],
-	'cs:lead_c_pay' => ['Клиент мәзірден тапсырыс бергенде Kaspi арқылы қалай төлейді.', 'How a customer pays with Kaspi when ordering from the menu.', 'Mijoz menyudan buyurtma berganda Kaspi orqali qanday to‘laydi.', 'Кардар менюдан буйрутма бергенде Kaspi аркылуу кантип төлөйт.', 'Как клиент платит через Kaspi при заказе из меню.'],
 	'cs:lead_c_tg' => ['Жаңа тапсырыс қай Telegram тобына барады.', 'Which Telegram group gets new orders.', 'Yangi buyurtma qaysi Telegram guruhiga boradi.', 'Жаңы буйрутма кайсы Telegram тобуна барат.', 'В какую группу Telegram приходят новые заказы.'],
 	'cs:Point receipt' => ['Осы точканың чегі', 'Receipt of this location', 'Shu nuqtaning cheki', 'Ушул точканын чеги', 'Чек этой точки'],
 	'cs:More' => ['Қосымша', 'More', 'Qo‘shimcha', 'Кошумча', 'Дополнительно'],

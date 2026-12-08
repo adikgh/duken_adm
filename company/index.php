@@ -66,15 +66,6 @@
 				if ($has('multi_cart')) $set[] = "multi_cart = '".$sw('multi_cart')."'";
 				if ($has('multi_cart') && $has('multi_cart_max') && isset($_POST['multi_cart_max'])) $set[] = "multi_cart_max = '".max(2, min(15, (int)$_POST['multi_cart_max']))."'";
 			// Telegram (chat_send, chat_id) — тек dev өзгертеді, мұнда сақталмайды
-			} elseif ($sec == 'xpay') {
-				// Kaspi онлайн төлем: тек төлем түрлері мен предоплата сомасы (кілт, касса аты — dev панелінде)
-				if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_xpay'")) && mysqli_num_rows(db::query("select company_id from company_xpay where company_id = '$cmp'"))) {
-					$pre = max(0, min(1000000, (int)preg_replace('/\D+/', '', (string)@$_POST['prepay_sum'])));
-					$ap = $sw('allow_prepay'); $af = $sw('allow_full'); $al = $sw('allow_later');
-					if ($ap && !$pre) $err = t::w('xp:Need prepay', 'Предоплата сомасын жазыңыз.');
-					elseif (!$ap && !$af && !$al) $err = t::w('xp:Need option', 'Кемінде бір төлем түрін қосыңыз.');
-					else db::query("update company_xpay set prepay_sum = '$pre', allow_prepay = '$ap', allow_full = '$af', allow_later = '$al', upd_dt = now() where company_id = '$cmp'");
-				}
 			} elseif ($sec == 'branches') {
 				// 2026-12-05: точка бойынша бөлек мәзір, ортақ шығынды бөлу (ОПиУ)
 				if ($has('branch_menu')) $set[] = "branch_menu = '".$sw('branch_menu')."'";
@@ -163,8 +154,6 @@
 	if ($err) $msg = $err;
 
 	$c = $cmp ? mysqli_fetch_assoc(db::query("select * from company where id = '$cmp'")) : null;
-	$xp = ($cmp && mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_xpay'"))) ? mysqli_fetch_assoc(db::query("select * from company_xpay where company_id = '$cmp'")) : null;
-	$xp_on = $xp && (int)$xp['is_on'] && $xp['api_key'] !== '';
 	$branches = [];
 	if ($c) { $q = db::query("select * from company_branch where company_id = '$cmp' order by number is null, number, id"); while ($q && $r = mysqli_fetch_assoc($q)) $branches[] = $r; }
 	// 2026-12-07: бір точкалы компанияда «точка» бөлінбейді: төлем мен чек — Касса табында.
@@ -254,7 +243,7 @@
 
 	<? if ($msg): ?><div class="lc_msg cmp_msg<?=($err ? ' cmp_msg_err' : '')?>"><?=$h($msg)?></div><? endif ?>
 
-	<nav class="cmp_cats"><a href="#c_main"><i class="fal fa-building"></i><?=t::w('xp:cat Main', 'Негізгі')?></a><? if ($multi): ?><a href="#branches"><i class="fal fa-store"></i><?=$h(bt::w('bt:Point'))?></a><? endif ?><a href="#c_pos"><i class="fal fa-cash-register"></i><?=$w('cs:Cashbox')?></a><a href="#c_pay"><i class="fal fa-credit-card"></i><?=t::w('xp:cat Pay', 'Онлайн төлем')?></a><a href="#c_tg"><i class="fal fa-bell"></i><?=t::w('xp:cat Notify', 'Хабарламалар')?></a><a href="#c_other"><i class="fal fa-sliders-h"></i><?=$w('cs:Other settings')?></a></nav>
+	<nav class="cmp_cats"><a href="#c_main"><i class="fal fa-building"></i><?=t::w('xp:cat Main', 'Негізгі')?></a><? if ($multi): ?><a href="#branches"><i class="fal fa-store"></i><?=$h(bt::w('bt:Point'))?></a><? endif ?><a href="#c_pos"><i class="fal fa-cash-register"></i><?=$w('cs:Cashbox')?></a><a href="#c_tg"><i class="fal fa-bell"></i><?=t::w('xp:cat Notify', 'Хабарламалар')?></a><a href="#c_other"><i class="fal fa-sliders-h"></i><?=$w('cs:Other settings')?></a></nav>
 
 	<? $bs_br = $multi && bt::bs_ok(); // 2+ точка: авто чек, Kaspi Red, бірнеше тапсырыс — әр точкада ?>
 
@@ -531,34 +520,6 @@
 
 	</section>
 
-	<section class="cmp_tab" data-tab="c_pay">
-	<div class="cmp_h2" id="c_pay"><i class="fal fa-credit-card"></i> <?=t::w('xp:cat Pay', 'Онлайн төлем')?></div>
-	<p class="cmp_lead"><?=$w('cs:lead_c_pay')?></p>
-	<div class="cmp_grid">
-		<? if ($xp_on): ?>
-		<?=$form('xpay')?>
-			<div class="cl_box_h"><div><i class="fal fa-credit-card"></i> Kaspi</div><a class="cmp_lnk" href="/kaspi/"><?=t::w('xp:Payments', 'Онлайн төлемдер')?> <i class="far fa-angle-right"></i></a></div>
-			<div class="lc_body">
-				<?=$swh('allow_prepay', (int)$xp['allow_prepay'], t::w('xp:Prepay', 'Предоплата'), t::w('xp:Prepay note', 'Клиент төмендегі соманы төлейді, қалғанын алғанда. Тек жеткізу мен өзі алып кетуге.'))?>
-				<div class="lc_row">
-					<label class="cl_lbl"><?=t::w('xp:Prepay sum', 'Предоплата сомасы')?></label>
-					<div class="lc_num lc_num_sum"><input type="number" name="prepay_sum" class="cl_inp" min="0" step="100" value="<?=(int)$xp['prepay_sum']?>"><span>тг</span></div>
-				</div>
-				<?=$swh('allow_full', (int)$xp['allow_full'], t::w('xp:Full', 'Толық төлеу'), t::w('xp:Full note', 'Клиент бүкіл соманы бірден төлейді.'))?>
-				<?=$swh('allow_later', (int)$xp['allow_later'], t::w('xp:Later', 'Алғанда төлеу (Kaspi-сіз)'), t::w('xp:Later note', 'Өшік болса, тапсырыс төлемсіз берілмейді.'))?>
-			</div>
-			<?=$save?>
-		</form>
-		<? else: ?>
-		<div class="cl_box lc_set cmp_box">
-			<div class="cl_box_h"><div><i class="fal fa-credit-card"></i> Kaspi</div></div>
-			<div class="lc_body"><div class="cl_small"><?=t::w('xp:Not connected', 'Мәзірден Kaspi арқылы онлайн төлем әлі қосылмаған. Қосу үшін бізге жазыңыз.')?></div></div>
-		</div>
-		<? endif ?>
-	</div>
-
-	</section>
-
 	<section class="cmp_tab" data-tab="c_tg">
 	<div class="cmp_h2" id="c_tg"><i class="fal fa-bell"></i> <?=t::w('xp:cat Notify', 'Хабарламалар')?></div>
 	<p class="cmp_lead"><?=$w('cs:lead_c_tg')?></p>
@@ -592,7 +553,6 @@
 		<a href="/clients/gift.php"><i class="fal fa-gift"></i><span><?=$w('cs:Gift')?></span><i class="far fa-angle-right"></i></a>
 		<a href="/promo/"><i class="fal fa-tags"></i><span><?=$w('cs:Promotions')?></span><i class="far fa-angle-right"></i></a>
 		<a href="/receipt/"><i class="fal fa-print"></i><span><?=$w('cs:Receipt')?></span><i class="far fa-angle-right"></i></a>
-		<a href="/kaspi/"><i class="fal fa-credit-card"></i><span><?=t::w('xp:Payments', 'Онлайн төлемдер')?></span><i class="far fa-angle-right"></i></a>
 	</div>
 	</section>
 
