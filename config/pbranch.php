@@ -45,7 +45,7 @@
 		}
 		public static function name($b) { return $b && isset(self::$list[(int)$b]) ? self::$list[(int)$b] : t::w('All branches', 'Барлық точка'); }
 
-		// Тағамды басқа точкаға көшіру: атау, сипаттама, фото, түрі, граммовка (product_item), сет құрамы (product_set_item).
+		// Тағамды басқа точкаға көшіру: атау, сипаттама, фото, түрі, сет құрамы (product_set_item).
 		// $cat: жаңа санат id (null = сол санат), $pmap: бұрын көшірілген тағамдар (ескі id => жаңа id), сет ішіндегілерді соған бұрады.
 		public static function copy_product($company, $id, $br, $cat = null, $pmap = []) {
 			$company = (int)$company; $id = (int)$id; $br = (int)$br;
@@ -62,12 +62,11 @@
 			}
 			if (!db::query("insert into product (".implode(',', $cols).") values (".implode(',', $vals).")")) return 0;
 			$nid = (int)mysqli_insert_id(db::$connect);
-			db::query("insert into product_item (product_id, comp_id, quantity) select '$nid', comp_id, quantity from product_item where product_id = '$id'");
-			$sq = db::query("select product_id, comp_id, quantity from product_set_item where set_id = '$id'");
+			$sq = db::query("select product_id, quantity from product_set_item where set_id = '$id' and product_id is not null");
 			while ($sq && $s = mysqli_fetch_assoc($sq)) {
 				$pid = $s['product_id'] === null ? null : (int)$s['product_id'];
 				if ($pid && isset($pmap[$pid])) $pid = $pmap[$pid];
-				db::query("insert into product_set_item (set_id, product_id, comp_id, quantity) values ('$nid', ".($pid ? "'$pid'" : 'NULL').", ".($s['comp_id'] === null ? 'NULL' : "'".(int)$s['comp_id']."'").", '".(float)$s['quantity']."')");
+				db::query("insert into product_set_item (set_id, product_id, quantity) values ('$nid', '$pid', '".(float)$s['quantity']."')");
 			}
 			if (mysqli_num_rows(db::query("show tables like 'product_img'"))) {
 				$ic = [];

@@ -140,23 +140,19 @@
 		}
 	}
 
-	// ---------- Себес (Тағамдар ▸ Себес): бір данасының азық-түлік құны ----------
+	// ---------- Себес: бір данасының сатып алу бағасы (product.cost_price, қоймаға кіріс кезінде жаңарады) ----------
 	$cost_on = false; $no_cost = 0;
-	if ($items) {
-		@include_once "../products/cost/lib.php";
-		if (class_exists('cost') && cost::ready()) {
-			$cost_on = true;
-			$comps = cost::comps($company);
-			$dishes = cost::dishes($company, $comps);
-			$sets = cost::sets($company, $comps, $dishes);
-			$k4 = []; if (fun::has_col('product', 'kind')) { $q4 = db::query("select id from product where company_id = '".(int)$company."' and kind = 4"); while ($q4 && $r4 = mysqli_fetch_row($q4)) $k4[(int)$r4[0]] = 1; }
-			foreach ($items as $id => $it) {
-				if ($it['zero'] || isset($k4[$id])) continue; // қатысы жоқ (доплата, пакет): себес / маржа есептелмейді
-				$u = isset($sets[$id]) ? $sets[$id]['cost'] : (isset($dishes[$id]) ? $dishes[$id] : null);
-				if ($u === null || $u <= 0) { $no_cost++; continue; }
-				$items[$id]['cost'] = $u * $it['qty'];
-				$items[$id]['mrg'] = $it['rev'] - $u * $it['qty'];
-			}
+	if ($items && fun::has_col('product', 'cost_price')) {
+		$cost_on = true;
+		$cp = [];
+		$q = db::query("select id, cost_price from product where company_id = '".(int)$company."' and id in (".implode(',', array_map('intval', array_keys($items))).")");
+		while ($q && $r = mysqli_fetch_assoc($q)) $cp[(int)$r['id']] = (float)$r['cost_price'];
+		foreach ($items as $id => $it) {
+			if ($it['zero']) continue;
+			$u = $cp[$id] ?? 0;
+			if ($u <= 0) { $no_cost++; continue; }
+			$items[$id]['cost'] = $u * $it['qty'];
+			$items[$id]['mrg'] = $it['rev'] - $u * $it['qty'];
 		}
 	}
 
@@ -247,7 +243,7 @@
 		<? elseif (!$sold_cnt): ?>
 			<div class="st_card st_empty"><?=abc_h('No sales in this period.')?></div>
 		<? elseif ($by == 'mrg' && !$cost_on): ?>
-			<div class="st_card st_empty"><?=abc_h('Margin needs the cost sheet. Fill in Dishes ▸ Cost sheet.')?></div>
+			<div class="st_card st_empty"><?=abc_h('Margin needs the cost price. Receive goods in Stock to fill it in.')?></div>
 		<? else: ?>
 
 		<!-- жалпы -->
@@ -265,7 +261,7 @@
 			<div class="st_kpi">
 				<div class="st_kpi_h"><i class="fal fa-calculator"></i><?=abc_h('Food cost')?></div>
 				<div class="st_kpi_v"><?=$cost_on ? abc_money($tot['cost']) : '—'?></div>
-				<div class="st_kpi_s"><?=$cost_on && $tot['rev'] ? abc_h('food cost').': '.abc_pct($tot['cost'] / max(1, $tot['rev'] - array_sum(array_map(function ($r) { return $r['mrg'] === null ? $r['rev'] : 0; }, $rows))) * 100) : abc_h('cost sheet is not filled')?></div>
+				<div class="st_kpi_s"><?=$cost_on && $tot['rev'] ? abc_h('food cost').': '.abc_pct($tot['cost'] / max(1, $tot['rev'] - array_sum(array_map(function ($r) { return $r['mrg'] === null ? $r['rev'] : 0; }, $rows))) * 100) : abc_h('cost price is not filled')?></div>
 			</div>
 			<div class="st_kpi">
 				<div class="st_kpi_h"><i class="fal fa-coins"></i><?=abc_h('Margin')?></div>

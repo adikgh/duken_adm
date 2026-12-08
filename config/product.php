@@ -98,13 +98,6 @@
 		
 
 
-		// product comp
-		public static function comp($id) {
-			$sql = db::query("select * from product_comp where id = '$id'");
-			return mysqli_fetch_array($sql);
-		}
-
-
 		// product item
 		public static function pr_item($id) {
 			$sql = db::query("select * from product_item where id = '$id'");

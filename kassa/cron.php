@@ -10,9 +10,9 @@
 	include_once "ksnap_lib.php";
 	$done = array_merge(isset($ksnap_done) ? $ksnap_done : [], ksnap::auto());
 
-	// Қойма: сатылымнан шикізат азаюы (waybill/lib.php → wb::auto_all), қалдық бетін ешкім ашпаса да
+	// Қойма: қауіпсіздік торы — соңғы 2 күннің тапсырыстары бойынша тауар қалдығын түзейді (stk::reconcile), қалдық бетін ешкім ашпаса да
 	$wb_done = [];
-	if ((include_once "../waybill/lib.php") && class_exists('wb', false)) $wb_done = wb::auto_all();
+	if (class_exists('stk')) foreach (stk::all("select id from company") as $c_) { stk::reconcile((int)$c_['id']); $wb_done[] = (int)$c_['id']; }
 
 	if (!$cli) header('Content-Type: text/plain; charset=utf-8');
 	echo date('Y-m-d H:i:s').' ok'.($done ? ' · жабылды: '.implode(', ', $done) : ' · жабатын күн жоқ').' · қойма: '.count($wb_done).' компания'."\n";

@@ -58,44 +58,6 @@
 		}
 		exit(json_encode(['ok' => 1, 'n' => $n], JSON_UNESCAPED_UNICODE));
 	}
-	// Тағам түрі (products/cost2/kind.php): k = 1 сет, 2 тағам, 3 тікелей шикізат, 4 қатысы жоқ, бос = белгісіз; ids = JSON (жаппай).
-	// Ескі v: 1 = сет, 0 = позиция (тағам). product.is_set синхрон қалады. Қолмен қойылған — ЖИ қайта өзгертпейді.
-	if (isset($_GET['kind'])) {
-		if (!$user_id || !$company || !fun::has_col('product', 'is_set')) exit('error');
-		require_once __DIR__.'/cost2/kind.php';
-		$cmp = (int)$company; $ids = json_decode((string)@$_POST['ids'], true); if (!is_array($ids)) $ids = [(int)@$_POST['id']];
-		if (isset($_POST['k'])) $k = (string)$_POST['k']; else { $v = (string)@$_POST['v']; $k = $v === '' ? '' : ((int)$v ? 1 : 2); }
-		pkind::set($cmp, $ids, $k === '' ? null : (int)$k, 'user');
-		// тікелей шикізат: атауы бойынша бір кандидат табылса — өзі байланады (граммовкасы бос болса)
-		if ((string)$k === '3' && count($ids) == 1) pkind::goods_auto($cmp, $ids[0]);
-		exit('yes');
-	}
-	// Құрам (product_comp) / шикізат (product_raw): қосу және өзгерту
-	$cr_act = null;
-	foreach (['comp_add', 'raw_add', 'comp_upd', 'raw_upd'] as $k) if (isset($_GET[$k])) $cr_act = $k;
-	if ($cr_act) {
-		if (!$user_id) exit('error');
-		$tbl = strpos($cr_act, 'comp') === 0 ? 'product_comp' : 'product_raw';
-		$upd = substr($cr_act, -3) == 'upd';
-		$cmp = (int)$company;
-		$id = (int)@$_POST['id'];
-		$name = trim(strip_tags((string)@$_POST['name']));
-		if ($name === '') exit('empty');
-		$name = mysqli_real_escape_string(db::$connect, mb_substr($name, 0, 255));
-		$price = (int)preg_replace('/\D+/', '', (string)@$_POST['price']);
-		try {
-			if ($upd && !mysqli_num_rows(db::query("select id from $tbl where id = '$id' and company_id = '$cmp'"))) exit('error');
-			if (mysqli_num_rows(db::query("select id from $tbl where company_id = '$cmp' and (name_kz = '$name' or name_ru = '$name')".($upd ? " and id <> '$id'" : "")." limit 1"))) exit('exists');
-			$unit = null;
-			if (fun::has_col($tbl, 'unit')) {
-				$u = mysqli_real_escape_string(db::$connect, fun::unit_norm(strip_tags((string)@$_POST['unit'])));
-				$unit = $u !== '' ? "'$u'" : "NULL";
-			}
-			if ($upd) $q = db::query("update $tbl set name_kz = '$name', name_ru = '$name', price = '$price'".($unit !== null ? ", unit = $unit" : "").", ubd_dt = NOW() where id = '$id' and company_id = '$cmp'");
-			else $q = db::query("insert into $tbl (company_id, name_kz, name_ru, price".($unit !== null ? ", unit" : "").") values ('$cmp', '$name', '$name', '$price'".($unit !== null ? ", $unit" : "").")");
-			exit($q ? 'yes' : 'error');
-		} catch (Throwable $e) { exit('error'); }
-	}
 
 
 	// 
@@ -164,8 +126,6 @@
          	if ($price) $sql = db::query("UPDATE `product` SET `price`='$price' WHERE `id`='$id'");
          	if ($pbr_id) db::query("UPDATE `product` SET `branch_id`='$pbr_id' WHERE `id`='$id'");
 
-			// атауы доплата / пакет / сервис … болса — «Қатысы жоқ» (products/cost2/kind.php)
-			if (is_file(__DIR__.'/cost2/kind.php')) { require_once __DIR__.'/cost2/kind.php'; pkind::apply_rule($company, [$id]); }
 			echo 'yes';
 		} else echo 'error';
 

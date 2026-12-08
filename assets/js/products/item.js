@@ -76,13 +76,6 @@ $(document).ready(function() {
 
 
 	
-	$(document).on('click', '.comp_sel', function(){
-		$('.pitem_add').attr('data-comp', $(this).attr('data-id'));
-	})
-
-
-
-
 	// add product
 	$(document).on('click', '.pitem_add_pop', function(){
 		$('.pitem_add_block').addClass('pop_bl_act');
@@ -93,29 +86,6 @@ $(document).ready(function() {
 		$('#html').removeClass('ovr_h');
 	})
 	$(document).on('click', '.pitem_img_add', function(){ $(this).siblings('.pitem_img').click() })
-	$(document).on('click', '.pitem_add', function() {
-		if ($('.pitem_add').attr('data-comp')) {
-			$.ajax({
-				url: "/products/item/get.php?pitem_add",
-				type: "POST",
-				dataType: "html",
-				data: ({
-					id: $('.pitem_add').attr('data-id'),
-					quantity: $('.pitem_quantity').attr('data-val'), 
-					comp: $('.pitem_add').attr('data-comp'),
-				}),
-				beforeSend: function(){ mess('Отправка..') },
-				error: function(data){ },
-				success: function(data){
-					if (data == 'yes') {
-						mess('Успешно')
-						$('.pop_bl').removeClass('pop_bl_act'); $('#html').removeClass('ovr_h'); ajxReload('.it_page');
-					} else mess('Ошибка!'); console.log(data);
-				},
-			})
-		} else mess('Выбери')
-	})
-
 	// pitem_btn_delete
 	$(document).on('click', '.pitem_btn_delete', function() {
 		btn = $(this)

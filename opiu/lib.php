@@ -29,7 +29,7 @@
 	// company_pnl.branch_id: 0 = бүкіл компанияның ортақ шығыны, N = тек сол точканың шығыны.
 	// Точка көрінісінде: сатылым/тапсырыс/курьер — сол точканың тапсырыстарынан; қолмен жазылғандар — точканың өзінікі
 	// + ортақ шығынның үлесі. Үлес company.cost_split бойынша: orders (тапсырыс саны, әдепкі) | sales (сатылым) | fixed (company_branch.cost_share %).
-	// «Себес продукт» (cost) ортақ жазылса — точканың өзі сатқан тағамның граммовкасы бойынша (product_raw_move sale), дерек жоқ болса сатылым үлесімен.
+	// «Себес продукт» (cost) ортақ жазылса — точканың қоймасынан сатылған тауардың құны бойынша (stock_move sale × product.cost_price), дерек жоқ болса сатылым үлесімен.
 	function rnp_col_ok($t, $c) { $q = db::query("SHOW COLUMNS FROM `$t` LIKE '$c'"); return $q && mysqli_num_rows($q) > 0; }
 	function rnp_branches($company) {
 		$b = [];
@@ -63,10 +63,15 @@
 			if (intval($r['ca'])) $ord[$r['d']] = intval($r['cb']) / intval($r['ca']);
 			if (floatval($r['sa']) > 0) $sal[$r['d']] = floatval($r['sb']) / floatval($r['sa']);
 		}
+		// «Себес продукт» үлесі: сатылған тауардың құны (stock_move sale/return × product.cost_price), қоймасы бойынша точкаға бөлінеді
 		$raw = [];
-		$q = db::query("select ".str_replace('ins_dt', 'dt', $b_ord)." as d, SUM(IF(branch_id = '$fb', -qty * price, 0)) as cb, SUM(-qty * price) as ca
-			from product_raw_move where company_id = '$company' and type = 'sale' and dt >= '$p_start' and dt < '$p_to' group by d");
-		while ($q && $r = mysqli_fetch_assoc($q)) if (floatval($r['ca']) > 0) $raw[$r['d']] = floatval($r['cb']) / floatval($r['ca']);
+		$tq = db::query("show tables like 'stock_move'");
+		if ($tq && mysqli_num_rows($tq) && rnp_col_ok('product', 'cost_price')) {
+			$q = db::query("select ".str_replace('ins_dt', 'm.ins_dt', $b_ord)." as d, SUM(IF(w.branch_id = '$fb', -m.qty * p.cost_price, 0)) as cb, SUM(-m.qty * p.cost_price) as ca
+				from stock_move m join product p on p.id = m.product_id left join stock_warehouse w on w.id = m.warehouse_id
+				where m.company_id = '$company' and m.type in ('sale', 'return') and m.ins_dt >= '$p_start' and m.ins_dt < '$p_to' group by d");
+			while ($q && $r = mysqli_fetch_assoc($q)) if (floatval($r['ca']) > 0) $raw[$r['d']] = floatval($r['cb']) / floatval($r['ca']);
+		}
 		foreach ($cols as $d) {
 			$sh[$d] = $mode == 'fixed' ? $fx : ($mode == 'sales' ? ($sal[$d] ?? $fx) : ($ord[$d] ?? $fx));
 			$cs[$d] = $raw[$d] ?? ($sal[$d] ?? $sh[$d]);

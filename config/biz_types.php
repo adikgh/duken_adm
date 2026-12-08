@@ -534,8 +534,8 @@ function bt_has($f) { return bt::has($f); }
 // 2026-12-08 (Duken): URL бөлімі => мүмкіндік. Бизнес түрінде өшік болса бет ашылмайды (код орнында, тек жасырылады).
 function bt_path_feat($path) {
 	$map = ['/orders/kitchen/' => 'kitchen', '/orders/dist/' => 'dist', '/delivery/' => 'delivery', '/qr/' => 'qr', '/tables/' => 'tables', '/hall/' => 'tables',
-		'/call/' => 'order_number_call', '/products/raw/' => 'recipes', '/products/cost/' => 'recipes', '/products/cost2/' => 'recipes', '/products/comp/' => 'recipes',
-		'/products/tpl/' => 'recipes', '/products/stop/' => 'stop_list', '/products/import/' => 'menu_ai', '/rnp/' => 'rnp'];
+		'/call/' => 'order_number_call',
+		'/products/stop/' => 'stop_list', '/products/import/' => 'menu_ai', '/rnp/' => 'rnp'];
 	$path = '/'.ltrim(str_replace('\\', '/', (string)$path), '/');
 	foreach ($map as $p => $f) if (strpos($path, $p) === 0) return $f;
 	return '';
