@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0"/> -->
 
-<title><?=htmlspecialchars((string)(@$page_title ?: (@$menu['title_'.$lang] ?: @$page_name)))?> | <?=@$site['name']?></title>
+<title><?=htmlspecialchars((string)(@$page_title ?: (@$page_name ?: @$menu['title_'.$lang])))?> | <?=@$site['name']?></title>
 <meta name="description" content="<?=@$menu['disc_'.$lang]?> <?=@$site['phone_view']?>">
 <meta name="keywords" content="<?=@$menu['keyw_'.$lang]?>">
 <meta name="theme-color" content="#0EA768">

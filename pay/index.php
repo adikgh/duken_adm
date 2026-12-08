@@ -38,7 +38,7 @@
 	elseif ($days == 0) $days_txt = t::w('Last day today', 'Бүгін соңғы күн');
 	else $days_txt = sprintf(t::w('%d days overdue', '%d күн өтті'), -$days);
 
-	$lnames = ['kassa' => t::w('Cash desks', 'Касса'), 'branch' => t::w('Branches', 'Филиал'), 'dish' => t::w('Dishes', 'Тағам'), 'order_month' => t::w('Orders per month', 'Тапсырыс / ай')];
+	$lnames = ['kassa' => t::w('Cash desks', 'Касса'), 'branch' => t::w('Branches', 'Филиал'), 'dish' => t::w('Products', 'Тауар'), 'order_month' => t::w('Orders per month', 'Тапсырыс / ай')];
 	$lim_txt = function ($n) { return (int)$n ? number_format((int)$n, 0, '.', ' ') : '∞'; };
 	$money = function ($n) { return number_format((int)$n, 0, '.', ' ') . ' ₸'; };
 

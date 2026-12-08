@@ -109,7 +109,7 @@ $(document).ready(function() {
 	$('html').on('click', '.ctg_del', function(){
 		var b = $(this), row = b.closest('.ctg_i');
 		var cnt = Number(b.attr('data-cnt'));
-		ask('Каталогты архивке жіберейік пе?' + (cnt > 0 ? '<br>Ішіндегі ' + cnt + ' тағам «Каталогсыз» тобына түседі.' : '') + '<br>Толық өшпейді.', function(){ $.ajax({
+		ask('Каталогты архивке жіберейік пе?' + (cnt > 0 ? '<br>Ішіндегі ' + cnt + ' тауар «Каталогсыз» тобына түседі.' : '') + '<br>Толық өшпейді.', function(){ $.ajax({
 			url: '/products/catalog/get.php?delete', type: 'POST', dataType: 'html',
 			data: { id: row.attr('data-id') },
 			success: function(data){

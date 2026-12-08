@@ -55,7 +55,7 @@ $(document).ready(function() {
 	// delete
 	$('html').on('click', '.pr_delete', function() {
 		btn = $(this)
-		ask('Тағамды архивке жіберейік пе?<br>Ол толық өшпейді.', function(){ $.ajax({
+		ask('Тауарды архивке жіберейік пе?<br>Ол толық өшпейді.', function(){ $.ajax({
 			url: "/products/get.php?product_delete",
 			type: "POST",
 			dataType: "html",

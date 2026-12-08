@@ -118,7 +118,7 @@
 				<div class="lc_row">
 					<label class="cl_lbl">Кэшбэк пайызы</label>
 					<div class="lc_num"><input type="number" name="cashback_percent" class="cl_inp" min="0" max="50" step="0.5" value="<?=$fmt($cfg['percent'] ?: 1)?>"><span>%</span></div>
-					<div class="cl_small">Тапсырыс аяқталғанда клиентке тағам сомасының осынша пайызы түседі.</div>
+					<div class="cl_small">Тапсырыс аяқталғанда клиентке тауар сомасының осынша пайызы түседі.</div>
 				</div>
 
 				<? if (loyalty::steps_on()): $sl = $steps; $sl[] = ['from' => '', 'percent' => '']; $sl[] = ['from' => '', 'percent' => '']; ?>
@@ -128,7 +128,7 @@
 					<div class="lc_steps">
 						<? foreach ($sl as $i => $sv): ?>
 						<div class="lc_step">
-							<span>Тағам сомасы</span>
+							<span>Тауар сомасы</span>
 							<div class="lc_num lc_num_sum"><input type="number" name="step[<?=$i?>][from]" class="cl_inp" min="0" value="<?=$sv['from']?>" placeholder="0"></div>
 							<span>₸-дан бастап</span>
 							<i class="fal fa-arrow-right"></i>
@@ -183,7 +183,7 @@
 			<div class="cl_tr<?=($r['bad'] ? ' lc_bad' : '')?>">
 				<div class="cl_td" data-h="Күні"><?=clients::dt($r['ins_dt'])?></div>
 				<div class="cl_td cl_td_name"><? if ($r['client_id']): ?><a href="/clients/item.php?id=<?=$r['client_id']?>"><?=($r['name'] ? htmlspecialchars($r['name']) : clients::phone_view($r['phone']))?></a><? else: ?>—<? endif ?></div>
-				<div class="cl_td" data-h="Тапсырыс">#<?=htmlspecialchars($r['number'])?><?=($r['bad'] ? ' <small>отказ, кэшбэк қайтты</small>' : '')?><?=((int)$r['pay_prepay'] > 0 ? ' <small>предоплата '.clients::sum($r['pay_prepay']).'</small>' : '')?></div>
+				<div class="cl_td" data-h="Тапсырыс">#<?=htmlspecialchars($r['number'])?><?=($r['bad'] ? ' <small>бас тартылды, кэшбэк қайтты</small>' : '')?><?=((int)$r['pay_prepay'] > 0 ? ' <small>алдын ала төлем '.clients::sum($r['pay_prepay']).'</small>' : '')?></div>
 				<div class="cl_td lc_r" data-h="Сомасы"><?=clients::sum($r['full'])?></div>
 				<div class="cl_td lc_r" data-h="Кэшбэкпен"><b><?=clients::sum($r['pay_cashback'])?></b></div>
 				<div class="cl_td lc_r" data-h="Үлесі"><?=($r['full'] ? round($r['pay_cashback'] * 100 / $r['full']) : 0)?>%</div>

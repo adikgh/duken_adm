@@ -4,7 +4,7 @@
 	if (!$user_id) { header('location: /'); exit(); }
 
 	// каталогтар: компанияның өзінікі, архивтегілер шықпайды, number бойынша ретпен
-	$rec_on = fun::has_col('product_catalog', 'recommend');
+	$rec_on = false; // Duken: QR мәзір жоқ, «ұсыныс» жұлдызшасы көрсетілмейді (product_catalog.recommend бағаны қалды)
 	// санаттың мәзірдегі суреті: фото (product_catalog.img) не иконка (icon)
 	$pic_on = fun::has_col('product_catalog', 'img');
 	// эмодзи санат атауына қарай (my.duken.c food_icon-мен бірдей ереже)

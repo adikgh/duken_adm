@@ -23,6 +23,8 @@
 	function qty(v) { return String(Math.round(num(v) * 1000) / 1000); }
 	function sum(v) { return Math.round(num(v)).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₸'; }
 	function wait(btn, on) { if (btn) btn.classList.toggle('wb_btn_wait', on); }
+	function say(t) { if (window.mess) mess(esc(t)); else alert(t); }
+	function sure(q, yes) { if (window.ask) ask(q, yes); else if (confirm(q)) yes(); }
 
 	// ---------- Ең аз қалдық (Қалдықтар беті) ----------
 	page.addEventListener('change', function (e) {
@@ -30,7 +32,7 @@
 		if (!el) return;
 		api('min', { id: el.getAttribute('data-id'), v: el.value }).then(function (r) {
 			el.classList.toggle('stk_saved', !!r.ok);
-			if (!r.ok) alert(r.msg || 'Сақталмады');
+			if (!r.ok) say(r.msg || 'Сақталмады');
 			setTimeout(function () { el.classList.remove('stk_saved'); }, 1200);
 		});
 	});
@@ -41,10 +43,11 @@
 	if (doc && doc.getAttribute('data-posted') === '1') {
 		var un = doc.querySelector('.stk_unpost');
 		if (un) un.addEventListener('click', function () {
-			if (!confirm('Өткізуді болдырмау керек пе? Складтағы өзгерістер кері жазылады (журналда екеуі де қалады).')) return;
-			wait(un, true);
-			api('unpost', { id: doc.getAttribute('data-id') }).then(function (r) {
-				if (r.ok) location.reload(); else { wait(un, false); alert(r.msg); }
+			sure('Өткізуді болдырмау керек пе? Складтағы өзгерістер кері жазылады (журналда екеуі де қалады).', function () {
+				wait(un, true);
+				api('unpost', { id: doc.getAttribute('data-id') }).then(function (r) {
+					if (r.ok) location.reload(); else { wait(un, false); say(r.msg); }
+				});
 			});
 		});
 	}
@@ -167,8 +170,8 @@
 				rows.querySelectorAll('.stk_row').forEach(function (r) {
 					items.push({ pid: r.getAttribute('data-pid'), qty: r.querySelector('.stk_q').value, price: r.querySelector('.stk_p').value });
 				});
-				if (!items.length) { alert('Тауар қосыңыз'); search.focus(); return; }
-				if (post && !confirm(isCount ? 'Түгендеуді өткізу керек пе? Айырмасы складқа жазылады.' : 'Құжатты өткізу керек пе? Склад қалдығы өзгереді.')) return;
+				if (!items.length) { say('Тауар қосыңыз'); search.focus(); return; }
+				var go = function () {
 				wait(btn, true);
 				api('save', {
 					id: doc.getAttribute('data-id'), type: type, wh: whSel.value, wh2: val('.stk_f_wh2'),
@@ -178,16 +181,19 @@
 				}).then(function (r) {
 					wait(btn, false);
 					if (r.id) doc.setAttribute('data-id', r.id);
-					if (!r.ok) { alert(r.msg || 'Сақталмады'); if (r.id && String(location.search).indexOf('id=') < 0) history.replaceState(null, '', '/stock/doc.php?id=' + r.id); return; }
+					if (!r.ok) { say(r.msg || 'Сақталмады'); if (r.id && String(location.search).indexOf('id=') < 0) history.replaceState(null, '', '/stock/doc.php?id=' + r.id); return; }
 					location.href = '/stock/doc.php?id=' + r.id;
 				});
+				};
+				if (post) sure(isCount ? 'Түгендеуді өткізу керек пе? Айырмасы складқа жазылады.' : 'Құжатты өткізу керек пе? Склад қалдығы өзгереді.', go); else go();
 			});
 		});
 		var rm = doc.querySelector('.stk_remove');
 		if (rm) rm.addEventListener('click', function () {
-			if (!confirm('Жобаны өшіру керек пе?')) return;
-			wait(rm, true);
-			api('remove', { id: doc.getAttribute('data-id') }).then(function (r) { if (r.ok) location.href = r.url; else { wait(rm, false); alert(r.msg); } });
+			sure('Жобаны өшіру керек пе?', function () {
+				wait(rm, true);
+				api('remove', { id: doc.getAttribute('data-id') }).then(function (r) { if (r.ok) location.href = r.url; else { wait(rm, false); say(r.msg); } });
+			});
 		});
 		renumber();
 	}
@@ -209,13 +215,13 @@
 				cancel.classList.remove('dsp_n'); nm.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
 			}
 			if (ar) {
-				api('wh_arch', { id: ar.closest('.wb_tr').getAttribute('data-id'), v: ar.getAttribute('data-v') }).then(function (r) { if (r.ok) location.reload(); else alert(r.msg); });
+				api('wh_arch', { id: ar.closest('.wb_tr').getAttribute('data-id'), v: ar.getAttribute('data-v') }).then(function (r) { if (r.ok) location.reload(); else say(r.msg); });
 			}
 		});
 		form.querySelector('.stk_wh_save').addEventListener('click', function () {
 			var b = this; wait(b, true);
 			api('wh_save', { id: form.getAttribute('data-id'), name: nm.value, br: br.value, def: df.value }).then(function (r) {
-				wait(b, false); if (r.ok) location.reload(); else alert(r.msg);
+				wait(b, false); if (r.ok) location.reload(); else say(r.msg);
 			});
 		});
 	}
@@ -233,12 +239,12 @@
 			if (e.target.closest('.stk_sup_new')) sfOpen(0, '', '', '');
 			if (e.target.closest('.stk_sup_cancel')) sf.classList.add('dsp_n');
 			if (ed) { var tr = ed.closest('.wb_tr'); sfOpen(tr.getAttribute('data-id'), tr.getAttribute('data-name'), tr.getAttribute('data-phone'), tr.getAttribute('data-note')); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-			if (ar) api('supplier_arch', { id: ar.closest('.wb_tr').getAttribute('data-id'), v: ar.getAttribute('data-v') }).then(function (r) { if (r.ok) location.reload(); else alert(r.msg); });
+			if (ar) api('supplier_arch', { id: ar.closest('.wb_tr').getAttribute('data-id'), v: ar.getAttribute('data-v') }).then(function (r) { if (r.ok) location.reload(); else say(r.msg); });
 		});
 		sf.querySelector('.stk_sup_save').addEventListener('click', function () {
 			var b = this; wait(b, true);
 			api('supplier_save', { id: sf.getAttribute('data-id'), name: sn.value, phone: sp.value, note: so.value }).then(function (r) {
-				wait(b, false); if (r.ok) location.reload(); else alert(r.msg);
+				wait(b, false); if (r.ok) location.reload(); else say(r.msg);
 			});
 		});
 	}

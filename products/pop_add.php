@@ -3,7 +3,7 @@
       <div class="pop_bl_a product_add_back"></div>
       <div class="pop_bl_c">
          <div class="head_c">
-            <h4>Тағам қосу</h4>
+            <h4>Тауар қосу</h4>
             <div class="btn btn_dd product_add_back"><i class="fal fa-times"></i></div>
          </div>
          <div class="pop_bl_cl">

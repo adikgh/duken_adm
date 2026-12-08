@@ -445,7 +445,7 @@
 			<?=$save?>
 		</form>
 		<? if ($multi && $bid != (int)$branches[0]['id'] && !$br_used($bid)): ?>
-		<form class="cmp_del" method="post" data-ask="<?=$h(sprintf($w('cs:remove_ask'), $b['name']))?>" onsubmit="return confirm(this.getAttribute('data-ask'))">
+		<form class="cmp_del" method="post" data-ask="<?=$h(sprintf($w('cs:remove_ask'), $b['name']))?>">
 			<input type="hidden" name="csrf" value="<?=$h($_SESSION['csrf'])?>"><input type="hidden" name="sec" value="delbr"><input type="hidden" name="id" value="<?=$bid?>">
 			<small><?=$w('cs:remove_note')?></small>
 			<button type="submit" class="cmp_del_b"><i class="fal fa-trash-alt"></i> <?=$w('cs:Remove point')?></button>

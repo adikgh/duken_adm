@@ -381,14 +381,14 @@
 				<div class="st_kpi_s"><?=$prev_name?>: <?=st_money($prv_avg)?></div>
 			</div>
 			<div class="st_kpi" data-m="otk">
-				<div class="st_kpi_h"><i class="fal fa-ban"></i>Отказ</div>
+				<div class="st_kpi_h"><i class="fal fa-ban"></i>Бас тарту</div>
 				<div class="st_kpi_v"><?=st_num(@$otk['cnt'])?> <span class="st_kpi_vs"><?=st_money(@$otk['total'])?><?=(@$otk['kept'] ? ' · бізде қалды '.st_money($otk['kept']) : '')?></span></div>
 				<div class="st_kpi_s"><?=$prev_name?>: <?=st_num(@$otk_prv['cnt'])?></div>
 			</div>
 		</div>
 
 		<? if (@$future['cnt']): ?>
-			<div class="st_note"><i class="fal fa-clock"></i>Алдағы предзаказдар: <b><?=st_num($future['cnt'])?></b> заказ, <b><?=st_money($future['total'])?></b>. Олар уақыты келгенде есепке қосылады.</div>
+			<div class="st_note"><i class="fal fa-clock"></i>Алдағы тапсырыстар: <b><?=st_num($future['cnt'])?></b> тапсырыс, <b><?=st_money($future['total'])?></b>. Олар уақыты келгенде есепке қосылады.</div>
 		<? endif ?>
 		<? if ($is_current): ?>
 			<div class="st_note st_note_l">Салыстыру: <?=$prev_name?>дың осы уақытқа дейінгі бөлігімен.</div>
@@ -414,7 +414,7 @@
 							<div class="st_col_f" style="height:<?=$g_max ? max($s['total'] ? 2 : 0, round($s['total'] / $g_max * 100)) : 0?>%"></div>
 						</div>
 						<div class="st_col_l"><?=$s['label']?></div>
-						<div class="st_tip"><b><?=$s['name']?></b><span><?=st_money($s['total'])?></span><span><?=st_num($s['cnt'])?> заказ</span><span>орташа: <?=st_money($s['cnt'] ? $s['total'] / $s['cnt'] : 0)?></span><span>отказ: <?=st_num(@$s['otk'])?></span></div>
+						<div class="st_tip"><b><?=$s['name']?></b><span><?=st_money($s['total'])?></span><span><?=st_num($s['cnt'])?> сатылым</span><span>орташа: <?=st_money($s['cnt'] ? $s['total'] / $s['cnt'] : 0)?></span><span>отказ: <?=st_num(@$s['otk'])?></span></div>
 					</a>
 				<? endforeach ?>
 			</div>
@@ -523,7 +523,7 @@
 	function stKpi() {
 		var box = document.getElementById('st_kpis'), chart = document.getElementById('st_chart');
 		if (!box || !chart) return;
-		var names = {cnt: 'сатылым саны', total: '', avg: 'орташа чек', otk: 'отказ'};
+		var names = {cnt: 'сатылым саны', total: '', avg: 'орташа чек', otk: 'бас тарту'};
 		var money = {total: 1, avg: 1};
 		var best = document.getElementById('st_g_best'), bestHtml = best ? best.innerHTML : '';
 		var trend = chart.querySelector('.st_trend'), trendLg = document.querySelector('.st_trend_lg');

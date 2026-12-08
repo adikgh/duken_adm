@@ -29,7 +29,7 @@
 	$app = poswin::latest();
 	$app_meta = [];
 	if ($app && $app['ver'] !== '') $app_meta[] = str_replace('{v}', $app['ver'], $w('ka:Version {v}'));
-	if ($app && $app['size']) $app_meta[] = round($app['size'] / 1048576).' '.$w('ka:MB');
+	if ($app && $app['size']) $app_meta[] = number_format($app['size'] / 1048576, 1, ',', '').' '.$w('ka:MB');
 
 	// site setting
 	$menu_name = 'kassa_app';
@@ -58,7 +58,7 @@
 			<div class="ka_ct"><?=$h($w('ka:Windows app'))?></div>
 			<div class="ka_cd"><?=$h($w('ka:app d'))?></div>
 			<div class="ka_cf">
-				<a class="ka_btn" href="/kassa/app/dl.php" rel="noopener"><i class="far fa-arrow-to-bottom"></i> <?=$h($w('ka:Download app'))?></a>
+				<? if ($app): ?><a class="ka_btn" href="/kassa/app/dl.php" rel="noopener"><i class="far fa-arrow-to-bottom"></i> <?=$h($w('ka:Download app'))?></a><? else: ?><span class="ka_meta"><?=$h($w('ka:No app yet'))?></span><? endif ?>
 				<? if ($app_meta): ?><span class="ka_meta"><?=$h(implode(' · ', $app_meta))?></span><? endif ?>
 			</div>
 		</div>

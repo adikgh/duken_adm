@@ -163,7 +163,7 @@
                             <td><?=$km(kas::net($ka))?></td>
                         </tr>
                         <tr class="k_row_otk <?=(!$ka['o_n']?'k_row_zero':'')?>" data-k="otk">
-                            <td><?=t::w('Cancelled', 'Отказ (бас тартылған)')?></td>
+                            <td><?=t::w('Cancelled sales', 'Бас тартылған сатылымдар')?></td>
                             <td><?=$ka['o_n']?></td>
                             <td></td>
                             <td><?=$km($ka['o_sum'])?></td>

@@ -76,6 +76,12 @@ function ask(q, yes, o) {
    $(document).on('keydown.ask', function(e){ if (e.key === 'Escape') close(); if (e.key === 'Enter') { e.preventDefault(); bg.find('.ask_ok').click() } })
    setTimeout(function(){ if (inp) inp.focus().select(); else bg.find('.ask_ok').focus() }, 30)
 }
+// <form data-ask="Сұрақ">: жіберер алдында растау терезесі (onsubmit="return confirm()" орнына)
+$(document).on('submit', 'form[data-ask]', function (e) {
+   var f = this
+   e.preventDefault()
+   ask($('<i>').text(f.getAttribute('data-ask')).html(), function () { f.submit() })
+})
 // Мән сұрау (prompt() орнына): askIn('Саны', 1, function (v) { ... }, { ok: 'Сақтау', mode: 'decimal' })
 function askIn(q, val, yes, o) {
    o = $.extend({ ok: 'Сақтау', no: 'Болдырмау' }, o || {}); o.input = val == null ? '' : val

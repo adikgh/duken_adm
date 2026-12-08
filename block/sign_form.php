@@ -13,10 +13,10 @@
 			<i class="far fa-eye-slash form_icon_pass"></i>
 		</div>
 		<div class="form_im">
-			<button class="btn sg_btn sg_go" type="button"><span>Вход</span><i class="far fa-long-arrow-right"></i></button>
+			<button class="btn sg_btn sg_go" type="button"><span>Кіру</span><i class="far fa-long-arrow-right"></i></button>
 		</div>
 		<div class="form_im si_blc_bn">
-			<div class="btn btn_back3 txt_c sg_forgot">Забыл пароль?</div>
+			<div class="btn btn_back3 txt_c sg_forgot">Парольді ұмыттыңыз ба?</div>
 		</div>
 	</div>
 

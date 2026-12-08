@@ -32,7 +32,7 @@
 		where ro.client_id = '$id' and $OK group by rop.product_id order by q desc limit 8");
 
 	// Формат бойынша
-	$types = [1 => 'Жеткізу', 2 => 'Өзімен', 3 => 'Сервис', 4 => 'Кафе'];
+	$types = [1 => 'Жеткізу', 2 => 'Дүкенде'];
 	$tq = db::query("select ro.order_type t, COUNT(*) n from retail_orders ro where ro.client_id = '$id' and $OK group by ro.order_type order by n desc");
 
 	// Тапсырыстар тарихы
@@ -207,7 +207,7 @@
 
 	<div class="cl_two">
 		<div class="cl_box">
-			<div class="cl_box_h"><div>Сүйікті тағамдары</div></div>
+			<div class="cl_box_h"><div>Жиі алатын тауарлары</div></div>
 			<? $has = false; while ($t = mysqli_fetch_assoc($top)): $has = true; ?>
 				<div class="cl_li">
 					<div><?=htmlspecialchars(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode((string)($t['name_kz'] ?: ($t['name_ru'] ?: '#'.$t['product_id'])), ENT_QUOTES, 'UTF-8')))))?></div>

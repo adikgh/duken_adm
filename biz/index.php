@@ -54,7 +54,7 @@
 			<div class="wb_box_h">
 				<div class="bz_ttl"><i class="fal <?=$h($t['icon'] ?: 'fa-store')?>"></i> <?=$h($t['name_kz'])?>
 					<? if ($cur && (int)$cur['id'] === (int)$t['id']): ?><span class="wb_st wb_st_ok">Қазіргі</span><? endif ?></div>
-				<form method="post" action="/biz/"<?=(!$empty ? ' onsubmit="return confirm(\'Каталогта тауар бар. Шаблонның жоқ санаттары мен тауарлары қосылады, барлары өзгермейді. Жалғастырасыз ба?\')"' : '')?>>
+				<form method="post" action="/biz/"<?=(!$empty ? ' data-ask="Каталогта тауар бар. Шаблонның жоқ санаттары мен тауарлары қосылады, барлары өзгермейді. Жалғастырасыз ба?"' : '')?>>
 					<input type="hidden" name="csrf" value="<?=$h($_SESSION['csrf'])?>">
 					<input type="hidden" name="tpl" value="<?=(int)$t['id']?>">
 					<button type="submit" class="wb_btn wb_btn_green bz_apply"><i class="fal fa-magic"></i> Қолдану</button>
