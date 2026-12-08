@@ -16,6 +16,9 @@
 	foreach ($pos_kz as $pid => $nm) if (isset($positions[$pid])) $sorted[$pid] = $positions[$pid];
 	foreach ($positions as $pid => $p) if (!isset($sorted[$pid])) $sorted[$pid] = $p;
 	$positions = $sorted;
+	// дүкен: Раздача, Аспазшы, Курьер лауазымдары көрсетілмейді (бұрын тағайындалған қызметкер болса ғана қалады)
+	$pos_used = array_column(stk::all("select distinct positions_id from company_staff where company_id = ?", [(int)$company]), 'positions_id');
+	foreach ([8, 9, 6] as $pid) if (!in_array((string)$pid, array_map('strval', $pos_used), true)) unset($positions[$pid]);
 
 	// точкалар
 	$branches = [];

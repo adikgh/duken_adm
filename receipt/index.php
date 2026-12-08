@@ -57,7 +57,7 @@
 			<div class="cl_box rc_sec">
 				<div class="cl_box_h"><div class="rs_h">Қағаз және жазу</div></div>
 				<div class="rs_opt"><span>Чек ені</span><?=$opt('width', ['0' => 'Филиал бойынша ('.$br_w.' мм)', '80' => '80 мм', '58' => '58 мм'])?></div>
-				<div class="rs_opt"><span>Тағамдар жазуының өлшемі</span><?=$opt('font', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
+				<div class="rs_opt"><span>Тауарлар жазуының өлшемі</span><?=$opt('font', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
 				<? if ($nbr > 1 && !$rb_on): ?><div class="cl_small">Баптау компанияның барлық филиалына ортақ.</div><? endif ?>
 			</div>
 
@@ -81,17 +81,17 @@
 				</div>
 				<label class="rs_note"><span>Тақырып астындағы жазу (мекенжай, телефон, Instagram)</span><textarea name="head_text" autocomplete="off" class="cl_inp" rows="2" maxlength="300" placeholder="Мысалы: Ақтау, 12 мкр, 5 үй&#10;+7 700 000 00 00"><?=htmlspecialchars($rc['head_text'])?></textarea></label>
 				<?=$sw('show_status', 'Қайта басқанда «РАСПЕЧАТАНО · 2» / «ИЗМЕНЕНО» белгісі')?>
-				<?=$sw('show_number', 'Тапсырыс нөмірі')?>
+				<?=$sw('show_number', 'Чек нөмірі')?>
 				<?=$sw('big_number', t::w('rc:Big number', 'Нөмір өте ірі (нөмірмен шақыру үшін)'))?>
 				<?=$sw('show_date', 'Күні мен уақыты')?>
-				<?=$sw('show_additional', 'Тапсырысқа түсініктеме')?>
+				<?=$sw('show_additional', 'Чекке түсініктеме')?>
 			</div>
 
 			<div class="cl_box rc_sec">
-				<div class="cl_box_h"><div class="rs_h">Тағамдар және сома</div></div>
-				<div class="rs_opt"><span>Тағам атауы</span><?=$opt('item_lang', ['ru' => 'Орысша', 'kz' => 'Қазақша'])?></div>
-				<?=$sw('item_num', 'Тағамдарды нөмірлеу (1. 2. 3.)')?>
-				<div class="rs_opt"><span>«Предоплата» жолы</span><?=$opt('prepay', ['always' => 'Әрқашан', 'nonzero' => 'Сомасы болса', 'never' => 'Жоқ'])?></div>
+				<div class="cl_box_h"><div class="rs_h">Тауарлар және сома</div></div>
+				<div class="rs_opt"><span>Тауар атауы</span><?=$opt('item_lang', ['ru' => 'Орысша', 'kz' => 'Қазақша'])?></div>
+				<?=$sw('item_num', 'Тауарларды нөмірлеу (1. 2. 3.)')?>
+				<input type="hidden" name="prepay" value="never"><!-- дүкенде предоплата жоқ: чекте бұл жол шықпайды -->
 				<?=$sw('show_topay', '«К ОПЛАТЕ» жолы')?>
 			</div>
 
@@ -119,8 +119,8 @@
 					<div class="rc_lang"><button type="button" class="cl_btn cl_btn_light rc_lng" data-l="kz">Қазақша</button><button type="button" class="cl_btn cl_btn_light rc_lng" data-l="ru">Орысша</button></div>
 				</div>
 				<div class="rc_labels">
-					<?=$inp('l_name', 'Тағам бағаны')?><?=$inp('l_qty', 'Саны бағаны')?><?=$inp('l_sum', 'Сома бағаны')?>
-					<?=$inp('l_total', 'Жалпы')?><?=$inp('l_prepay', 'Алдын ала төлем')?>
+					<?=$inp('l_name', 'Тауар бағаны')?><?=$inp('l_qty', 'Саны бағаны')?><?=$inp('l_sum', 'Сома бағаны')?>
+					<?=$inp('l_total', 'Жалпы')?>
 					<?=$inp('l_topay', 'Төлеуге')?><?=$inp('l_client', 'Клиент бөлімі')?><?=$inp('l_ph', 'Нөмір жолы')?>
 				</div>
 			</div>

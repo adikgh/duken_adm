@@ -147,7 +147,7 @@
                     <div class="uc_uhn">
                         <div class="uc_uh_number">#</div>
                         <div class="uc_uh_name">Каталог атауы</div>
-                        <div class="uc_uh_other">Тағам саны</div>
+                        <div class="uc_uh_other">Тауар саны</div>
                         <div class="uc_uh_other">Сатылым саны</div>
                         <div class="uc_uh_other">Жалпы суммасы</div>
                         <div class="uc_uh_other">Үлесі</div>
