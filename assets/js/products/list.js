@@ -46,7 +46,9 @@
 	});
 	// сканер не Enter: бірден іздейді
 	$('.pl_q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tq); st.q = this.value.trim(); sync(); load(true); } });
-	$('.pl_cat_f').addEventListener('change', function () { st.cat = this.value; sync(); load(true); });
+	// berik_admin.js тізімді безендіреді (.bsel) де, jQuery 'change' жібереді: сондықтан jQuery арқылы тыңдаймыз
+	var onCat = function () { st.cat = $('.pl_cat_f').value; sync(); load(true); };
+	if (window.jQuery) jQuery('.pl_cat_f').on('change', onCat); else $('.pl_cat_f').addEventListener('change', onCat);
 	$$('.pl_tabs .wb_tab').forEach(function (a) {
 		a.addEventListener('click', function (e) {
 			e.preventDefault(); st.arh = a.dataset.arh;
@@ -217,6 +219,7 @@
 					if (d.cat === 'new' && r.cat) $$('.pf_cat, .pb_cat, .pl_cat_f').forEach(function (s) {
 						var o = document.createElement('option'); o.value = r.cat; o.textContent = d.cat_new.trim();
 						s.insertBefore(o, s.querySelector('option[value="new"], option[value="0"]:last-child') || null);
+						if (window.jQuery) jQuery(s).trigger('change.bsel'); // безендірілген тізім жаңарады
 					});
 					if (sb.dataset.more) { var c = f('.pf_cat').value === 'new' ? r.cat : f('.pf_cat').value, kg = d.kg; fill({ cat: c, kg: +kg }); f('.pf_name').focus(); }
 					else close();
