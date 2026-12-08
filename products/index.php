@@ -33,6 +33,7 @@
 		</div>
 		<div class="wb_range">
 			<a class="wb_btn wb_btn_light" href="/products/import.php"><i class="fal fa-file-import"></i> Импорт</a>
+			<button type="button" class="wb_btn wb_btn_light pl_gen_all" title="Сатылымдағы штрихкоды жоқ барлық тауарға ішкі EAN-13"><i class="fal fa-barcode"></i> Штрихкоды жоқтарға жасау</button>
 			<a class="wb_btn wb_btn_light pl_exp" href="/products/export.php" download><i class="fal fa-file-export"></i> Экспорт</a>
 			<button type="button" class="wb_btn wb_btn_green pl_add"><i class="fal fa-plus"></i> Тауар қосу</button>
 		</div>
@@ -70,6 +71,8 @@
 		<b class="pl_bn">0</b> <span>таңдалды</span>
 		<button type="button" class="wb_btn wb_btn_light pl_bop" data-op="cat"><i class="fal fa-folder"></i> Санат</button>
 		<button type="button" class="wb_btn wb_btn_light pl_bop" data-op="price"><i class="fal fa-tags"></i> Баға</button>
+		<button type="button" class="wb_btn wb_btn_light pl_lbl"><i class="fal fa-tags"></i> Ценник / жапсырма</button>
+		<button type="button" class="wb_btn wb_btn_light pl_gen" title="Штрихкоды жоқ таңдалған тауарларға ішкі EAN-13"><i class="fal fa-barcode"></i> Штрихкоды жоқтарға жасау</button>
 		<button type="button" class="wb_btn wb_btn_red pl_bop" data-op="arh"><i class="fal fa-archive"></i> Архивке</button>
 		<button type="button" class="wb_ic pl_bx" title="Таңдауды алып тастау"><i class="fal fa-times"></i></button>
 	</div>

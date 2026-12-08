@@ -97,6 +97,23 @@
 			setTimeout(function () { (bop === 'cat' ? $('.pb_cat') : $('.pb_v')).focus(); }, 300);
 		});
 	});
+	// Штрихкоды жоқтарға ішкі EAN-13: таңдалғандар не барлығы
+	function genBc(all) {
+		var ids = Object.keys(sel); if (!all && !ids.length) return;
+		ask(all ? 'Сатылымдағы штрихкоды жоқ барлық тауарға ішкі EAN-13 (2…) жасаймыз ба?' : ids.length + ' тауардың штрихкоды жоқтарына ішкі EAN-13 (2…) жасаймыз ба?', function () {
+			if (busy) return; busy = true;
+			post('gen_bulk', all ? { all: 1 } : { ids: JSON.stringify(ids) }).then(function (r) {
+				busy = false;
+				if (!r.ok) { msg(r.msg, 'err'); return; }
+				if (!all) sel = {};
+				msg(r.n ? 'Штрихкод жасалды: ' + r.n + ' тауар' : 'Барлық тауарда штрихкод бар', 'ok'); load(true);
+			}).catch(function () { busy = false; msg('Байланыс қатесі, қайта көріңіз', 'err'); });
+		}, { ok: 'Жасау' });
+	}
+	$('.pl_gen').addEventListener('click', function () { genBc(false); });
+	// ценник / жапсырма басу беті
+	$('.pl_lbl').addEventListener('click', function () { var ids = Object.keys(sel); if (ids.length) location.href = '/products/labels.php?ids=' + ids.join(','); });
+	$('.pl_gen_all').addEventListener('click', function () { genBc(true); });
 	function bulk(d) {
 		if (busy) return; busy = true;
 		d.ids = JSON.stringify(Object.keys(sel));

@@ -118,6 +118,23 @@
 		out(true);
 	}
 
+	// Штрихкоды жоқ тауарларға ішкі EAN-13: ids (таңдалғандар) не all = 1 (сатылымдағы барлығы)
+	if (isset($_GET['gen_bulk'])) {
+		if (!bc::ok()) out(false, ['msg' => 'Штрихкод кестесі жоқ']);
+		$all = (int)@$_POST['all'] === 1;
+		$ids = array_values(array_unique(array_filter(array_map('intval', (array)json_decode((string)@$_POST['ids'], true)))));
+		if (!$all && !$ids) out(false, ['msg' => 'Тауар таңдаңыз']);
+		if (count($ids) > 5000) out(false, ['msg' => 'Тым көп тауар (5000-ға дейін)']);
+		$sq = "select p.id from product p where p.company_id = ? and not exists (select 1 from product_barcode b where b.company_id = p.company_id and b.product_id = p.id)";
+		$todo = $all ? stk::all($sq." and ifnull(p.arh, 0) = 0 order by p.id limit 5000", [$cmp]) : stk::all($sq." and p.id in (".implode(',', $ids).") order by p.id", [$cmp]);
+		$n = 0;
+		foreach ($todo as $r) {
+			$c = bc::gen($cmp);
+			if ($c !== '' && bc::add($cmp, (int)$r['id'], $c)['ok']) $n++;
+		}
+		out(true, ['n' => $n, 'skip' => $all ? 0 : count($ids) - count($todo)]);
+	}
+
 	// Топтап өзгерту: санат, баға орнату, баға % не сомаға
 	if (isset($_GET['bulk'])) {
 		$ids = array_values(array_unique(array_filter(array_map('intval', (array)json_decode((string)@$_POST['ids'], true)))));
