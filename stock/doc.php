@@ -150,6 +150,9 @@
 			<? else: ?>
 				<div class="wb_btn wb_btn_light stk_unpost"><i class="fal fa-undo"></i> Өткізуді болдырмау</div>
 			<? endif ?>
+			<? if ($d['id'] && $items && in_array($t, ['receive', 'oprih'], true)): // кірген тауарға ценник (саны = кірген саны) ?>
+				<a class="wb_btn wb_btn_light stk_labels" href="/products/labels.php?doc=<?=(int)$d['id']?>"><i class="fal fa-tags"></i> Жапсырма басу</a>
+			<? endif ?>
 		</div>
 	</div>
 
