@@ -38,7 +38,8 @@
 	// Есеп: кезең бойынша тірі (kassa_lib.php)
 	$kc = kas::calc($company, $branch_id, $k_uid, $start_cdate, $end_cdate);
 	$ka = $kc['all'];
-	foreach (array_keys($kc['user']) as $ku) if (!isset($k_users[$ku])) { $kcu = fun::user($ku); $k_users[$ku] = $kcu ? (trim($kcu['name'].' '.$kcu['surname']) ?: '#'.$ku) : '#'.$ku; }
+	foreach ($kc as $kg => $kx) if ($kg != 'all') foreach ($kx as $kk => $kr) if (!array_filter($kr)) unset($kc[$kg][$kk]); // бос жолдар шықпайды
+	foreach (array_keys($kc['user']) as $ku) if ($ku && !isset($k_users[$ku])) { $kcu = fun::user($ku); $k_users[$ku] = $kcu ? (trim($kcu['name'].' '.$kcu['surname']) ?: '#'.$ku) : '#'.$ku; }
 
 	// Сақталған күндік сурет (06:00, ksnap_lib.php): белгі және сақталғаннан кейін өзгеріс болды ма
 	$k_today = ksnap::today();
