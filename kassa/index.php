@@ -8,14 +8,6 @@
 
 
 
-    $cashbox = db::query("select * from report_1 where paid = 0 and company_id = '$company' order by id desc limit 1");
-	if (mysqli_num_rows($cashbox)) {
-		$cashbox_d = mysqli_fetch_assoc($cashbox);
-		$cashbox_id = $cashbox_d['id'];
-	} else {
-		$cashbox_id = (mysqli_fetch_assoc(db::query("SELECT * FROM `report_1` order by id desc")))['id'] + 1;
-		$ins = db::query("INSERT INTO `report_1`(`id`, `user_id`, `company_id`) VALUES ('$cashbox_id', '$user_id', '$company')");
-	}
 
 	include_once "ksnap_lib.php";
     
