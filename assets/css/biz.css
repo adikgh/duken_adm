@@ -1,0 +1,14 @@
+/* Бизнес түрі (шаблон) беті: /biz/. Негізгі класстар stock.css-тен (wb_*) */
+.bz_ttl{ display: flex; align-items: center; gap: 10px; }
+.bz_ttl i{ color: var(--g); }
+.bz_cur{ outline: 2px solid var(--g); }
+.bz_msg{ font-weight: 600; }
+.bz_msg a{ margin-left: 8px; color: var(--b); text-decoration: underline; }
+.bz_ok{ background: #e3f5ec; color: #0b6b44; }
+.bz_err{ background: #fdecec; color: #b42318; }
+.bz_det{ margin-top: 12px; }
+.bz_det summary{ cursor: pointer; font-weight: 600; color: var(--b); }
+.bz_cat{ margin: 14px 0 4px; font-size: 13px; font-weight: 600; color: var(--mut); }
+.bz_tbl{ box-shadow: none; padding: 0; margin: 0; }
+.bz_chips{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bz_chips span{ padding: 4px 10px; border-radius: 999px; background: #f2f4f1; font-size: 12px; font-weight: 600; }

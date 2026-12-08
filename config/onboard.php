@@ -4,7 +4,7 @@
 // Мәтіндер: config/onboard_words.php → site_word-қа 5 тілде өзі жазылады (бар сөз өзгермейді).
 class onboard {
 
-	const VER = 'ob:_v1';
+	const VER = 'ob:_v2'; // жаңа сөз қосылса нөмірін өсіріңіз (бар сөз өзгермейді)
 	public static $W = null;
 
 	// мәтін: таңдалған тіл → қазақша
@@ -61,6 +61,8 @@ class onboard {
 		else {
 			$done = [
 				'company' => self::col('company_branch', 'address') && self::any("select id from company_branch where company_id = '$cmp' and trim(coalesce(address, '')) <> '' limit 1"),
+				// бизнес түрі (шаблон, /biz/): каталогта тауар болса орындалды деп саналады
+				'tpl' => self::tb('biz_template') && self::tb('product') && self::any("select id from product where company_id = '$cmp' and arh = 0 limit 1"),
 				'catalog' => self::tb('product_catalog') && self::any("select id from product_catalog where company_id = '$cmp' and (arh is null or arh = 0) limit 1"),
 				'products' => self::tb('product') && self::any("select id from product where company_id = '$cmp' and arh = 0 limit 1"),
 				'team' => self::tb('company_staff') && self::any("select id from company_staff where company_id = '$cmp' and archive = 0 and positions_id <> 1 and user_id <> '$uid' limit 1"),
@@ -72,6 +74,7 @@ class onboard {
 
 		$list = [
 			['company', '/company/', 'fa-store'],
+			['tpl', '/biz/', 'fa-magic'],
 			['catalog', '/products/catalog/', 'fa-folder'],
 			['products', '/products/', 'fa-utensils'],
 			['team', '/team/', 'fa-user-headset'],
