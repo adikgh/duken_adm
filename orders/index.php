@@ -28,31 +28,14 @@
 	if (@$_GET['by_ubd']) $where .= " and ubd = 1";
 	$f_branch = intval(@$_GET['branch']);
 	if ($f_branch) $where .= " and branch_id = '$f_branch'";
+	// төленбеген әрі тауары жоқ бос заказдар тізімде шықпайды (тауары бар қалдырылған чек көрінеді)
+	$where .= " and (paid = 1 or exists (select 1 from retail_orders_products ep where ep.order_id = retail_orders.id))";
 	$o_branches = [];
 	$o_br_code = [];
 	$obq = db::query("select * from company_branch where company_id = '$company' order by number asc");
 	while ($ob = mysqli_fetch_assoc($obq)) { $o_branches[] = $ob; $o_br_code[$ob['id']] = fun::onum_pfx($ob['id']); } // белгі тек order_num_mode = 2
 
-	// Өзгертілген заказдар (retail_orders_log): құрамы (items) не сомасы (total) жасалғаннан кейін өзгерген. Төлем түрінің ауысуы есептелмейді.
-	// ?sus=all — барлығы, ?sus=1 — заказ ашылғаннан 1 сағаттан кейін өзгергендер
 	$or_lg_on = (bool)mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_orders_log'"));
-	$f_sus = (string)@$_GET['sus']; if (!in_array($f_sus, ['all', '1'], true)) $f_sus = '';
-	$sus_all = []; $sus_late = []; $sus_log = [];
-	if ($or_lg_on) {
-		$sus_where = preg_replace('/\b(ins_dt|company_id|order_status|order_type|branch_id|ubd)\b/u', 'o.$1', $where);
-		$sus_q = db::query("select t.*, timestampdiff(second, t.c_dt, t.ins_dt) as dl from (
-			select l.order_id, l.field, l.old_value, l.new_value, l.ins_dt,
-				coalesce((select min(c.ins_dt) from retail_orders_log c where c.order_id = l.order_id and c.field = 'created'), o.ins_dt) as c_dt
-			from retail_orders_log l join retail_orders o on o.id = l.order_id
-			where $sus_where and l.field in ('items', 'total') and l.old_value is not null
-		) t where t.ins_dt > t.c_dt order by t.ins_dt asc");
-		while ($sus_q && $sl = mysqli_fetch_assoc($sus_q)) {
-			$so = (int)$sl['order_id']; $sl['late'] = (int)$sl['dl'] >= 3600;
-			$sus_all[$so] = 1; if ($sl['late']) $sus_late[$so] = 1; $sus_log[$so][] = $sl;
-		}
-		$sus_f_ids = $f_sus === 'all' ? $sus_all : ($f_sus === '1' ? $sus_late : null);
-		if ($sus_f_ids !== null) $where .= " and id in (".($sus_f_ids ? implode(',', array_keys($sus_f_ids)) : '0').")";
-	}
 
 	// Сату тізімі сүзгілері (мәндер жоғарыда тексерілген: сан не тізімнен)
 	$rr_on = (bool)mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_return'"));
@@ -79,6 +62,13 @@
 
 	// ұрылмаған (нөмірі жоқ) заказдар ең басында тұрады
 	$orders = db::query("select * from retail_orders where $where order by (number is null) desc, number desc, id desc");
+	$o_rows = []; while ($orders && $r = mysqli_fetch_assoc($orders)) $o_rows[] = $r;
+	// Көрініс: тізім (әдепкі) не карточка — cookie or_view
+	$o_view = @$_COOKIE['or_view'] === 'card' ? 'card' : 'list';
+	// Тауар саны (кг жолы — 1)
+	$o_cnt = [];
+	$cq = db::query("select order_id, sum(if(weight > 0, 1, quantity)) c from retail_orders_products where order_id in (select id from retail_orders where $where) group by order_id");
+	while ($cq && $cw = mysqli_fetch_assoc($cq)) $o_cnt[(int)$cw['order_id']] = (float)$cw['c'];
 
 
 	// заказ түрлері (кассадағыдай кодтар)
@@ -104,6 +94,25 @@
 
 	$allorder = ['count' => 0, 'total' => 0, 'pay_qr' => 0, 'pay_cash' => 0, 'pay_transfer' => 0, 'pay_delivery' => 0, 'pay_red' => 0, 'pay_prepay' => 0, 'promo' => 0, 'ret' => 0, 'debt' => 0];
 	require_once "../config/promo.php";
+	if (!class_exists('onboard')) require_once "../config/onboard.php";
+	$pos_url = onboard::pos_url();
+	foreach ($o_rows as $buy_d) {
+		// «Отказ» (5) есепке кірмейді; 6, 10 — тек бізде қалған ақша
+		$is_draft = ($buy_d['number'] === null || $buy_d['number'] === '');
+		if (!$is_draft && in_array((int)$buy_d['order_status'], [6, 10])) $allorder['total'] += (int)$buy_d['kept_sum'];
+		elseif (!$is_draft && $buy_d['order_status'] != 5) {
+			$pr_p = promo::on() ? promo::of($buy_d) : null;
+			$allorder['count']++;
+			$allorder['total'] += $buy_d['total'];
+			$allorder['pay_qr'] += $buy_d['pay_qr'];
+			$allorder['pay_cash'] += $buy_d['pay_cash'];
+			$allorder['pay_transfer'] += (int)@$buy_d['pay_transfer'];
+			$allorder['pay_red'] += (int)@$buy_d['pay_red'];
+			$allorder['promo'] += $pr_p ? $pr_p['sum'] : 0;
+			$allorder['ret'] += (int)@$o_ret[(int)$buy_d['id']]['t'];
+			$allorder['debt'] += (int)@$buy_d['debt_sum'];
+		}
+	}
 
 
 	// site setting
@@ -121,10 +130,10 @@
 
 		<div class="bl_c">
 
-			<div class="uc_u adm_or">
+			<div class="uc_u adm_or<?=($o_rows && $o_view == 'list' ? ' sl_list' : '')?>">
 
-				<? if ($orders && mysqli_num_rows($orders) != 0): ?>
-					<? while ($buy_d = mysqli_fetch_assoc($orders)): ?>
+				<? if ($o_rows && $o_view == 'list'): include __DIR__.'/list.php'; elseif ($o_rows): ?>
+					<? foreach ($o_rows as $buy_d): ?>
 						<?
 							$order_sts = fun::order_sts($buy_d['order_status']);
 							$st_name = trim(@$order_sts['name_ru']);
@@ -161,14 +170,7 @@
 									</div>
 								</div>
 								<div class="uc_uil2_topc1 or_sel">
-									<div class="or_type">
-										<select class="on_type on_stype" data-order-id="<?=$buy_d['id']?>" <?=($is_draft ? 'disabled' : '')?>>
-											<? foreach ($o_types as $o_t): if (!$o_t['on'] && (int)$o_t['id'] != $ot) continue; ?>
-												<option data-id="<?=$o_t['id']?>" data-ico="<?=@$t_ico[(int)$o_t['id']]?>" <?=((int)$o_t['id'] == $ot ? 'selected' : '')?> value=""><?=t::w('type:'.$o_t['name'], $o_t['name'])?></option>
-											<? endforeach ?>
-										</select>
-									</div>
-									<div class="or_status" style="background-color:<?=$st_clr?>;">
+										<div class="or_status" style="background-color:<?=$st_clr?>;">
 										<? if ($is_draft): ?>
 											<select class="on_status" disabled><option><?=t::w('Not saved', 'Сақталмаған')?></option></select>
 										<? else: // Admin: кез келген статусты қоя алады (аяқталған, жолдағы да) ?>
@@ -186,14 +188,6 @@
 										<div class="uc_uil2_mi1"><?=t::w('Service:', 'Сервис:')?></div>
 										<div class="uc_uil2_mi2"><?=htmlspecialchars($service)?></div>
 									</div>
-								</div>
-								<? endif ?>
-								<? if (!empty($sus_log[(int)$buy_d['id']])): // өзгертілген: не, қашан өзгерді (1 сағаттан кейінгісі қызыл) ?>
-								<div class="uc_uil2_raz or_sus<?=(!empty($sus_late[(int)$buy_d['id']]) ? ' or_sus_late' : '')?>">
-									<div class="or_sus_h"><i class="far fa-exclamation-triangle"></i> <?=t::w('Changed', 'Өзгертілген')?></div>
-									<? foreach ($sus_log[(int)$buy_d['id']] as $sl): ?>
-									<div class="or_sus_i<?=($sl['late'] ? ' or_sus_il' : '')?>"><span><?=date('d.m H:i', strtotime($sl['ins_dt']))?><?=($sl['late'] ? ' · '.t::w('after 1h', '1 сағаттан соң') : '')?></span> <b><?=($sl['field'] == 'total' ? t::w('Sum', 'Сома') : t::w('Items', 'Құрамы'))?>:</b> <?=htmlspecialchars((string)$sl['old_value'])?> → <?=htmlspecialchars((string)$sl['new_value'])?></div>
-									<? endforeach ?>
 								</div>
 								<? endif ?>
 								<div class="uc_uil2_raz or_items">
@@ -218,12 +212,6 @@
 										<? endwhile ?>
 										<? if ($it_fold): ?>
 										<div class="or_more" data-more="+<?=$number - 2?> <?=t::w('more', 'тағы')?>" data-less="<?=t::w('Hide', 'Жасыру')?>"><span>+<?=$number - 2?> <?=t::w('more', 'тағы')?></span><i class="far fa-chevron-down"></i></div>
-										<? endif ?>
-										<? if ($ot == 1): ?>
-										<div class="uc_uil2_trt">
-											<div class="uc_uil2_trt1"><?=t::w('Delivery fee', 'Доставка')?></div>
-											<div class="uc_uil2_trt3 fr_price"><?=$buy_d['pay_delivery']?></div>
-										</div>
 										<? endif ?>
 										<? if ($pr_p): ?>
 										<div class="uc_uil2_trt">
@@ -260,20 +248,6 @@
 													<div class="uc_uil2_trt3"><?=($service ? htmlspecialchars($service) : t::w('Service', 'Сервис'))?></div>
 												</div>
 											<? else: ?>
-												<? if ($ot == 1 || $ot == 2 || $pay_prepay): ?>
-												<div class="uc_uil2_trt">
-													<div class="uc_uil2_trt1"><?=t::w('Prepayment', 'Предоплата')?><?=(@$buy_d['prepay_method'] ? ' ('.($pay_names[$buy_d['prepay_method']] ?? htmlspecialchars($buy_d['prepay_method'])).')' : '')?></div>
-													<div class="uc_uil2_trt2">-</div>
-													<div class="uc_uil2_trt3 fr_price"><?=($pay_prepay ?: (int)$buy_d['pay_qr'])?></div>
-												</div>
-												<? endif ?>
-												<? if ($ot == 1 || $ot == 2): ?>
-												<div class="uc_uil2_trt">
-													<div class="uc_uil2_trt1"><?=t::w('On pickup', 'Алғанда төлейді')?></div>
-													<div class="uc_uil2_trt2"></div>
-													<div class="uc_uil2_trt3 fr_price"><?=$buy_d['pay_cash']?></div>
-												</div>
-												<? endif ?>
 												<? if ($pay_transfer): ?>
 												<div class="uc_uil2_trt">
 													<div class="uc_uil2_trt1"><?=t::w('Transfer', 'Аударым')?></div>
@@ -322,25 +296,7 @@
 							</div>
 						</div>
 
-						<?
-							// «Отказ» (5) есепке кірмейді; 6, 10 — тек бізде қалған ақша
-							if (!$is_draft && in_array((int)$buy_d['order_status'], [6, 10])) $allorder['total'] += (int)$buy_d['kept_sum'];
-							elseif (!$is_draft && $buy_d['order_status'] != 5) {
-								$allorder['count']++;
-								$allorder['total'] += $buy_d['total'];
-								$allorder['pay_qr'] += $buy_d['pay_qr'];
-								$allorder['pay_cash'] += $buy_d['pay_cash'];
-								$allorder['pay_transfer'] += $pay_transfer;
-								$allorder['pay_delivery'] += $buy_d['pay_delivery'];
-								$allorder['pay_red'] += $pay_red;
-								$allorder['pay_prepay'] += $pay_prepay;
-								$allorder['promo'] += $pr_p ? $pr_p['sum'] : 0;
-								$allorder['ret'] += (int)@$o_ret[(int)$buy_d['id']]['t'];
-								$allorder['debt'] += (int)@$buy_d['debt_sum'];
-							}
-						?>
-
-					<? endwhile ?>
+					<? endforeach ?>
 				<? else: ?> <div class="ds_nr"><i class="fal fa-inbox"></i><p><?=t::w('No orders this day', 'Бұл күні тапсырыс жоқ')?></p></div> <? endif ?>
 
 			</div>
@@ -351,8 +307,12 @@
 
 			<div class="uc_ui69">
 				<? // Сату тізімі сүзгісі: кезең, кассир, төлем, күйі, іздеу (GET форма; басқа сүзгілер жасырын өрісте сақталады) ?>
+				<div class="sl_vw" role="group" aria-label="<?=t::w('View', 'Көрініс')?>">
+					<button type="button" class="sl_vw_i <?=($o_view == 'list' ? 'sl_vw_act' : '')?>" data-v="list"><i class="far fa-list"></i> <?=t::w('List', 'Тізім')?></button>
+					<button type="button" class="sl_vw_i <?=($o_view == 'card' ? 'sl_vw_act' : '')?>" data-v="card"><i class="far fa-th-large"></i> <?=t::w('Cards', 'Карточка')?></button>
+				</div>
 				<form class="sl_f" method="get" action="">
-					<? foreach (['branch', 'type', 'status', 'sus'] as $hk): if ((string)@$_GET[$hk] !== ''): ?><input type="hidden" name="<?=$hk?>" value="<?=htmlspecialchars((string)$_GET[$hk])?>"><? endif; endforeach ?>
+					<? foreach (['branch', 'status'] as $hk): if ((string)@$_GET[$hk] !== ''): ?><input type="hidden" name="<?=$hk?>" value="<?=htmlspecialchars((string)$_GET[$hk])?>"><? endif; endforeach ?>
 					<div class="sl_row">
 						<label><span><?=t::w('From', 'Бастап')?></span><input type="date" name="d1" value="<?=htmlspecialchars($f_d1 ?: date('Y-m-d', strtotime($start_cdate)))?>"></label>
 						<label><span><?=t::w('To', 'Дейін')?></span><input type="date" name="d2" value="<?=htmlspecialchars($f_d2 ?: date('Y-m-d', strtotime($start_cdate)))?>"></label>
@@ -381,12 +341,6 @@
 					<? endforeach ?>
 				</div>
 				<? endif ?>
-				<div class="k_br or_ftp">
-					<a class="k_br_i <?=(!$f_type?'k_br_act':'')?>" href="?<?=htmlspecialchars(http_build_query(array_merge($_GET, ['type' => 0])))?>"><i class="far fa-layer-group"></i><span><?=t::w('Type: all', 'Барлық формат')?></span></a>
-					<? foreach ($o_types as $o_t): if (!$o_t['on'] && $f_type != $o_t['id']) continue; ?>
-						<a class="k_br_i <?=($f_type == $o_t['id']?'k_br_act':'')?>" href="?<?=htmlspecialchars(http_build_query(array_merge($_GET, ['type' => $o_t['id']])))?>" title="<?=htmlspecialchars(t::w('type:'.$o_t['name'], $o_t['name']))?>"><i class="far <?=@$t_ico[(int)$o_t['id']]?>"></i><span><?=t::w('type:'.$o_t['name'], $o_t['name'])?></span></a>
-					<? endforeach ?>
-				</div>
 				<div class="">
 					<select name="status" class="on_sort_status">
 						<option data-id="" value=""><?=t::w('Status: all', 'Барлық статус')?></option>
@@ -397,23 +351,6 @@
 						<? endwhile ?>
 					</select>
 				</div>
-				<? if ($or_lg_on): // Күдікті: 1 / 2 сағаттан кейін құрамы не сомасы өзгерген заказдар ?>
-				<div class="k_br or_fsus">
-					<? foreach (['all' => [t::w('Changed', 'Өзгертілген'), $sus_all], '1' => [t::w('After 1 hour', '1 сағаттан соң'), $sus_late]] as $sk => $sv): ?>
-						<a class="k_br_i <?=($f_sus === (string)$sk ? 'k_br_act' : '')?>" href="?<?=htmlspecialchars(http_build_query(array_merge($_GET, ['sus' => ($f_sus === (string)$sk ? '' : $sk)])))?>" title="<?=t::w('Items or sum changed', 'Құрамы не сомасы өзгерген')?>"><i class="far fa-exclamation-triangle"></i><span><?=$sv[0]?></span><?=($sv[1] ? ' <b>'.count($sv[1]).'</b>' : '')?></a>
-					<? endforeach ?>
-				</div>
-				<style>
-					.or_fsus .k_br_i i { color: #d9534f; }
-					.or_fsus .k_br_i b { margin-left: 4px; color: #d9534f; }
-					.or_sus { background: #f5f5f5; color: #444; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
-					.or_sus_late { background: #fdecea; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; color: #8a1f17; }
-					.or_sus_h { font-weight: 600; margin-bottom: 4px; }
-					.or_sus_i { line-height: 1.4; word-break: break-word; }
-					.or_sus_i span { opacity: .7; }
-					.or_sus_il { color: #c0392b; font-weight: 600; }
-				</style>
-				<? endif ?>
 			</div>
 
 			<div class="or_sum">
@@ -421,10 +358,8 @@
 				<div class="or_sum_i"><span>Kaspi QR</span><b class="fr_price"><?=$allorder['pay_qr']?></b></div>
 				<div class="or_sum_i"><span><?=t::w('Cash', 'Қолма-қол')?></span><b class="fr_price"><?=$allorder['pay_cash']?></b></div>
 				<? if ($allorder['pay_transfer']): ?><div class="or_sum_i"><span><?=t::w('Transfer', 'Аударым')?></span><b class="fr_price"><?=$allorder['pay_transfer']?></b></div><? endif ?>
-				<? if ($allorder['pay_delivery']): ?><div class="or_sum_i"><span><?=t::w('Delivery', 'Жеткізу')?></span><b class="fr_price"><?=$allorder['pay_delivery']?></b></div><? endif ?>
 				<? if ($allorder['pay_red']): ?><div class="or_sum_i"><span>RED</span><b class="fr_price"><?=$allorder['pay_red']?></b></div><? endif ?>
 				<? if ($allorder['promo']): ?><div class="or_sum_i"><span><?=t::w('Promotions', 'Акция жеңілдігі')?></span><b class="fr_price"><?=$allorder['promo']?></b></div><? endif ?>
-				<? if ($allorder['pay_prepay']): ?><div class="or_sum_i"><span><?=t::w('Prepayment', 'Предоплата')?></span><b class="fr_price"><?=$allorder['pay_prepay']?></b></div><? endif ?>
 				<? if ($allorder['debt']): ?><div class="or_sum_i"><span><?=t::w('Debt', 'Қарыз')?></span><b class="fr_price"><?=$allorder['debt']?></b></div><? endif ?>
 				<? if ($allorder['ret']): ?><div class="or_sum_i"><span><?=t::w('Returns', 'Қайтарулар')?></span><b>−<?=number_format($allorder['ret'], 0, '', ' ')?> ₸</b></div>
 				<div class="or_sum_i or_sum_main"><span><?=t::w('Net', 'Таза түсім')?></span><b class="fr_price"><?=$allorder['total'] - $allorder['ret']?></b></div><? endif ?>
@@ -442,6 +377,37 @@
 		.sl_f input, .sl_f select { height: 40px; padding: 0 10px; border: 1px solid #e6e8e4; border-radius: 10px; background: #f6f7f5; font-size: 14px; width: 100%; }
 		.sl_f .btn { height: 40px; justify-content: center; }
 		.or_rcpt { cursor: pointer; margin-right: 6px; }
+		.sl_vw { display: flex; gap: 4px; padding: 4px; background: #f1f3f0; border-radius: 12px; flex: 1 1 100%; max-width: 280px; }
+		.uc_ui69 .sl_f { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0; }
+		.uc_ui69 .sl_row { flex: 1 1 300px; }
+		.uc_ui69 .sl_row:last-child { flex: 0 1 240px; }
+		.sl_vw_i { flex: 1; height: 36px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 14px; color: #545a56; cursor: pointer; }
+		.sl_vw_act { background: #fff; color: #1c1f1d; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+		.uc_u.adm_or.sl_list { display: block; background: transparent; box-shadow: none; }
+		.sl_tw { overflow-x: auto; background: #fff; border: 1px solid #e6e8e4; border-radius: 14px; }
+		.sl_t { width: 100%; border-collapse: collapse; font-size: 14px; }
+		.sl_t th { background: #f6f7f5; text-align: left; font-size: 12px; font-weight: 600; color: #767c78; padding: 10px 12px; white-space: nowrap; }
+		.sl_t td { padding: 10px 12px; border-top: 1px solid #eef0ee; vertical-align: middle; }
+		.sl_row_o { cursor: pointer; }
+		.sl_row_o:hover, .sl_row_o.sl_on { background: #f6f7f5; }
+		.sl_t .sl_r { text-align: right; white-space: nowrap; }
+		.sl_n { font-weight: 700; white-space: nowrap; }
+		.sl_dt { white-space: nowrap; color: #545a56; }
+		.sl_dt b { color: #1c1f1d; font-weight: 600; }
+		.sl_sum { font-weight: 700; }
+		.sl_pm { max-width: 220px; }
+		.sl_mut { color: #9aa09c; }
+		.sl_b { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+		.sl_b_ok { background: #e7f6ee; color: #0c7a4b; }
+		.sl_b_r { background: #fdecea; color: #b42318; }
+		.sl_b_p { background: #fff1e6; color: #c2410c; }
+		.sl_b_d { background: #fff4e5; color: #b45309; }
+		.sl_b_w { background: #eef0ee; color: #545a56; }
+		.sl_act { white-space: nowrap; text-align: right; }
+		.sl_a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #545a56; cursor: pointer; font-size: 14px; }
+		.sl_a:hover { background: #e6e8e4; color: #0c8f59; }
+		.sl_on .sl_open i { transform: rotate(180deg); }
+		.sl_det > td { background: #fafbfa; padding: 4px 16px 16px; }
 		.or_badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 		.or_bdg { padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; }
 		.or_bdg_r { background: #fdecea; color: #b42318; }
@@ -485,6 +451,26 @@
 			}
 			if (pop && (e.target === pop || (e.target.closest && e.target.closest('.rv_x')))) pop.classList.add('dsp_n')
 		})
+		// Тізім / Карточка: таңдау cookie-де сақталады
+		document.querySelectorAll('.sl_vw_i').forEach(function (b) { b.addEventListener('click', function () {
+			document.cookie = 'or_view=' + b.getAttribute('data-v') + '; path=/; max-age=31536000; samesite=lax'
+			location.reload()
+		}) })
+		// Тізім жолы: басқанда астында чек ашылады (қайта басса жабылады)
+		function sl_tog(tr) {
+			var nx = tr.nextElementSibling
+			if (nx && nx.classList.contains('sl_det')) { nx.remove(); tr.classList.remove('sl_on'); return }
+			var d = document.createElement('tr'), td = document.createElement('td')
+			d.className = 'sl_det'; td.colSpan = tr.children.length; td.textContent = '…'; d.appendChild(td)
+			tr.after(d); tr.classList.add('sl_on')
+			fetch('/orders/receipt.php?id=' + encodeURIComponent(tr.getAttribute('data-oid')), { credentials: 'same-origin' }).then(function (r) { return r.text() }).then(function (t) { td.innerHTML = t })
+		}
+		document.addEventListener('click', function (e) {
+			var tr = e.target.closest && e.target.closest('.sl_row_o')
+			if (!tr || e.target.closest('a')) return
+			sl_tog(tr)
+		})
+		document.addEventListener('keydown', function (e) { var tr = document.activeElement; if (e.key == 'Enter' && tr && tr.classList && tr.classList.contains('sl_row_o')) sl_tog(tr) })
 		document.addEventListener('keydown', function (e) { if (e.key == 'Escape') { var p = document.querySelector('.rv_pop'); if (p) p.classList.add('dsp_n') } })
 	</script>
 
