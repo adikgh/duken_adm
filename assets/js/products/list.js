@@ -190,7 +190,7 @@
 		f('.pf_name').value = p.name || '';
 		var c = String(p.cat || 0); f('.pf_cat').value = f('.pf_cat option[value="' + c + '"]') ? c : '0';
 		f('.pf_cat_new').value = ''; f('.pf_cat_new').hidden = true;
-		$$('.pf_unit', pop).forEach(function (r) { r.checked = String(p.kg ? 1 : 0) === r.value; });
+		$$('.pf_unit', pop).forEach(function (r) { r.checked = (p.unit || (p.kg ? 'kg' : 'pc')) === r.value; });
 		f('.pf_cost').value = p.cost ? p.cost : ''; f('.pf_price').value = p.price ? p.price : '';
 		if (f('.pf_opt')) f('.pf_opt').value = p.opt === '' || p.opt == null ? '' : p.opt;
 		f('.pf_art').value = p.article || ''; f('.pf_min').value = p.min ? p.min : '';
@@ -203,7 +203,7 @@
 		err('');
 	}
 	// PLU тек кг тауарға
-	function pluShow() { var w = f('.pf_plu_w'); if (!w) return; w.hidden = (($('.pf_unit:checked', pop) || {}).value || '0') !== '1'; w.style.display = w.hidden ? 'none' : ''; }
+	function pluShow() { var w = f('.pf_plu_w'); if (!w) return; w.hidden = (($('.pf_unit:checked', pop) || {}).value || 'pc') !== 'kg'; w.style.display = w.hidden ? 'none' : ''; }
 	$$('.pf_unit', pop).forEach(function (r) { r.addEventListener('change', pluShow); });
 	function open(p) {
 		fill(p); pop.classList.add('pop_bl_act');
@@ -227,7 +227,7 @@
 			if (pending && bcs.indexOf(pending) < 0) { bcAdd(pending); err('Штрихкод өрісінде қосылмаған код бар: тізімге қосылды, тексеріп, қайта сақтаңыз', 'bc'); return; }
 			if (!f('.pf_name').value.trim()) { err('Атауын жазыңыз', 'name'); return; }
 			var d = { id: f('.pf_id').value, name: f('.pf_name').value, cat: f('.pf_cat').value, cat_new: f('.pf_cat_new').value,
-				kg: ($('.pf_unit:checked', pop) || {}).value || 0, cost: f('.pf_cost').value, price: f('.pf_price').value,
+				unit: ($('.pf_unit:checked', pop) || {}).value || 'pc', cost: f('.pf_cost').value, price: f('.pf_price').value,
 				article: f('.pf_art').value, min: f('.pf_min').value, bcs: JSON.stringify(bcs) };
 			if (f('.pf_opt')) d.opt = f('.pf_opt').value;
 			if (f('.pf_plu')) d.plu = f('.pf_plu').value;
@@ -243,7 +243,7 @@
 						s.insertBefore(o, s.querySelector('option[value="new"], option[value="0"]:last-child') || null);
 						if (window.jQuery) jQuery(s).trigger('change.bsel'); // безендірілген тізім жаңарады
 					});
-					if (sb.dataset.more) { var c = f('.pf_cat').value === 'new' ? r.cat : f('.pf_cat').value, kg = d.kg; fill({ cat: c, kg: +kg }); f('.pf_name').focus(); }
+					if (sb.dataset.more) { var c = f('.pf_cat').value === 'new' ? r.cat : f('.pf_cat').value, un = d.unit; fill({ cat: c, unit: un }); f('.pf_name').focus(); }
 					else close();
 					load(true);
 				});

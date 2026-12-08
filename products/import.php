@@ -125,9 +125,9 @@
 			}
 			$u = mb_strtolower(trim($c('unit'), " .\t"));
 			if ($u !== '') {
-				if (in_array($u, ['кг', 'kg', 'килограмм', 'килограм', 'салмақ', 'вес', 'весовой'], true)) $x['unit'] = 'kg';
-				elseif (in_array($u, ['дана', 'шт', 'штук', 'штука', 'dana', 'pcs', 'pc', 'ед', 'единица'], true)) $x['unit'] = 'pc';
-				else $e[] = 'Өлшем қате: «'.$c('unit').'» (дана не кг)';
+				$uc = un::parse($u);
+				if ($uc === null) $e[] = 'Өлшем қате: «'.$c('unit').'» ('.implode(', ', array_column(un::LIST, 0)).')';
+				else $x['unit'] = $uc === '' ? 'pc' : $uc;
 			}
 			foreach (preg_split('/[\s,;]+/u', $c('bc'), -1, PREG_SPLIT_NO_EMPTY) as $b) {
 				$b = preg_replace('/\.0+$/', '', $b);
@@ -219,7 +219,7 @@
 						if (!$pid) {
 							if (class_exists('plan', false) && plan::lim_full('dish', $n_act)) { $x['msg'] = 'Тариф лимиті: '.plan::lim('dish').' тауар'; $rep['skip'][] = $x; continue; }
 							stk::q("insert into product (company_id, catalog_id, name_kz, name_ru, unit, cost_price, price, article) values (?, ?, ?, ?, ?, ?, ?, ?)",
-								[$cmp, $cid, $x['name'], $x['name'], $x['unit'] === 'kg' ? 'kg' : null, round((float)$x['cost'], 2), (string)(int)round((float)$x['price']), $x['art'] !== '' ? $x['art'] : null]);
+								[$cmp, $cid, $x['name'], $x['name'], un::db($x['unit']), round((float)$x['cost'], 2), (string)(int)round((float)$x['price']), $x['art'] !== '' ? $x['art'] : null]);
 							$pid = stk::id(); $n_act++; $rep['new']++;
 							if ($pl_opt && $x['opt'] !== null) stk::q("update product set opt_price = ? where id = ?", [(int)round($x['opt']), $pid]);
 							if (!$x['bcs'] && $im['gen'] && bc::ok() && ($g = bc::gen($cmp))) { $x['bcs'][] = $g; $rep['gen']++; }
@@ -229,7 +229,7 @@
 							$p0 = stk::row("select name_kz, name_ru from product where id = ?", [$pid]);
 							if (pl::name($p0) !== $x['name']) { $set[] = "name_kz = ?"; $p[] = $x['name']; if (fun::name_text((string)$p0['name_ru']) === fun::name_text((string)$p0['name_kz'])) { $set[] = "name_ru = ?"; $p[] = $x['name']; } }
 							if ($cid) { $set[] = "catalog_id = ?"; $p[] = $cid; }
-							if ($x['unit']) { $set[] = "unit = ?"; $p[] = $x['unit'] === 'kg' ? 'kg' : null; }
+							if ($x['unit']) { $set[] = "unit = ?"; $p[] = un::db($x['unit']); }
 							if ($x['cost'] !== null) { $set[] = "cost_price = ?"; $p[] = round($x['cost'], 2); }
 							if ($x['price'] !== null) { $set[] = "price = ?"; $p[] = (string)(int)round($x['price']); }
 							if ($pl_opt && $x['opt'] !== null) { $set[] = "opt_price = ?"; $p[] = (int)round($x['opt']); }
@@ -342,7 +342,7 @@
 					<div class="wb_td" data-h="Санат"><?=pl::h($x['cat'])?></div>
 					<div class="wb_td pl_bct" data-h="Штрихкод"><?=pl::h(implode(', ', $x['bcs']))?></div>
 					<div class="wb_td pli_c" data-h="Артикул"><?=pl::h($x['art'])?></div>
-					<div class="wb_td pli_c" data-h="Өлшем"><?=($x['unit'] ? ($x['unit'] === 'kg' ? 'кг' : 'дана') : '')?></div>
+					<div class="wb_td pli_c" data-h="Өлшем"><?=($x['unit'] ? un::lbl($x['unit']) : '')?></div>
 					<div class="wb_td pl_num" data-h="Сатып алу"><?=$num($x['cost'])?></div>
 					<div class="wb_td pl_num" data-h="Сату"><?=$num($x['price'])?></div>
 					<? if ($pl_opt): ?><div class="wb_td pl_num" data-h="Көтерме"><?=$num($x['opt'])?></div><? endif ?>

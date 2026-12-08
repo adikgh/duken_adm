@@ -7,6 +7,7 @@
 
 require_once __DIR__.'/stock.php';
 require_once __DIR__.'/barcode.php';
+require_once __DIR__.'/unit.php';
 
 if (!class_exists('btpl', false)) {
 
@@ -99,7 +100,7 @@ class btpl {
 					continue;
 				}
 				$cols = ['company_id' => $cid, 'catalog_id' => $cmap[(int)$p['category_id']] ?? null, 'name_kz' => $p['name'], 'name_ru' => $p['name'],
-					'description' => $p['description'], 'price' => (string)(int)$p['price'], 'unit' => $p['unit'] === 'кг' ? 'kg' : null];
+					'description' => $p['description'], 'price' => (string)(int)$p['price'], 'unit' => un::db(un::parse($p['unit']) ?? '')];
 				if ($has_opt) $cols['opt_price'] = $p['opt_price'] === null ? null : (int)$p['opt_price'];
 				if ($has_art) $cols['article'] = $p['article'];
 				// NULL мәндер prepared-та 's' болып кетеді, сондықтан тек бар мәндер жазылады
@@ -110,8 +111,8 @@ class btpl {
 			}
 
 			// компания түрі және бүгін шын баптауы бар әдепкілер
-			stk::q("update company set biz_type = ? where id = ?", [$tid, $cid]);
 			$d = json_decode((string)$t['defaults'], true);
+			if (empty($d['addon'])) stk::q("update company set biz_type = ? where id = ?", [$tid, $cid]); // қосымша шаблон (addon) компания түрін өзгертпейді
 			if (is_array($d) && is_array(@$d['company']))
 				foreach ($d['company'] as $k => $v) if (in_array($k, self::CO_KEYS, true) && self::col('company', $k) && is_scalar($v))
 					stk::q("update company set `$k` = ? where id = ?", [(string)$v, $cid]);

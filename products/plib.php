@@ -4,6 +4,7 @@
 	include_once __DIR__.'/../config/core.php';
 	require_once __DIR__.'/../config/stock.php';
 	require_once __DIR__.'/../config/barcode.php';
+	require_once __DIR__.'/../config/unit.php';
 
 	$pl_ajax = in_array(basename((string)@$_SERVER['SCRIPT_NAME']), ['act.php', 'export.php'], true);
 	if (!$user_id || !$company) {
@@ -21,7 +22,7 @@
 		public static function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 		public static function name($r) { return trim(fun::name_text((string)(@$r['name_kz'] ?: @$r['name_ru']))); }
 		public static function is_kg($u) { return in_array(mb_strtolower(trim((string)$u)), ['kg', 'кг'], true); }
-		public static function unit($u) { return self::is_kg($u) ? 'кг' : 'дана'; }
+		public static function unit($u) { return un::lbl($u); }
 		// Сан: «1 200,50 ₸» → 1200.5; бос → null; қате → false
 		public static function num($v) {
 			$s = str_replace(["\xc2\xa0", ' ', '₸', 'тг', 'тенге'], '', mb_strtolower(trim((string)$v)));

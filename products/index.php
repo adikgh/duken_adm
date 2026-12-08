@@ -100,9 +100,8 @@
 						<input type="text" class="wb_inp pf_cat_new" maxlength="120" placeholder="Жаңа санаттың аты" data-f="cat_new" hidden>
 					</label>
 					<div class="wb_fld"><span class="wb_lbl">Өлшем</span>
-						<div class="pf_seg" role="radiogroup">
-							<label><input type="radio" name="pf_unit" class="pf_unit" value="0" checked><span>дана</span></label>
-							<label><input type="radio" name="pf_unit" class="pf_unit" value="1"><span>кг</span></label>
+						<div class="pf_seg pf_seg_w" role="radiogroup">
+							<? foreach (un::LIST as $uc => $ur): ?><label title="<?=pl::h($ur[1])?>"><input type="radio" name="pf_unit" class="pf_unit" value="<?=($uc === '' ? 'pc' : $uc)?>"<?=($uc === '' ? ' checked' : '')?>><span><?=pl::h($ur[0])?></span></label><? endforeach ?>
 						</div>
 					</div>
 				</div>

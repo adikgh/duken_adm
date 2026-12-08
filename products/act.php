@@ -20,7 +20,7 @@
 	if (isset($_GET['one'])) {
 		$p = $own((int)@$_GET['id']);
 		if (!$p) out(false, ['msg' => 'Тауар табылмады']);
-		out(true, ['p' => ['id' => (int)$p['id'], 'name' => pl::name($p), 'cat' => (int)$p['catalog_id'], 'kg' => pl::is_kg($p['unit']) ? 1 : 0,
+		out(true, ['p' => ['id' => (int)$p['id'], 'name' => pl::name($p), 'cat' => (int)$p['catalog_id'], 'kg' => pl::is_kg($p['unit']) ? 1 : 0, 'unit' => un::code($p['unit']) ?: 'pc',
 			'cost' => (float)$p['cost_price'], 'price' => (int)$p['price'], 'opt' => $pl_opt && $p['opt_price'] !== null ? (int)$p['opt_price'] : '',
 			'article' => (string)$p['article'], 'min' => (float)$p['stock_min'], 'img' => pl::img($p),
 			'bcs' => array_column(bc::codes($cmp, $p['id']), 'barcode'), 'plu' => isset($p['plu']) ? (string)$p['plu'] : '']]);
@@ -52,7 +52,8 @@
 		$cost = $num('cost', 'Сатып алу бағасы'); $price = $num('price', 'Сату бағасы'); $min = $num('min', 'Ең аз қалдық');
 		$opt = $pl_opt ? $num('opt', 'Көтерме баға') : null;
 		$art = bc::art(@$_POST['article']);
-		$kg = (int)@$_POST['kg'] ? 'kg' : null;
+		$unit = isset($_POST['unit']) ? un::db(un::parse($_POST['unit']) ?? '') : ((int)@$_POST['kg'] ? 'kg' : null);
+		$kg = $unit === 'kg' ? 'kg' : null; // PLU тек кг тауарға
 		// санат: бар id не жаңа атау
 		$cat = (string)@$_POST['cat'];
 		if ($cat === 'new') { $cid = pl::cat_get($cmp, @$_POST['cat_new']); if (!$cid) out(false, ['msg' => 'Жаңа санаттың атын жазыңыз', 'f' => 'cat_new']); }
@@ -97,7 +98,7 @@
 				stk::q("update product set name_kz = ?".($same ? ", name_ru = ?" : "")." where id = ?", $same ? [$name, $name, $id] : [$name, $id]);
 			}
 			stk::q("update product set catalog_id = ?, unit = ?, cost_price = ?, price = ?, article = ?, stock_min = ?, upd_dt = now() where id = ? and company_id = ?",
-				[$cid ?: null, $kg, round((float)$cost, 2), (string)(int)round((float)$price), $art !== '' ? $art : null, round((float)$min, 3), $id, $cmp]);
+				[$cid ?: null, $unit, round((float)$cost, 2), (string)(int)round((float)$price), $art !== '' ? $art : null, round((float)$min, 3), $id, $cmp]);
 			if ($pl_opt) stk::q("update product set opt_price = ? where id = ?", [$opt === null ? null : (int)round($opt), $id]);
 			if ($plu !== false) stk::q("update product set plu = ? where id = ?", [$plu, $id]);
 			if (bc::ok()) {

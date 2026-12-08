@@ -47,6 +47,9 @@
 .pf_seg label{ flex: 1; margin: 0; cursor: pointer; }
 .pf_seg input{ position: absolute; opacity: 0; pointer-events: none; }
 .pf_seg span{ height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-size: 14px; font-weight: 600; color: #5d6470; }
+.pf_seg_w{ flex-wrap: wrap; }
+.pf_seg_w label{ flex: 1 0 30%; }
+.pf_seg_w span{ height: 34px; font-size: 13px; }
 .pf_seg input:checked + span{ background: #fff; color: var(--g, #0EA768); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .pf_seg input:focus-visible + span{ outline: 2px solid var(--g, #0EA768); }
 .pf_bcs{ display: flex; flex-wrap: wrap; gap: 6px; }

@@ -12,7 +12,7 @@
 	if ((int)@$_GET['doc']) {
 		$doc = stk::row("select id, type, number from stock_doc where id = ? and company_id = ?", [(int)$_GET['doc'], $cmp]);
 		if ($doc) foreach (stk::all("select i.product_id, i.qty, p.unit from stock_doc_item i join product p on p.id = i.product_id where i.doc_id = ? and p.company_id = ? order by i.id", [(int)$doc['id'], $cmp]) as $i) {
-			$q = pl::is_kg($i['unit']) ? 1 : (int)ceil(max(0, (float)$i['qty'])); // кг тауарға бір ценник
+			$q = un::frac($i['unit']) ? 1 : (int)ceil(max(0, (float)$i['qty'])); // кг тауарға бір ценник
 			$want[(int)$i['product_id']] = min(500, (@$want[(int)$i['product_id']] ?: 0) + $q);
 		}
 	} else {
@@ -29,7 +29,7 @@
 		foreach ($want as $id => $n) if (isset($ps[$id])) {
 			$p = $ps[$id]; $codes = array_column(bc::codes($cmp, $id), 'barcode');
 			$ean = ''; foreach ($codes as $c) if (bc::ean13($c) !== '') { $ean = $c; break; } // EAN-13 бар болса соны
-			$rows[] = ['id' => $id, 'n' => $n, 'name' => pl::name($p), 'price' => (int)$p['price'], 'opt' => $p['opt_price'] ?? null, 'kg' => pl::is_kg($p['unit']),
+			$rows[] = ['id' => $id, 'n' => $n, 'name' => pl::name($p), 'price' => (int)$p['price'], 'opt' => $p['opt_price'] ?? null, 'kg' => un::frac($p['unit']), 'ul' => un::lbl($p['unit']),
 				'ean' => $ean, 'code' => $ean !== '' ? $ean : (string)(@$codes[0] ?: trim((string)$p['article']))];
 		}
 	}
@@ -43,8 +43,8 @@
 		return '<div class="lb_l">'
 			.($t == '58' ? '<div class="lb_c">'.pl::h($cname).'</div>' : '')
 			.'<div class="lb_n">'.pl::h($r['name']).'</div>'
-			.'<div class="lb_p"><b>'.pl::money($r['price']).'</b> ₸'.($r['kg'] ? '<small>/кг</small>' : '').'</div>'
-			.($show_opt && (int)$r['opt'] ? '<div class="lb_o">Көтерме: '.pl::money($r['opt']).' ₸'.($r['kg'] ? '/кг' : '').'</div>' : '')
+			.'<div class="lb_p"><b>'.pl::money($r['price']).'</b> ₸'.($r['kg'] ? '<small>/'.$r['ul'].'</small>' : '').'</div>'
+			.($show_opt && (int)$r['opt'] ? '<div class="lb_o">Көтерме: '.pl::money($r['opt']).' ₸'.($r['kg'] ? '/'.$r['ul'] : '').'</div>' : '')
 			.($svg !== '' ? '<div class="lb_b">'.$svg.'</div>' : ($r['code'] !== '' ? '<div class="lb_t">'.pl::h($r['code']).'</div>' : ''))
 			.($t == 'a4' ? '<div class="lb_c">'.pl::h($cname).'</div>' : '')
 			.'</div>';
@@ -120,7 +120,7 @@
 			<div class="wb_tr">
 				<div class="wb_td wb_td_name"><?=pl::h($r['name'])?></div>
 				<div class="wb_td" data-h="Штрихкод"><?=($r['code'] !== '' ? pl::h($r['code']) : '<span class="wb_small">—</span>')?></div>
-				<div class="wb_td pl_num" data-h="Баға"><?=pl::money($r['price'])?><?=($r['kg'] ? '/кг' : '')?></div>
+				<div class="wb_td pl_num" data-h="Баға"><?=pl::money($r['price'])?><?=($r['kg'] ? '/'.$r['ul'] : '')?></div>
 				<div class="wb_td pl_num" data-h="Саны"><input class="wb_inp lb_qty" type="number" name="n[<?=$r['id']?>]" min="0" max="500" value="<?=$r['n']?>" aria-label="Саны"></div>
 			</div>
 			<? endforeach ?>
