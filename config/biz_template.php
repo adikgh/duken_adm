@@ -77,9 +77,14 @@ class btpl {
 			$cmap = [];
 			foreach (self::cats($tid) as $c) {
 				$ex = stk::row("select id from product_catalog where company_id = ? and name_kz = ? and coalesce(arh, 0) = 0 order by id limit 1", [$cid, $c['name']]);
-				if ($ex) { $cmap[(int)$c['id']] = (int)$ex['id']; continue; }
+				$clr = preg_match('/^#[0-9a-f]{6}$/i', (string)@$c['color']) ? $c['color'] : '#666'; // 011: шаблон санатының түсі
+				if ($ex) {
+					// бар санат сұр болса ғана түсін береміз (қолмен қойылған түс өзгермейді)
+					stk::q("update product_catalog set color = ? where id = ? and (color is null or color in ('#666', '#666666'))", [$clr, (int)$ex['id']]);
+					$cmap[(int)$c['id']] = (int)$ex['id']; continue;
+				}
 				$n = (int)stk::row("select ifnull(max(number), 0) + 1 n from product_catalog where company_id = ? and coalesce(arh, 0) = 0", [$cid])['n'];
-				stk::q("insert into product_catalog (name_kz, name_ru, number, company_id, type, color, level) values (?, ?, ?, ?, 'main', '#666', 1)", [$c['name'], $c['name'], $n, $cid]);
+				stk::q("insert into product_catalog (name_kz, name_ru, number, company_id, type, color, level) values (?, ?, ?, ?, 'main', ?, 1)", [$c['name'], $c['name'], $n, $cid, $clr]);
 				$cmap[(int)$c['id']] = stk::id(); $res['cats']++;
 			}
 
