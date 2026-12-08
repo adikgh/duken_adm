@@ -642,7 +642,7 @@
 					<? if ($bhas('print_title')): ?>
 					<div class="lc_row">
 						<label class="cl_lbl"><?=$w('cs:Print title')?></label>
-						<input type="text" name="print_title" class="cl_inp cmp_inp" maxlength="100" value="<?=$h(@$b['print_title'])?>" placeholder="SUSHI - PIZZA">
+						<input type="text" name="print_title" class="cl_inp cmp_inp" maxlength="100" value="<?=$h(@$b['print_title'])?>" placeholder="Berik Duken">
 					</div>
 					<? endif ?>
 				</div>

@@ -20,7 +20,7 @@
 
 	// Алдын ала көрініс үшін точка (атауы, ені, нөмір коды): таңдалғаны не бірінші
 	$br = $rb ? $brs[$rb] : (reset($brs) ?: []);
-	$br_title = trim((string)@$br['print_title']) ?: 'SUSHI - PIZZA';
+	$br_title = trim((string)@$br['print_title']) ?: 'Berik Duken';
 	$br_w = (int)@$br['print_width'] == 58 ? 58 : 80;
 	$nbr = (int)@mysqli_fetch_row(db::query("select count(*) from company_branch where company_id = '$cmp'"))[0];
 
