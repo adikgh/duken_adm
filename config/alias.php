@@ -1,7 +1,6 @@
 <?php
 // Админ сайтының алиастары — бөлек папкасыз, бір код (dev сияқты, бірақ сол беттердің өзі). Хостты config/var.php анықтайды:
 //   Раздача: dist.* / dst.* / dstb.*  → $dist
-//   Кухня:   ktc.* / ktch.* / ktcb.*  → $ktc
 // Әр алиаста: кіре алатын лауазымдар, тариф модулі (PLAN_SITE), басты бет, ашылатын беттер тізімі.
 // Тізімде жоқ бет серверде жабық: бет болса басты бетке, get.php / POST болса 403 'none'.
 
@@ -16,19 +15,8 @@ $alias_cfgs = [
 		// бұрынғы Раздача сілтемелері (курьер сайтындағы)
 		'legacy' => ['/orders/index.php' => '/orders/dist/', '/orders/item.php' => '/orders/dist/item.php', '/users/index.php' => '/orders/dist/couriers.php'],
 	],
-	'ktc' => [
-		'pos' => [1, 2, 3, 9], 'site' => 'ktch', 'plan' => 'ktc', 'home' => '/orders/kitchen/', 'name' => ['Kitchen', 'Кухня'],
-		'pages' => [
-			'/orders/kitchen/index.php', '/orders/kitchen/get.php',
-			'/products/stop/index.php', '/products/stop/get.php',
-			'/waybill/index.php', '/waybill/item.php', '/waybill/get.php', '/waybill/ai.php', '/waybill/print.php', '/waybill/revision.php',
-			'/pay/index.php',
-		],
-		// бұрынғы Кухня сайтының сілтемелері
-		'legacy' => ['/orders/index.php' => '/orders/kitchen/', '/stop/index.php' => '/products/stop/', '/revision/index.php' => '/waybill/revision.php', '/waybill/form.php' => '/waybill/item.php'],
-	],
 ];
-$alias = !empty($dist) ? 'dist' : (!empty($ktc) ? 'ktc' : '');
+$alias = !empty($dist) ? 'dist' : '';
 $alias_cfg = $alias ? $alias_cfgs[$alias] : null;
 if ($alias_cfg && !defined('PLAN_SITE')) define('PLAN_SITE', $alias_cfg['plan']);
 
@@ -38,7 +26,7 @@ function alias_gate() {
 	if (!$alias_cfg) {
 		// Негізгі админ хосты: Раздача мен Кухня экрандары тек өз хостында ашылады
 		$self = '/' . ltrim(str_replace('\\', '/', (string)@$_SERVER['SCRIPT_NAME']), '/');
-		if (preg_match('~^/orders/(dist|kitchen)/~', $self)) {
+		if (preg_match('~^/orders/dist/~', $self)) {
 			if (!empty($_POST) || basename($self) == 'get.php') { http_response_code(403); exit('none'); }
 			header('location: /stats/');
 			exit();
@@ -46,9 +34,9 @@ function alias_gate() {
 		// 2026-12-08 рөлдер: Раздача (8) мен Повар (9) негізгі админге кірсе — өз хостына бірден кіргізіп жібереміз (alias_sso),
 		// Поставщик (10) — тек өз накладнойлары (/supply/)
 		$p = $user_id ? (int)@$user_right['positions_id'] : 0;
-		if ($p == 8 || $p == 9) {
+		if ($p == 8) {
 			if (!empty($_POST) || basename($self) == 'get.php') { http_response_code(403); exit('none'); }
-			header('location: ' . alias_sso_url($p == 8 ? 'dist' : 'ktc', (int)$user_id));
+			header('location: ' . alias_sso_url('dist', (int)$user_id));
 			exit();
 		}
 		if ($p == 10 && !preg_match('~^/supply/|^/exit\.php$|^/get\.php$~', $self)) {
@@ -81,24 +69,15 @@ function alias_gate() {
 		header('location: ' . ($user_id ? $alias_cfg['home'] : '/'));
 		exit();
 	}
-
-	// Кухня: накладной мен ревизия тек жоба (бұрынғы Кухня сайтындағыдай) — қабылдау, төлем, ревизияны аяқтау админде
-	if ($alias == 'ktc') {
-		if ($self == '/waybill/get.php') {
-			foreach (['unpost', 'pay', 'sync_sales', 'supplier_archive'] as $a) if (isset($_GET[$a])) { http_response_code(403); echo json_encode(['ok' => false, 'msg' => 'Кухняда рұқсат жоқ']); exit(); }
-			$_POST['post'] = 0;
-		}
-		if ($self == '/waybill/revision.php') unset($_POST['finish']);
-	}
 }
 
-// Раздача / Кухня хостына бір реттік кіру сілтемесі (60 с): негізгі хостта кірген адам қайта пароль жазбайды.
-// Хост: adm.x → dist.x / ktc.x, admb.x → dstb.x / ktcb.x (cookie әр хостта бөлек)
+// Раздача хостына бір реттік кіру сілтемесі (60 с): негізгі хостта кірген адам қайта пароль жазбайды.
+// Хост: adm.x → dist.x, admb.x → dstb.x (cookie әр хостта бөлек)
 function alias_sso_url($to, $uid) {
 	$host = (string)@$_SERVER['HTTP_HOST'];
 	$p = explode('.', $host, 2);
 	$b = substr($p[0], -1) === 'b';
-	$h = ($to == 'dist' ? ($b ? 'dstb' : 'dist') : ($b ? 'ktcb' : 'ktc')) . '.' . (isset($p[1]) ? $p[1] : '');
+	$h = ($b ? 'dstb' : 'dist') . '.' . (isset($p[1]) ? $p[1] : '');
 	$ts = time();
 	$sch = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 	return $sch . '://' . $h . '/get.php?sso&u=' . (int)$uid . '&ts=' . $ts . '&s=' . alias_sso_sig($to, $uid, $ts);

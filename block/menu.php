@@ -41,14 +41,7 @@
 					<div class="mp_top">
 						<div class="mp_topc">
 
-							<? if (@$alias == 'ktc'): // Кухня хосты (config/alias.php): Кезекте, Дайын, Стоп-лист, Накладной, Ревизия. Телефонда алғашқы 3-еуі төменде, қалғаны «Тағы» ішінде
-									$km = @$menu_name == 'kitchen' ? (@$_GET['sort'] == 'ready' ? 'ready' : 'queue') : (@$menu_name == 'waybill' && strpos((string)@$_SERVER['SCRIPT_NAME'], 'revision') !== false ? 'revision' : (@$menu_name == 'products' ? 'stop' : @$menu_name)); ?>
-								<a class="mp_topi <?=($km == 'queue' ? 'mp_topi_act' : '')?>" href="/orders/kitchen/"><i class="fal fa-fire"></i><span><?=t::w('In queue', 'Кезекте')?></span></a>
-								<a class="mp_topi <?=($km == 'ready' ? 'mp_topi_act' : '')?>" href="/orders/kitchen/?sort=ready"><i class="fal fa-check-circle"></i><span><?=t::w('Ready', 'Дайын')?></span></a>
-								<a class="mp_topi <?=($km == 'stop' ? 'mp_topi_act' : '')?>" href="/products/stop/"><i class="fal fa-ban"></i><span><?=t::w('Stop list', 'Стоп-лист')?></span></a>
-								<a class="mp_topi <?=($km == 'waybill' ? 'mp_topi_act' : '')?>" href="/waybill/"><i class="fal fa-file-invoice"></i><span><?=t::w('Waybills', 'Накладной')?></span></a>
-								<a class="mp_topi <?=($km == 'revision' ? 'mp_topi_act' : '')?>" href="/waybill/revision.php"><i class="fal fa-clipboard-list-check"></i><span><?=t::w('Revision', 'Ревизия')?></span></a>
-							<? elseif (!empty($dist)): // Раздача хосты (config/alias.php): тапсырыс түрлері + Касса. Телефонда алғашқы 3-еуі төменде, қалғаны «Тағы» ішінде ?>
+							<? if (!empty($dist)): // Раздача хосты (config/alias.php): тапсырыс түрлері + Касса. Телефонда алғашқы 3-еуі төменде, қалғаны «Тағы» ішінде ?>
 								<? $dm_cd = fun::company($company);
 									$dm_types = [
 										'delivery' => ['new', 'car', 'fa-car', 'Delivery', 'Жеткізу'],

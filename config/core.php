@@ -105,7 +105,7 @@
    require_once __DIR__.'/biz_types.php';
    bt::load($company, (int)@$user_right['branch_id']); // 2026-12-07: точкасы бекітулі адам — точканың түрі
    // Раздача / Кухня хосты: бизнес түрінде өшірулі болса кірмейді
-   if (!empty($alias) && $user_id && !bt_has($alias == 'ktc' ? 'kitchen' : 'dist')) {
+   if (!empty($alias) && $user_id && !bt_has('dist')) {
       $bt_self = basename((string)@$_SERVER['SCRIPT_NAME']);
       if (!in_array('/'.ltrim(str_replace('\\', '/', (string)@$_SERVER['SCRIPT_NAME']), '/'), ['/exit.php', '/pay/index.php', '/acc/index.php', '/acc/get.php'], true)) {
          if (!empty($_POST) || preg_match('~(^|_)get\.php$~', $bt_self)) { http_response_code(403); exit('none'); }
