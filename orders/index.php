@@ -7,7 +7,7 @@
 
 	// Сату тізімі: сүзгі, жолдар, панель — orders/sl_lib.php (касса беттерімен ортақ)
 	require_once __DIR__.'/sl_lib.php';
-	[$f, $where] = sl::where($_GET, ['company' => (int)$company]);
+	[$f, $where] = sl::where($_GET, ['company' => (int)$company, 'paid_only' => true]); // тек сатылған / бас тартылған, ашық себет шықпайды
 	$f_status = $f['status']; $f_branch = $f['branch'];
 	$d_all = sl::load($where);
 	$o_rows = $d_all['rows']; $o_ret = $d_all['ret']; $o_open = $d_all['open']; $o_cnt = $d_all['cnt'];
@@ -177,7 +177,7 @@
 					<button type="button" class="sl_vw_i <?=($o_view == 'list' ? 'sl_vw_act' : '')?>" data-v="list"><i class="far fa-list"></i> <?=t::w('List', 'Тізім')?></button>
 					<button type="button" class="sl_vw_i <?=($o_view == 'card' ? 'sl_vw_act' : '')?>" data-v="card"><i class="far fa-th-large"></i> <?=t::w('Cards', 'Карточка')?></button>
 				</div>
-				<?=sl::form($f, $cashiers, ['branch' => $f_branch, 'status' => $f_status])?>
+				<?=sl::form($f, $cashiers, ['branch' => $f_branch])?>
 				<div class="dsp_n">
 					<input class="form_dt on_sort_time" type="date" value="<?=date('Y-m-d', strtotime("$start_cdate"))?>">
 				</div>
@@ -189,15 +189,6 @@
 					<? endforeach ?>
 				</div>
 				<? endif ?>
-				<div class="">
-					<select name="status" class="on_sort_status">
-						<option data-id="" value=""><?=t::w('Status: all', 'Барлық статус')?></option>
-						<? $orders_status = db::query("select * from retail_orders_status where id in (4, 5) order by number asc"); // дүкен (013): Сатылды, Бас тарту ?>
-						<? while ($orders_status_d = mysqli_fetch_assoc($orders_status)): ?>
-							<option data-id="<?=$orders_status_d['id']?>" data-clr="<?=htmlspecialchars((string)($st_colors[trim($orders_status_d['name_ru'])] ?? $orders_status_d['clr']))?>" <?=($f_status == $orders_status_d['id']?'selected':'')?> value="" ><?=htmlspecialchars($orders_status_d['name_kz'])?></option>
-						<? endwhile ?>
-					</select>
-				</div>
 			</div>
 
 			<div class="or_sum">
