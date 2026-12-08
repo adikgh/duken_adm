@@ -63,7 +63,7 @@
 		$m0 = date('Y-m-01 00:00:00');
 		$r = mysqli_fetch_assoc(db::query("select coalesce(sum(cashback_balance), 0) b, sum(cashback_balance > 0) n from company_client where company_id = '$cmp'"));
 		$st['balance'] = (int)$r['b']; $st['clients'] = (int)$r['n'];
-		$r = mysqli_fetch_assoc(db::query("select coalesce(sum(case when type in ('earn','cancel') then amount end), 0) e, coalesce(-sum(case when type in ('spend','refund') then amount end), 0) s from company_client_cashback where company_id = '$cmp' and ins_dt >= '$m0'"));
+		$r = mysqli_fetch_assoc(db::query("select coalesce(sum(case when type in ('earn','cancel','ret_earn') then amount end), 0) e, coalesce(-sum(case when type in ('spend','refund','ret_back') then amount end), 0) s from company_client_cashback where company_id = '$cmp' and ins_dt >= '$m0'"));
 		$st['earn_m'] = (int)$r['e']; $st['spend_m'] = (int)$r['s'];
 		$moves = db::query("select k.*, c.name, c.phone, o.number from company_client_cashback k join company_client c on c.id = k.client_id left join retail_orders o on o.id = k.order_id
 			where k.company_id = '$cmp' order by k.id desc limit 50");
@@ -85,7 +85,7 @@
 		}
 	}
 	$pm_mn = ['01' => 'Қаңтар', '02' => 'Ақпан', '03' => 'Наурыз', '04' => 'Сәуір', '05' => 'Мамыр', '06' => 'Маусым', '07' => 'Шілде', '08' => 'Тамыз', '09' => 'Қыркүйек', '10' => 'Қазан', '11' => 'Қараша', '12' => 'Желтоқсан'];
-	$tnames = ['earn' => 'Түсті', 'spend' => 'Жұмсалды', 'cancel' => 'Қайтарылды (статус)', 'refund' => 'Клиентке қайтты', 'manual' => 'Қолмен'];
+	$tnames = ['earn' => 'Түсті', 'spend' => 'Жұмсалды', 'cancel' => 'Қайтарылды (статус)', 'refund' => 'Клиентке қайтты', 'ret_back' => 'Қайтару: кэшбэк қайтты', 'ret_earn' => 'Қайтару: түскені алынды', 'manual' => 'Қолмен'];
 
 	// site setting
 	$menu_name = 'clients';

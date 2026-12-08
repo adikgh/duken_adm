@@ -61,7 +61,7 @@
 		$lc_moves = db::query("select k.*, o.number from company_client_cashback k left join retail_orders o on o.id = k.order_id where k.client_id = '$id' order by k.id desc limit 50");
 		$lc_gifts = db::query("select g.*, o.number from company_client_gift g left join retail_orders o on o.id = g.order_id where g.client_id = '$id' order by g.id desc limit 20");
 	}
-	$lc_t = ['earn' => 'Түсті', 'spend' => 'Жұмсалды', 'cancel' => 'Қайтарылды (статус)', 'refund' => 'Клиентке қайтты', 'manual' => 'Қолмен'];
+	$lc_t = ['earn' => 'Түсті', 'spend' => 'Жұмсалды', 'cancel' => 'Қайтарылды (статус)', 'refund' => 'Клиентке қайтты', 'ret_back' => 'Қайтару: кэшбэк қайтты', 'ret_earn' => 'Қайтару: түскені алынды', 'manual' => 'Қолмен'];
 
 	// site setting
 	$menu_name = 'clients';
