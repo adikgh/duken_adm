@@ -253,32 +253,11 @@
 	$pays = [
 		['name' => 'Kaspi QR',   'val' => intval(@$cur['pay_qr']),       'clr' => '#e5484d'],
 		['name' => 'Қолма-қол',  'val' => intval(@$cur['pay_cash']),     'clr' => '#0EA768'],
-		['name' => 'Аударым',    'val' => intval(@$cur['pay_transfer']), 'clr' => '#1f75a8'],
-		['name' => 'RED',        'val' => intval(@$cur['pay_red']),      'clr' => '#d9480f'],
-		['name' => 'Предоплата', 'val' => intval(@$cur['pay_prepay']),   'clr' => '#8e6cd8'],
+		['name' => 'Карта / аударым', 'val' => intval(@$cur['pay_transfer']), 'clr' => '#1f75a8'],
+		// қарызға: түсімнің ақшамен төленбеген бөлігі (сақталған күндерде де бағандардан шығады)
+		['name' => 'Қарызға',    'val' => max(0, intval(@$cur['total']) - intval(@$cur['pay_qr']) - intval(@$cur['pay_cash']) - intval(@$cur['pay_transfer'])), 'clr' => '#8e6cd8'],
 	];
 	$pay_sum = array_sum(array_column($pays, 'val'));
-
-
-	// ---------- Заказ түрлері ----------
-	$types = [
-		1 => ['name' => 'Жеткізу', 'icon' => 'fa-car'],
-		2 => ['name' => 'Өзімен',  'icon' => 'fa-shopping-bag'],
-		4 => ['name' => 'Кафе',    'icon' => 'fa-utensils'],
-		3 => ['name' => 'Сервис',  'icon' => 'fa-motorcycle'],
-	];
-	foreach ($types as $k => $v) { $types[$k]['cnt'] = 0; $types[$k]['total'] = 0; }
-	$t_q = db::query("select order_type, COUNT(*) as cnt, COALESCE(SUM(total), 0) as total from retail_orders
-		where $base and $ok_st and ins_dt >= '$live_start' and ins_dt < '$p_to' group by order_type");
-	while ($t_q && $t_d = mysqli_fetch_assoc($t_q)) {
-		$k = isset($types[$t_d['order_type']]) ? $t_d['order_type'] : 1;
-		$types[$k]['cnt'] += $t_d['cnt']; $types[$k]['total'] += $t_d['total'];
-	}
-	foreach (rrep::by($company, $live_start, $p_to, $f_branch, 'o.order_type') as $t_k => $t_x) $types[isset($types[$t_k]) ? $t_k : 1]['total'] -= $t_x['total'];
-	foreach ([1 => 'dl', 2 => 'yo', 4 => 'cf', 3 => 'sv'] as $k => $fk) {
-		$types[$k]['cnt'] += $ks['f'][$fk]['number'];
-		$types[$k]['total'] += $ks['f'][$fk]['total'] - $ks['f'][$fk]['kept'];
-	}
 
 
 	// ---------- Точкалар бойынша (барлығы таңдалса) ----------
@@ -462,11 +441,6 @@
 							<div class="st_li_v"><?=st_money($p['val'])?></div>
 						</div>
 					<? endforeach ?>
-					<div class="st_li st_li_sub">
-						<div class="st_li_n"><i class="fal fa-truck"></i>Жеткізу ақысы</div>
-						<div class="st_li_p"></div>
-						<div class="st_li_v"><?=st_money(@$cur['pay_delivery'])?></div>
-					</div>
 					<? if ($ret['total']): ?>
 					<div class="st_li st_li_sub">
 						<div class="st_li_n"><i class="fal fa-undo"></i>Қайтарулар (шегерілген)</div>
@@ -474,21 +448,6 @@
 						<div class="st_li_v">−<?=st_money($ret['total'])?></div>
 					</div>
 					<? endif ?>
-				</div>
-			</div>
-
-			<!-- заказ түрлері -->
-			<div class="st_card">
-				<div class="st_card_h"><div>Заказ түрлері</div></div>
-				<div class="st_list">
-					<? foreach ($types as $t): ?>
-						<div class="st_li st_li_bar">
-							<div class="st_li_n"><i class="fal <?=$t['icon']?>"></i><?=$t['name']?></div>
-							<div class="st_li_p"><?=st_num($t['cnt'])?> шт</div>
-							<div class="st_li_v"><?=st_money($t['total'])?></div>
-							<div class="st_li_line"><div style="width:<?=$total ? round($t['total'] / $total * 100, 1) : 0?>%"></div></div>
-						</div>
-					<? endforeach ?>
 				</div>
 			</div>
 
@@ -528,9 +487,9 @@
 
 		</div>
 
-		<!-- тағамдар -->
+		<!-- тауарлар -->
 		<div class="st_card">
-			<div class="st_card_h"><div>Ең көп сатылған 10 тағам</div></div>
+			<div class="st_card_h"><div>Ең көп сатылған 10 тауар</div></div>
 			<? if ($top): ?>
 				<div class="st_list">
 					<? foreach ($top as $i => $tp): ?>

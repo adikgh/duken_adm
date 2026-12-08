@@ -172,7 +172,7 @@
                                         <div class="uc_ui_name"><?=pbr::lbl($catl_d['name_kz'], @$catl_d['branch_id'], $f_branch)?></div>
                                     </div>
                                 </div>
-                                <div class="uc_uin_other"><?=$pr_cnt?> тағам</div>
+                                <div class="uc_uin_other"><?=$pr_cnt?> тауар</div>
                                 <div class="uc_uin_other"><b><?=$c_qn?></b> шт</div>
                                 <div class="uc_uin_other fr_price"><?=$c_total?></div>
                                 <div class="uc_uin_other"><?=($all_total ? round($c_total * 100 / $all_total) : 0)?>%</div>
