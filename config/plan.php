@@ -32,7 +32,6 @@ class plan {
 	// Бөлім → модуль (adm хосты). Ұзынырақ жол бірінші тексеріледі.
 	public static $pages = [
 		'/opiu/' => 'fin',
-		'/rnp/' => 'fin',
 		'/clients/' => 'mkt',
 		'/promo/' => 'mkt',
 		'/qr/' => 'online',

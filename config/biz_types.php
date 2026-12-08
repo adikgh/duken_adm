@@ -535,7 +535,7 @@ function bt_has($f) { return bt::has($f); }
 function bt_path_feat($path) {
 	$map = ['/orders/kitchen/' => 'kitchen', '/orders/dist/' => 'dist', '/delivery/' => 'delivery', '/qr/' => 'qr', '/tables/' => 'tables', '/hall/' => 'tables',
 		'/call/' => 'order_number_call',
-		'/products/stop/' => 'stop_list', '/rnp/' => 'rnp'];
+		'/products/stop/' => 'stop_list'];
 	$path = '/'.ltrim(str_replace('\\', '/', (string)$path), '/');
 	foreach ($map as $p => $f) if (strpos($path, $p) === 0) return $f;
 	return '';
