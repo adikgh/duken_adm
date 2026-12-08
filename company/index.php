@@ -12,7 +12,7 @@
 	mysqli_report(MYSQLI_REPORT_OFF);
 
 	// Аудармалар: бірінші ашылғанда site_word-қа 5 тілде жазылады (бар сөз өзгермейді)
-	$cs_ver = 'cs:_v9';
+	$cs_ver = 'cs:_v10';
 	$W = include __DIR__.'/words.php';
 	$wl = ['kz', 'en', 'uz', 'ky', 'ru'];
 	if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'site_word'")) && !mysqli_num_rows(db::query("select id from site_word where name = '$cs_ver' and lang = 'kz'"))) {
@@ -66,6 +66,14 @@
 				if ($has('multi_cart')) $set[] = "multi_cart = '".$sw('multi_cart')."'";
 				if ($has('multi_cart') && $has('multi_cart_max') && isset($_POST['multi_cart_max'])) $set[] = "multi_cart_max = '".max(2, min(15, (int)$_POST['multi_cart_max']))."'";
 			// Telegram (chat_send, chat_id) — тек dev өзгертеді, мұнда сақталмайды
+			} elseif ($sec == 'wbar' && $has('wb_on')) {
+				// 2026-12-09: таразы жапсырмасының штрихкоды (012_weight_barcode.sql)
+				require_once __DIR__.'/../config/barcode.php';
+				$wp = preg_replace('/\s+/', '', (string)@$_POST['wb_prefix']); $wpl = (int)@$_POST['wb_plu']; $wv = (int)@$_POST['wb_val'];
+				$wt = @$_POST['wb_type'] === 'price' ? 'price' : 'weight';
+				if ($wp === '') $wp = '20-29';
+				if (($we = bc::wcheck($wp, $wpl, $wv)) !== '') $err = $we;
+				else stk::q("update company set wb_on = ?, wb_prefix = ?, wb_plu = ?, wb_type = ?, wb_val = ? where id = ?", [$sw('wb_on'), mb_substr($wp, 0, 60), $wpl, $wt, $wv, $cmp]);
 			} elseif ($sec == 'branches') {
 				// 2026-12-05: точка бойынша бөлек мәзір, ортақ шығынды бөлу (ОПиУ)
 				if ($has('branch_menu')) $set[] = "branch_menu = '".$sw('branch_menu')."'";
@@ -312,7 +320,7 @@
 				</div>
 				<? endif ?>
 				<? endif ?>
-				<? if ($has('branch_menu')): ?><?=$swh('branch_menu', (int)$c['branch_menu'], t::w('br:Separate menu', 'Точка бойынша бөлек мәзір'), t::w('br:separate_menu_note', 'Әр точканың өз тағамы мен бағасы. Кассада оператордың точкасының мәзірі шығады; точкасы жоқ адам кассаның үстінен точка таңдайды.'))?><? endif ?>
+				<? if ($has('branch_menu')): ?><?=$swh('branch_menu', (int)$c['branch_menu'], t::w('br:Separate menu', 'Точка бойынша бөлек мәзір'), t::w('br:separate_menu_note', 'Әр точканың өз тауары мен бағасы. Кассада оператордың точкасының мәзірі шығады; точкасы жоқ адам кассаның үстінен точка таңдайды.'))?><? endif ?>
 				<? if ($has('cost_split')): ?>
 				<div class="lc_row">
 					<label class="cl_lbl"><?=t::w('br:Cost split', 'Ортақ шығынды бөлу (аренда, коммуналка, жалақы)')?></label>
@@ -321,7 +329,7 @@
 						<option value="<?=$k?>"<?=($csp == $k ? ' selected' : '')?>><?=$h($n)?></option>
 						<? endforeach ?>
 					</select>
-					<div class="cl_small"><?=t::w('br:cost_split_note', 'Мысалы 70 және 50 тапсырыс болса, ортақ шығын 58% мен 42% болып бөлінеді. Себес бөлінбейді: әр точка өзі сатқан тағамның граммовкасы бойынша.')?></div>
+					<div class="cl_small"><?=t::w('br:cost_split_note', 'Мысалы 70 және 50 тапсырыс болса, ортақ шығын 58% мен 42% болып бөлінеді. Себес бөлінбейді: әр точка өзі сатқан тауардың өзіндік құны бойынша.')?></div>
 				</div>
 				<? if ($bhas('cost_share')): ?>
 				<div class="br_fix"<?=($csp != 'fixed' ? ' hidden' : '')?>>
@@ -515,6 +523,41 @@
 			<?=$save?>
 		</form>
 
+		<? // 4. Таразы жапсырмасы (салмақты штрихкод) ?>
+		<? if ($has('wb_on')): $wo = (int)$c['wb_on']; $wty = $c['wb_type'] === 'price' ? 'price' : 'weight'; ?>
+		<?=$form('wbar')?>
+			<div class="cl_box_h"><div><i class="fal fa-balance-scale"></i> <?=$w('cs:Scale labels')?></div></div>
+			<div class="lc_body">
+				<div class="lc_tg cmp_sub<?=($wo ? '' : ' lc_off')?>">
+					<?=$swh('wb_on', $wo, $w('cs:Weight barcodes'), $w('cs:wb_note'))?>
+					<div class="lc_body cmp_sub_b">
+						<div class="lc_row">
+							<label class="cl_lbl" for="wb_prefix"><?=$w('cs:Prefixes')?></label>
+							<input type="text" id="wb_prefix" name="wb_prefix" class="cl_inp" maxlength="60" value="<?=$h($c['wb_prefix'])?>" placeholder="20-29">
+							<div class="cl_small"><?=$w('cs:wb_prefix_note')?></div>
+						</div>
+						<div class="lc_row">
+							<label class="cl_lbl" for="wb_type"><?=$w('cs:Value type')?></label>
+							<select id="wb_type" name="wb_type" class="cl_inp">
+								<option value="weight"<?=($wty == 'weight' ? ' selected' : '')?>><?=$w('cs:Weight g')?></option>
+								<option value="price"<?=($wty == 'price' ? ' selected' : '')?>><?=$w('cs:Price tg')?></option>
+							</select>
+						</div>
+						<div class="lc_row">
+							<label class="cl_lbl" for="wb_plu"><?=$w('cs:PLU digits')?></label>
+							<div class="lc_num"><input type="number" id="wb_plu" name="wb_plu" class="cl_inp" min="1" max="6" value="<?=(int)$c['wb_plu']?>"></div>
+						</div>
+						<div class="lc_row">
+							<label class="cl_lbl" for="wb_val"><?=$w('cs:Value digits')?></label>
+							<div class="lc_num"><input type="number" id="wb_val" name="wb_val" class="cl_inp" min="1" max="6" value="<?=(int)$c['wb_val']?>"></div>
+						</div>
+						<div class="cl_small"><?=$w('cs:wb_example')?></div>
+					</div>
+				</div>
+			</div>
+			<?=$save?>
+		</form>
+		<? endif ?>
 
 	</div>
 

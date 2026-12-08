@@ -23,7 +23,7 @@
 		out(true, ['p' => ['id' => (int)$p['id'], 'name' => pl::name($p), 'cat' => (int)$p['catalog_id'], 'kg' => pl::is_kg($p['unit']) ? 1 : 0,
 			'cost' => (float)$p['cost_price'], 'price' => (int)$p['price'], 'opt' => $pl_opt && $p['opt_price'] !== null ? (int)$p['opt_price'] : '',
 			'article' => (string)$p['article'], 'min' => (float)$p['stock_min'], 'img' => pl::img($p),
-			'bcs' => array_column(bc::codes($cmp, $p['id']), 'barcode')]]);
+			'bcs' => array_column(bc::codes($cmp, $p['id']), 'barcode'), 'plu' => isset($p['plu']) ? (string)$p['plu'] : '']]);
 	}
 
 	// Штрихкод бос па (формада қосқанда бірден): басқа тауарда болса, сол тауардың аты
@@ -71,6 +71,19 @@
 		if ($bcs && !bc::ok()) out(false, ['msg' => 'Штрихкод кестесі жоқ']);
 		if ($art !== '' && ($a = stk::row("select id, name_kz, name_ru from product where company_id = ? and article = ? and id <> ? and ifnull(arh, 0) = 0 limit 1", [$cmp, $art, $id])))
 			out(false, ['msg' => 'Артикул «'.$art.'» «'.pl::name($a).'» тауарында бар', 'f' => 'article']);
+		// PLU (таразы коды): тек кг тауарға, сан, компанияда бірегей. Өріс жіберілмесе — өзгермейді
+		$plu = false;
+		if (bc::has_plu() && isset($_POST['plu'])) {
+			$ps = trim((string)$_POST['plu']);
+			$wc = bc::wcfg($cmp); $pmax = $wc ? (int)str_repeat('9', max(1, $wc['plu'])) : 999999;
+			if ($ps === '' || !$kg) $plu = null;
+			elseif (!preg_match('/^\d{1,6}$/', $ps) || (int)$ps < 1 || (int)$ps > $pmax) out(false, ['msg' => 'PLU — 1-ден '.$pmax.'-ға дейінгі сан', 'f' => 'plu']);
+			else {
+				$plu = (int)$ps;
+				if ($a = stk::row("select id, name_kz, name_ru from product where company_id = ? and plu = ? and id <> ? limit 1", [$cmp, $plu, $id]))
+					out(false, ['msg' => 'PLU '.$plu.' «'.pl::name($a).'» тауарында бар', 'f' => 'plu']);
+			}
+		}
 		if (!$id && class_exists('plan', false) && plan::lim_full('dish', (int)stk::row("select count(*) n from product where company_id = ? and ifnull(arh, 0) = 0", [$cmp])['n']))
 			out(false, ['msg' => 'Тариф лимиті: '.plan::lim('dish').' тауар. Тарифті ауыстырыңыз']);
 
@@ -86,6 +99,7 @@
 			stk::q("update product set catalog_id = ?, unit = ?, cost_price = ?, price = ?, article = ?, stock_min = ?, upd_dt = now() where id = ? and company_id = ?",
 				[$cid ?: null, $kg, round((float)$cost, 2), (string)(int)round((float)$price), $art !== '' ? $art : null, round((float)$min, 3), $id, $cmp]);
 			if ($pl_opt) stk::q("update product set opt_price = ? where id = ?", [$opt === null ? null : (int)round($opt), $id]);
+			if ($plu !== false) stk::q("update product set plu = ? where id = ?", [$plu, $id]);
 			if (bc::ok()) {
 				$have = array_column(bc::codes($cmp, $id), 'barcode', 'id');
 				foreach ($have as $bid => $c) if (!in_array($c, $bcs, true)) stk::q("delete from product_barcode where id = ? and company_id = ?", [(int)$bid, $cmp]);

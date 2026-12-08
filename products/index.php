@@ -112,6 +112,9 @@
 					<label class="wb_fld"><span class="wb_lbl">Артикул</span><input type="text" class="wb_inp pf_art" maxlength="64" autocomplete="off" placeholder="Міндетті емес" data-f="article"></label>
 					<label class="wb_fld"><span class="wb_lbl">Ең аз қалдық</span><input type="text" class="wb_inp pf_min" inputmode="decimal" placeholder="0 — ескертусіз" data-f="min"></label>
 				</div>
+				<? if (bc::has_plu()): // салмақты тауардың таразыдағы коды ?>
+				<label class="wb_fld pf_plu_w" hidden><span class="wb_lbl">PLU (таразыдағы код)</span><input type="text" class="wb_inp pf_plu" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Мысалы 12 — таразы жапсырмасы үшін" data-f="plu"></label>
+				<? endif ?>
 				<div class="wb_fld"><span class="wb_lbl">Штрихкодтар</span>
 					<div class="pf_bcs"></div>
 					<div class="pf_bcadd">

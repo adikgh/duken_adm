@@ -74,7 +74,8 @@
 				.'<label class="wb_td pl_ck"><input type="checkbox" class="pl_sel" value="'.$id.'" aria-label="Таңдау"></label>'
 				.'<div class="wb_td pl_img pph'.($img ? ' pph_on' : '').'" data-id="'.$id.'" title="Фото қосу">'.($img ? '<img class="pph_img" src="'.self::h($img).'" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'pph_on\');this.remove()">' : '').'<i class="fal fa-camera pph_def"></i></div>'
 				.'<div class="wb_td wb_td_name"><a class="wb_name" href="/products/item/?id='.$id.'">'.self::h(self::name($r)).'</a>'
-				.(trim((string)$r['article']) !== '' ? '<div class="wb_small ctg_art">Артикул: '.self::h($r['article']).'</div>' : '').'</div>'
+				.(trim((string)$r['article']) !== '' ? '<div class="wb_small ctg_art">Артикул: '.self::h($r['article']).'</div>' : '')
+				.(!empty($r['plu']) ? '<div class="wb_small pl_plu">PLU: '.(int)$r['plu'].'</div>' : '').'</div>'
 				.'<div class="wb_td pl_cat" data-h="Санат">'.($cat !== '' ? self::h($cat) : '<span class="wb_small">—</span>').'</div>'
 				.'<div class="wb_td pl_unit" data-h="Өлшем">'.self::unit($r['unit']).'</div>'
 				.'<div class="wb_td pl_num" data-h="Сатып алу">'.((float)$r['cost_price'] > 0 ? self::money($r['cost_price']) : '<span class="wb_small">—</span>').'</div>'

@@ -177,6 +177,7 @@
 		f('.pf_cost').value = p.cost ? p.cost : ''; f('.pf_price').value = p.price ? p.price : '';
 		if (f('.pf_opt')) f('.pf_opt').value = p.opt === '' || p.opt == null ? '' : p.opt;
 		f('.pf_art').value = p.article || ''; f('.pf_min').value = p.min ? p.min : '';
+		if (f('.pf_plu')) { f('.pf_plu').value = p.plu || ''; pluShow(); }
 		bcs = (p.bcs || []).slice(); bcDraw(); bcErr(''); f('.pf_bc_in').value = '';
 		file = null; f('.pf_file').value = ''; imgShow(p.img || '');
 		f('.pl_pop_h').textContent = p.id ? 'Тауарды өзгерту' : 'Тауар қосу';
@@ -184,6 +185,9 @@
 		f('.pf_card').hidden = !p.id; f('.pf_card').href = '/products/item/?id=' + (p.id || 0);
 		err('');
 	}
+	// PLU тек кг тауарға
+	function pluShow() { var w = f('.pf_plu_w'); if (!w) return; w.hidden = (($('.pf_unit:checked', pop) || {}).value || '0') !== '1'; w.style.display = w.hidden ? 'none' : ''; }
+	$$('.pf_unit', pop).forEach(function (r) { r.addEventListener('change', pluShow); });
 	function open(p) {
 		fill(p); pop.classList.add('pop_bl_act');
 		setTimeout(function () { f('.pf_name').focus(); }, 300);
@@ -209,6 +213,7 @@
 				kg: ($('.pf_unit:checked', pop) || {}).value || 0, cost: f('.pf_cost').value, price: f('.pf_price').value,
 				article: f('.pf_art').value, min: f('.pf_min').value, bcs: JSON.stringify(bcs) };
 			if (f('.pf_opt')) d.opt = f('.pf_opt').value;
+			if (f('.pf_plu')) d.plu = f('.pf_plu').value;
 			busy = true; sb.classList.add('wb_btn_wait');
 			post('save', d).then(function (r) {
 				if (!r.ok) { busy = false; sb.classList.remove('wb_btn_wait'); err(r.msg, r.f); return; }
@@ -228,5 +233,6 @@
 			}).catch(function () { busy = false; sb.classList.remove('wb_btn_wait'); err('Байланыс қатесі, қайта көріңіз'); });
 		});
 	});
+	if (f('.pf_plu')) f('.pf_plu').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
 	$$('.pf_cost, .pf_price, .pf_opt, .pf_min, .pb_v').forEach(function (i) { i.addEventListener('input', function () { this.value = this.value.replace(/[^\d.,\-−]/g, ''); }); });
 })();
