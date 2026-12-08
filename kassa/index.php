@@ -73,8 +73,8 @@
 		else $kz['part']++;
 	}
 
-	// ақша пішімі: 12 300 тг, теріс −1 800 тг
-	$km = function ($n) { $n = (int)$n; return ($n < 0 ? '−' : '').number_format(abs($n), 0, '', ' ').' тг'; };
+	// ақша пішімі: 12 300 ₸, теріс −1 800 ₸
+	$km = function ($n) { $n = (int)$n; return ($n < 0 ? '−' : '').number_format(abs($n), 0, '', ' ').' ₸'; };
 	$k_url = function ($set) { return '?'.htmlspecialchars(http_build_query(array_merge($_GET, $set))); };
 	$k_dp = $ka['dp_cash'] + $ka['dp_qr'] + $ka['dp_tr'];
 

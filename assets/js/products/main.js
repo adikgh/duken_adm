@@ -208,7 +208,7 @@ $(document).ready(function() {
 			success: function(data){ 
 				$('.product2_add_block .pop_bl_cl').html(data);
 				$('.fr_number').mask('# ##0', {reverse: true});
-				$('.fr_price').mask('# ##0 тг', {reverse: true});
+				$('.fr_price').mask('# ##0 ₸', {reverse: true});
 			},
 			beforeSend: function(){ },
 			error: function(data){ }

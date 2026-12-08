@@ -90,7 +90,7 @@
 								</a>
 								<div class="uc_uin_other"><?=product::product_article($pr_d['id'])?></div>
 								<div class="uc_uin_other"><?=product::product_warehouses($pr_d['id'])?></div>
-								<div class="uc_uin_other"><?=(product::product_price($pr_d['id'])==0?'<m>Цена не указана</m>':product::product_price($pr_d['id']).' тг')?></div>
+								<div class="uc_uin_other"><?=(product::product_price($pr_d['id'])==0?'<m>Цена не указана</m>':product::product_price($pr_d['id']).' ₸')?></div>
 								<div class="uc_uin_other " product_quantity_add_pop data-id="<?=$pr_d['id']?>"><?=product::product_quantity($pr_d['id'])?> шт</div>
 							</div>
 							<div class="uc_uib">

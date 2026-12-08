@@ -120,7 +120,7 @@
 			<div class="lc_body">
 			<? if ($tiers_on): ?>
 				<div class="lc_tiers">
-					<div class="lc_tier lc_tier_h"><div>Әр нешінші</div><div>Сыйлық атауы</div><div>Тегін тағам</div><div>Саны</div><div>Не жеңілдік</div><div>Ең көбі, тг</div><div></div></div>
+					<div class="lc_tier lc_tier_h"><div>Әр нешінші</div><div>Сыйлық атауы</div><div>Тегін тағам</div><div>Саны</div><div>Не жеңілдік</div><div>Ең көбі, ₸</div><div></div></div>
 					<? foreach ($tl as $i => $t): $hp = $t['product_id'] > 0; ?>
 					<? if (!$t['id']): ?><div class="lc_tier_cap"><i class="fal fa-plus"></i> Жаңа сыйлық қосу</div><? endif ?>
 					<div class="lc_tier<?=($t['id'] ? '' : ' lc_tier_new')?><?=($hp ? ' lc_tier_prod' : '')?>">
@@ -132,7 +132,7 @@
 							<? if ($t['product_id'] && !in_array($t['product_id'], array_column($prods, 'id'))): $pa = mysqli_fetch_assoc(db::query("select name_kz, name_ru from product where id = '".(int)$t['product_id']."'")); ?>
 								<option value="<?=(int)$t['product_id']?>" selected><?=htmlspecialchars(($pa ? ($pa['name_kz'] ?: $pa['name_ru']) : '#'.$t['product_id']).' (мәзірде жоқ)')?></option>
 							<? endif ?>
-							<? foreach ($prods as $p): ?><option value="<?=$p['id']?>"<?=($p['id'] == $t['product_id'] ? ' selected' : '')?>><?=htmlspecialchars($p['name_kz'] ?: $p['name_ru'])?> · <?=(int)$p['price']?> тг</option><? endforeach ?>
+							<? foreach ($prods as $p): ?><option value="<?=$p['id']?>"<?=($p['id'] == $t['product_id'] ? ' selected' : '')?>><?=htmlspecialchars($p['name_kz'] ?: $p['name_ru'])?> · <?=(int)$p['price']?> ₸</option><? endforeach ?>
 						</select>
 						<input type="number" name="tier[<?=$i?>][quantity]" class="cl_inp lc_t_q" min="1" max="20" value="<?=max(1, (int)$t['quantity'])?>"<?=($hp ? '' : ' disabled')?>>
 						<div class="lc_num"><input type="number" name="tier[<?=$i?>][discount_percent]" class="cl_inp lc_t_d" min="0" max="100" value="<?=($t['discount_percent'] ?: '')?>"<?=($hp ? ' disabled' : '')?>><span>%</span></div>
@@ -143,7 +143,7 @@
 					<? endforeach ?>
 				</div>
 				<label class="lc_chk"><input type="checkbox" name="gift_reset" value="1"> Санауды бүгіннен бастау (жаңа ай)</label>
-				<div class="cl_small">Мысалы 5 жазсаңыз, клиенттің әр 5-ші тапсырысына сыйлық беріледі. <span class="lc_q" tabindex="0">?<span>Отказдар саналмайды. Бір тапсырысқа бірнеше сыйлық сәйкес келсе, үлкені беріледі. Тағам таңдалса, ол тапсырысқа 0 тг болып қосылады; таңдалмаса, жеңілдік беріледі. Жою үшін себетті белгілеп сақтаңыз.</span></span></div>
+				<div class="cl_small">Мысалы 5 жазсаңыз, клиенттің әр 5-ші тапсырысына сыйлық беріледі. <span class="lc_q" tabindex="0">?<span>Отказдар саналмайды. Бір тапсырысқа бірнеше сыйлық сәйкес келсе, үлкені беріледі. Тағам таңдалса, ол тапсырысқа 0 ₸ болып қосылады; таңдалмаса, жеңілдік беріледі. Жою үшін себетті белгілеп сақтаңыз.</span></span></div>
 			<? else: $t0 = @$cfg['tiers'][0]; ?>
 				<div class="lc_row">
 					<label class="cl_lbl">Нешінші тапсырыс тегін сыйлықпен</label>

@@ -155,7 +155,7 @@ $(document).ready(function() {
 	$('html').on('input', '.cashbox_pr', function () {
 		btn = $(this)
       sum = btn.attr('data-val') * btn.parents('.uc_ui').attr('data-qn')
-      btn.parent().siblings('.cashbox_sum').html(sum + ' тг')
+      btn.parent().siblings('.cashbox_sum').html(sum + ' ₸')
 
       $.ajax({
          url: "/cashbox/get.php?cashbox_pr",
@@ -168,7 +168,7 @@ $(document).ready(function() {
          success: function(data){
             
             total = $('.cashbox_total').attr('data-total') - btn.parents('.uc_ui').attr('data-sum') + sum
-            $('.cashbox_total').html(total + ' тг')
+            $('.cashbox_total').html(total + ' ₸')
 
             btn.parents('.uc_ui').attr('data-pr', btn.attr('data-val'))
             btn.parents('.uc_ui').attr('data-sum', sum)
@@ -199,11 +199,11 @@ $(document).ready(function() {
 
    //    $(this).parent().attr('data-val', $(this).attr('data-val'))
 
-   //    // $('.cashbox_pay_btype .btype_qr input').val(total + ' тг')
+   //    // $('.cashbox_pay_btype .btype_qr input').val(total + ' ₸')
    //    // $('.cashbox_pay_btype .btype_qr input').attr('data-val', total)
 
    //    $('.cashbox_total').attr('data-total', total)
-   //    $('.cashbox_total').html(total + ' тг')
+   //    $('.cashbox_total').html(total + ' ₸')
 
    //    console.log(total);
 	// })
@@ -217,7 +217,7 @@ $(document).ready(function() {
 
    //    // $(this).parent().attr('data-val', $(this).attr('data-val'))
    //    $('.cashbox_total').attr('data-total', total)
-   //    $('.cashbox_total').html(total + ' тг')
+   //    $('.cashbox_total').html(total + ' ₸')
 
    //    console.log(total);
 	// })
@@ -227,10 +227,10 @@ $(document).ready(function() {
 
    //    if (total > 0) {
    //       $('.cashbox_total').attr('data-total', total)
-   //       $('.cashbox_total').html(total + ' тг')
+   //       $('.cashbox_total').html(total + ' ₸')
    //    } else {
    //       $('.cashbox_total').attr('data-total', 0)
-   //       $('.cashbox_total').html(0 + ' тг')
+   //       $('.cashbox_total').html(0 + ' ₸')
    //    }
 
    //    console.log(total);
@@ -258,28 +258,28 @@ $(document).ready(function() {
    //    $('.cashbox_pay_btype .form_im input').val('')
    //    $('.cashbox_pay_btype .form_im input').attr('data-val', '')
 
-   //    $('.cashbox_pay_bsemt').html(total + ' тг')
-   //    $('.cashbox_pay_bsems').html(0 + ' тг')
+   //    $('.cashbox_pay_bsemt').html(total + ' ₸')
+   //    $('.cashbox_pay_bsems').html(0 + ' ₸')
 
    //    if ($(this).attr('data-type') == 'qr') {
    //       $('.cashbox_pay_btype .btype_qr').removeClass('dsp_n')
-   //       $('.cashbox_pay_btype .btype_qr input').val(total + ' тг')
+   //       $('.cashbox_pay_btype .btype_qr input').val(total + ' ₸')
    //       $('.cashbox_pay_btype .btype_qr input').attr('data-val', total)
    //    } else if ($(this).attr('data-type') == 'cash') {
    //       $('.cashbox_pay_btype .btype_transfer').removeClass('dsp_n')
-   //       $('.cashbox_pay_btype .btype_transfer input').val(total + ' тг')
+   //       $('.cashbox_pay_btype .btype_transfer input').val(total + ' ₸')
    //       $('.cashbox_pay_btype .btype_transfer input').attr('data-val', total)
    //    // } else if ($(this).attr('data-type') == 'cash') {
    //    //    $('.cashbox_pay_btype .btype_cash').removeClass('dsp_n')
    //    //    $('.cashbox_pay_bsem').removeClass('dsp_n')
    //    } else if ($(this).attr('data-type') == 'card') {
    //       $('.cashbox_pay_btype .btype_card').removeClass('dsp_n')
-   //       $('.cashbox_pay_btype .btype_card input').val(total + ' тг')
+   //       $('.cashbox_pay_btype .btype_card input').val(total + ' ₸')
    //       $('.cashbox_pay_btype .btype_card input').attr('data-val', total)
    //    } else if ($(this).attr('data-type') == 'mixed') {
    //       $('.cashbox_pay_btype .form_im').removeClass('dsp_n')
    //       $('.cashbox_pay_btype .form_im input').removeAttr('disabled')
-   //       $('.cashbox_pay_btype .btype_qr input').val(total + ' тг')
+   //       $('.cashbox_pay_btype .btype_qr input').val(total + ' ₸')
    //       $('.cashbox_pay_btype .btype_qr input').attr('data-val', total)
    //       // $('.cashbox_pay_bsem').removeClass('dsp_n')
    //    }
@@ -292,7 +292,7 @@ $(document).ready(function() {
    $('html').on('input', '.btype_qr', function () {
       total = Number($('.cashbox_pay_btotol_c').attr('data-val'))
       sum = total - Number($('.btype_qr').attr('data-val'))         
-      $('.btype_cash').html(sum + ' тг')
+      $('.btype_cash').html(sum + ' ₸')
       $('.btype_cash').attr('data-val', sum)
    })
 
@@ -301,11 +301,11 @@ $(document).ready(function() {
       delivery = Number($('.btype_delivery').attr('data-val'))
       sum = Number($('.cashbox_pay_btotol_c').attr('data-on-val'))
       $('.cashbox_pay_btotol_c').attr('data-val', delivery + sum)
-      $('.cashbox_pay_btotol_c').html((delivery + sum) + ' тг')
-      // $('.btype_qr').val(delivery + sum + ' тг')
+      $('.cashbox_pay_btotol_c').html((delivery + sum) + ' ₸')
+      // $('.btype_qr').val(delivery + sum + ' ₸')
       // $('.btype_qr').attr('data-val', delivery + sum)
-      $('.cashbox_pay_bsemt').html((delivery + sum) + ' тг')
-      $('.btype_cash').html(delivery + sum + ' тг')
+      $('.cashbox_pay_bsemt').html((delivery + sum) + ' ₸')
+      $('.btype_cash').html(delivery + sum + ' ₸')
       $('.btype_cash').attr('data-val', delivery + sum)
    })
 
@@ -321,16 +321,16 @@ $(document).ready(function() {
 
          sum_red = sum + (sum / 10)
          $('.cashbox_pay_btotol_c').attr('data-val', sum_red)
-         $('.cashbox_pay_btotol_c').html(sum_red + ' тг')
-         $('.cashbox_pay_bsemt').html(sum_red + ' тг')
-         $('.btype_cash').html(sum_red + ' тг')
+         $('.cashbox_pay_btotol_c').html(sum_red + ' ₸')
+         $('.cashbox_pay_bsemt').html(sum_red + ' ₸')
+         $('.btype_cash').html(sum_red + ' ₸')
          $('.btype_cash').attr('data-val', sum_red)
       } else {
          sum = Number($(this).attr('data-nall'))
          $('.cashbox_pay_btotol_c').attr('data-val', sum)
-         $('.cashbox_pay_btotol_c').html(sum + ' тг')
-         $('.cashbox_pay_bsemt').html(sum + ' тг')
-         $('.btype_cash').html(sum + ' тг')
+         $('.cashbox_pay_btotol_c').html(sum + ' ₸')
+         $('.cashbox_pay_bsemt').html(sum + ' ₸')
+         $('.btype_cash').html(sum + ' ₸')
          $('.btype_cash').attr('data-val', sum)
       }
 
@@ -343,11 +343,11 @@ $(document).ready(function() {
    //    $('.cashbox_pay_btype input').each(function () {
    //       total = total + Number($(this).attr('data-val'))         
    //    })
-   //    $('.cashbox_pay_bsemt').html(total + ' тг')
+   //    $('.cashbox_pay_bsemt').html(total + ' ₸')
 
    //    sum = Number($('.cashbox_pay_btotol_c').attr('data-val'))
    //    change = total - sum
-   //    if (change > 0) $('.cashbox_pay_bsems').html(change + ' тг')
+   //    if (change > 0) $('.cashbox_pay_bsems').html(change + ' ₸')
    // })
 
 

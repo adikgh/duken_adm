@@ -117,7 +117,7 @@
                            </div>
                         </a>
 								<div class="uc_uin_other"><?=(product::pr_color($item_d['color_id']))['name_ru']?>, <?=(product::pr_size($item_d['size_id']))['name']?></div>
-								<div class="uc_uin_other"><?=($item_d['price']?$item_d['price'].' тг':'<m>Цена не указана</m>')?></div>
+								<div class="uc_uin_other"><?=($item_d['price']?$item_d['price'].' ₸':'<m>Цена не указана</m>')?></div>
                         <div class="uc_uin_calc">
 									<div class="uc_uin_calc2" data-id="<?=$view_d['id']?>" data-quantity="<?=$view_d['quantity']?>">
 										<div class="uc_uin_calc_m pitem_minus"><i class="fal fa-minus"></i></div>

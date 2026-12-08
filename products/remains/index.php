@@ -60,7 +60,7 @@
                            </div>
                         </a>
 								<div class="uc_uin_other"><?=fun::product_article($pr_d['id'])?></div>
-								<div class="uc_uin_other"><?=fun::product_price($pr_d['id'])?> тг</div>
+								<div class="uc_uin_other"><?=fun::product_price($pr_d['id'])?> ₸</div>
 								<div class="uc_uin_other " product_quantity_add_pop data-id="<?=$pr_d['id']?>"><?=$pr_d['quantity']?> шт</div>
 							</div>
 							<div class="uc_uib">

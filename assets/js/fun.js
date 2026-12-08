@@ -109,7 +109,7 @@ function ajxInit(el) {
    if (window.nameEd) q('.nm_ed').each(function () { nameEd.init(this) }) // тағам атауының редакторы
    if ($.fn.mask) {
       q('.fr_phone').mask('8 (700) 000-00-00'); q('.fr_code').mask('0000')
-      q('.fr_price').mask('# ##0 тг', { reverse: true }); q('.fr_number').mask('# ##0', { reverse: true })
+      q('.fr_price').mask('# ##0 ₸', { reverse: true }); q('.fr_number').mask('# ##0', { reverse: true })
       q('.fr_number2').mask('#0', { reverse: true }); q('.fr_number3').mask('# ##0 шт', { reverse: true })
    }
 }
@@ -164,13 +164,13 @@ $(document).on('submit', 'form[data-ajx]', function (e) {
 /* ₸ белгісі негізгі саннан кіші (75%): мәтіндегі ₸ <span class="tg_sym">-ге оралады (2026-11-20, user) */
 ;(function(){
 	var SKIP = /^(SCRIPT|STYLE|TEXTAREA|SELECT|OPTION|INPUT|NOSCRIPT|TITLE)$/;
-	var TG = /\d\s?тг(?![а-яёәіңғүұқөһ])/i, TG_ALL = /(\d)\s?тг(?![а-яёәіңғүұқөһ])/gi;
+	var TG = /\d\s?₸(?![а-яёәіңғүұқөһ])/i, TG_ALL = /(\d)\s?₸(?![а-яёәіңғүұқөһ])/gi;
 	function wrap(root){
 		if (!root || !document.createTreeWalker) return;
 		var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), list = [], n;
 		while ((n = w.nextNode())) {
 			var p = n.parentNode;
-			if (TG.test(n.nodeValue) && p && !SKIP.test(p.nodeName)) n.nodeValue = n.nodeValue.replace(TG_ALL, '$1 ₸');   /* «1500 тг» → «1500 ₸» (бір белгі) */
+			if (TG.test(n.nodeValue) && p && !SKIP.test(p.nodeName)) n.nodeValue = n.nodeValue.replace(TG_ALL, '$1 ₸');   /* «1500 ₸» → «1500 ₸» (бір белгі) */
 			if (n.nodeValue.indexOf('₸') < 0) continue;
 			if (!p || SKIP.test(p.nodeName) || p.isContentEditable || (p.classList && p.classList.contains('tg_sym'))) continue;
 			list.push(n);

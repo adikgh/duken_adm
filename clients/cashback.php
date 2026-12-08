@@ -130,7 +130,7 @@
 						<div class="lc_step">
 							<span>Тағам сомасы</span>
 							<div class="lc_num lc_num_sum"><input type="number" name="step[<?=$i?>][from]" class="cl_inp" min="0" value="<?=$sv['from']?>" placeholder="0"></div>
-							<span>тг-дан бастап</span>
+							<span>₸-дан бастап</span>
 							<i class="fal fa-arrow-right"></i>
 							<div class="lc_num"><input type="number" name="step[<?=$i?>][percent]" class="cl_inp" min="0" max="50" step="0.5" value="<?=($sv['percent'] === '' ? '' : $fmt($sv['percent']))?>"><span>%</span></div>
 						</div>
@@ -151,7 +151,7 @@
 						<button type="button" class="lc_chip lc_chip_x<?=($pm_x ? ' lc_chip_on' : '')?>" data-v="x">Басқа</button>
 						<div class="lc_num lc_pm_x"<?=($pm_x ? '' : ' hidden')?>><input type="number" class="cl_inp" min="1" max="99" value="<?=($pm_x ? $pm : '')?>" placeholder="25"><span>%</span></div>
 					</div>
-					<div class="cl_small">Тапсырыс сомасының үлесі; мысалы 30% болса, 10 000 тг-ның 3 000 тг-сы ғана кэшбэкпен.</div>
+					<div class="cl_small">Тапсырыс сомасының үлесі; мысалы 30% болса, 10 000 ₸-ның 3 000 ₸-сы ғана кэшбэкпен.</div>
 				</div>
 				<? endif ?>
 

@@ -5,7 +5,7 @@ $(document).ready(function() {
         btn = $(this)
         btype_start = Number(btn.parent().siblings('.btype_start').attr('data-start'))
         sum = Number(btn.attr('data-val'))
-        $(this).parent().siblings('.btype_kaspi').html((btype_start - sum) + ' тг')
+        $(this).parent().siblings('.btype_kaspi').html((btype_start - sum) + ' ₸')
         btn.parent().siblings('.btype_start').attr('data-rask', sum)
 
         $.ajax({
@@ -32,7 +32,7 @@ $(document).ready(function() {
         btype_rask = Number(btn.parent().siblings('.btype_start').attr('data-rask'))
         sum = Number(btn.attr('data-val'))
 
-        $(this).parent().siblings('.btype_kaspi').html((btype_start - sum - btype_rask) + ' тг')
+        $(this).parent().siblings('.btype_kaspi').html((btype_start - sum - btype_rask) + ' ₸')
 
         $.ajax({
             url: "/kassa/get.php?cash",

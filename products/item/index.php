@@ -59,7 +59,7 @@
 						<div class="pcard_name"><?=fun::name_html($product_d['name_kz'] ?: $product_d['name_ru'])?></div>
 						<div class="pcard_sub">
 							<span><i class="fal fa-folder"></i> <?=($catalog_d ? htmlspecialchars($catalog_d['name_'.$lang] ?: $catalog_d['name_ru']) : t::w('No catalog', 'Каталогсыз'))?></span>
-							<span class="pcard_price"><?=number_format((int)$product_d['price'], 0, '', ' ')?> тг</span>
+							<span class="pcard_price"><?=number_format((int)$product_d['price'], 0, '', ' ')?> ₸</span>
 							<? if ($product_d['arh']): ?><span class="pcard_arh"><i class="fal fa-archive"></i> <?=t::w('In archive', 'Архивте')?></span><? endif ?>
 						</div>
 					</div>
@@ -94,7 +94,7 @@
 						</div>
 					</div>
 					<label class="pcard_f">
-						<span class="pcard_l"><?=t::w('Price', 'Бағасы')?>, тг</span>
+						<span class="pcard_l"><?=t::w('Price', 'Бағасы')?>, ₸</span>
 						<input type="text" class="pcard_in pc_price" inputmode="numeric" value="<?=(int)$product_d['price']?>">
 					</label>
 					<? if (fun::has_col('product', 'unit')): // кг-мен сату — баға 1 кг үшін, кассада салмағы жазылады ?>
@@ -198,9 +198,9 @@
 					<div class="item_is"><?=t::w('Set contents', 'Жиынтықтың ішінде')?> <small class="pk_sub"><?=t::w('Set contents hint', 'қандай тауарлар, қанша дана')?></small></div>
 					<? if ($si_rows && $has_cost): ?>
 						<div class="ci_sum">
-							<span><?=t::w('Cost', 'Өзіндік құны')?>: <b><?=$fmt($si_cost)?> тг</b></span>
-							<span><?=t::w('Price', 'Бағасы')?>: <b><?=$fmt($d_price)?> тг</b></span>
-							<span class="<?=($si_profit >= 0 ? 'ci_pos' : 'ci_neg')?>"><?=t::w('Profit', 'Пайда')?>: <b><?=$fmt($si_profit)?> тг<?=($d_price ? ' ('.round($si_profit * 100 / $d_price).'%)' : '')?></b></span>
+							<span><?=t::w('Cost', 'Өзіндік құны')?>: <b><?=$fmt($si_cost)?> ₸</b></span>
+							<span><?=t::w('Price', 'Бағасы')?>: <b><?=$fmt($d_price)?> ₸</b></span>
+							<span class="<?=($si_profit >= 0 ? 'ci_pos' : 'ci_neg')?>"><?=t::w('Profit', 'Пайда')?>: <b><?=$fmt($si_profit)?> ₸<?=($d_price ? ' ('.round($si_profit * 100 / $d_price).'%)' : '')?></b></span>
 						</div>
 					<? endif ?>
 				</div>
@@ -211,9 +211,9 @@
 							<div class="ci_tr" data-id="<?=$r['id']?>" data-qty="<?=$qfmt($r['quantity'])?>">
 								<div class="ci_n"><?=$i + 1?></div>
 								<div class="ci_nm"><a href="/products/item/?id=<?=(int)$r['product_id']?>"><?=htmlspecialchars($r['nm'])?></a>
-									<? if ($has_cost): ?><small><?=$fmt($r['unit_c'])?> тг / шт</small><? endif ?></div>
+									<? if ($has_cost): ?><small><?=$fmt($r['unit_c'])?> ₸ / шт</small><? endif ?></div>
 								<div class="ci_q"><b><?=$qfmt($r['quantity'])?></b> шт</div>
-								<div class="ci_cost"><?=$fmt($r['cost'])?> тг</div>
+								<div class="ci_cost"><?=$fmt($r['cost'])?> ₸</div>
 								<div class="ci_btns">
 									<div class="ctg_b si_edit" title="<?=t::w('Edit', 'Өзгерту')?>"><i class="fal fa-pen"></i></div>
 									<div class="ctg_b ctg_b_red si_del" title="<?=t::w('Remove', 'Алып тастау')?>"><i class="fal fa-times"></i></div>

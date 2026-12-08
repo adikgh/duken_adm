@@ -49,7 +49,7 @@
 					<a class="umenu_ci" href="#" data-title="Баланс">
 						<div class="umenu_cin"><i class="fal fa-wallet"></i></div>
 						<div class="umenu_cih">
-							<?// if (get_balance()): ?> <?//=get_balance();?> тг
+							<?// if (get_balance()): ?> <?//=get_balance();?> ₸
 							<?// else: ?> Белгісіз <?// endif ?>
 						</div>
 					</a>

@@ -297,7 +297,7 @@ function rnpInit() {
 		var ins = tb.querySelectorAll('input[data-k="' + k + '"]');
 		for (var i = 0; i < ins.length; i++) if (ins[i].dataset.c !== 'plan') ins[i].value = fmtIn(R.val[ins[i].dataset.c][k]);
 		refresh();
-		}, { mode: 'numeric', ph: '0 тг' });
+		}, { mode: 'numeric', ph: '0 ₸' });
 	});
 
 	build();
