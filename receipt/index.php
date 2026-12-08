@@ -25,7 +25,7 @@
 	$nbr = (int)@mysqli_fetch_row(db::query("select count(*) from company_branch where company_id = '$cmp'"))[0];
 
 	$chk = function ($k) use ($rc) { return $rc[$k] ? 'checked' : ''; };
-	$sw = function ($k, $t, $s = 1) use ($chk) { return '<label class="qr_sw'.($s ? ' qr_sw_s' : '').'"><input type="checkbox" name="'.$k.'" value="1" '.$chk($k).'><span></span><b>'.$t.'</b></label>'; };
+	$sw = function ($k, $t, $s = 1) use ($chk) { return '<label class="rs_sw'.($s ? ' rs_sw_s' : '').'"><input type="checkbox" name="'.$k.'" value="1" '.$chk($k).'><span></span><b>'.$t.'</b></label>'; };
 	$opt = function ($k, $list) use ($rc) {
 		$h = '';
 		foreach ($list as $v => $t) $h .= '<label><input type="radio" name="'.$k.'" value="'.$v.'" '.((string)$rc[$k] === (string)$v ? 'checked' : '').'><i>'.$t.'</i></label>';
@@ -36,7 +36,7 @@
 	// site setting
 	$menu_name = 'receipt';
 	$page_name = 'Чек';
-	$css = ['clients', 'qr', 'receipt'];
+	$css = ['clients', 'receipt'];
 	$js = ['receipt'];
 ?>
 <? include "../block/header.php"; ?>
@@ -55,19 +55,19 @@
 			<? if ($rb): ?><input type="hidden" name="bid" value="<?=$rb?>"><? endif ?>
 
 			<div class="cl_box rc_sec">
-				<div class="cl_box_h"><div class="qr_h">Қағаз және жазу</div></div>
-				<div class="qr_opt"><span>Чек ені</span><?=$opt('width', ['0' => 'Филиал бойынша ('.$br_w.' мм)', '80' => '80 мм', '58' => '58 мм'])?></div>
-				<div class="qr_opt"><span>Тағамдар жазуының өлшемі</span><?=$opt('font', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
+				<div class="cl_box_h"><div class="rs_h">Қағаз және жазу</div></div>
+				<div class="rs_opt"><span>Чек ені</span><?=$opt('width', ['0' => 'Филиал бойынша ('.$br_w.' мм)', '80' => '80 мм', '58' => '58 мм'])?></div>
+				<div class="rs_opt"><span>Тағамдар жазуының өлшемі</span><?=$opt('font', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
 				<? if ($nbr > 1 && !$rb_on): ?><div class="cl_small">Баптау компанияның барлық филиалына ортақ.</div><? endif ?>
 			</div>
 
 			<div class="cl_box rc_sec">
-				<div class="cl_box_h"><div class="qr_h">Чектің басы</div></div>
+				<div class="cl_box_h"><div class="rs_h">Чектің басы</div></div>
 				<?=$sw('logo_on', 'Логотип')?>
 				<div class="rc_sub rc_logo_f">
-					<div class="qr_logo_r<?=($rb ? ' dsp_n' : '')?>">
+					<div class="rs_logo_r<?=($rb ? ' dsp_n' : '')?>">
 						<img class="rc_logo_i <?=($logo ? '' : 'dsp_n')?>" src="<?=htmlspecialchars($logo)?>" alt="">
-						<label class="cl_btn cl_btn_light qr_logo_up"><i class="fal fa-image"></i> <span><?=($logo ? 'Ауыстыру' : 'Жүктеу')?></span><input type="file" class="rc_logo_up" accept="image/png,image/jpeg,image/webp" hidden></label>
+						<label class="cl_btn cl_btn_light rs_logo_up"><i class="fal fa-image"></i> <span><?=($logo ? 'Ауыстыру' : 'Жүктеу')?></span><input type="file" class="rc_logo_up" accept="image/png,image/jpeg,image/webp" hidden></label>
 						<button type="button" class="cl_btn cl_btn_light rc_logo_del <?=($logo ? '' : 'dsp_n')?>"><i class="fal fa-trash-alt"></i></button>
 						<input type="hidden" name="logo" value="<?=htmlspecialchars($logo)?>">
 					</div>
@@ -76,10 +76,10 @@
 				</div>
 				<?=$sw('title_on', 'Тақырып')?>
 				<div class="rc_sub">
-					<div class="qr_fields"><label><span>Тақырып мәтіні</span><input type="text" name="rtitle" class="cl_inp" maxlength="40" autocomplete="off" placeholder="<?=htmlspecialchars($br_title)?>" value="<?=htmlspecialchars($rc['rtitle'])?>"></label></div>
-					<div class="qr_opt"><span>Тақырып өлшемі</span><?=$opt('title_size', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
+					<div class="rs_fields"><label><span>Тақырып мәтіні</span><input type="text" name="rtitle" class="cl_inp" maxlength="40" autocomplete="off" placeholder="<?=htmlspecialchars($br_title)?>" value="<?=htmlspecialchars($rc['rtitle'])?>"></label></div>
+					<div class="rs_opt"><span>Тақырып өлшемі</span><?=$opt('title_size', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
 				</div>
-				<label class="qr_note"><span>Тақырып астындағы жазу (мекенжай, телефон, Instagram)</span><textarea name="head_text" autocomplete="off" class="cl_inp" rows="2" maxlength="300" placeholder="Мысалы: Ақтау, 12 мкр, 5 үй&#10;+7 700 000 00 00"><?=htmlspecialchars($rc['head_text'])?></textarea></label>
+				<label class="rs_note"><span>Тақырып астындағы жазу (мекенжай, телефон, Instagram)</span><textarea name="head_text" autocomplete="off" class="cl_inp" rows="2" maxlength="300" placeholder="Мысалы: Ақтау, 12 мкр, 5 үй&#10;+7 700 000 00 00"><?=htmlspecialchars($rc['head_text'])?></textarea></label>
 				<?=$sw('show_status', 'Қайта басқанда «РАСПЕЧАТАНО · 2» / «ИЗМЕНЕНО» белгісі')?>
 				<?=$sw('show_type', 'Тапсырыс түрі (Собой, Кафе)')?>
 				<?=$sw('show_number', 'Тапсырыс нөмірі')?>
@@ -89,37 +89,37 @@
 			</div>
 
 			<div class="cl_box rc_sec">
-				<div class="cl_box_h"><div class="qr_h">Тағамдар және сома</div></div>
-				<div class="qr_opt"><span>Тағам атауы</span><?=$opt('item_lang', ['ru' => 'Орысша', 'kz' => 'Қазақша'])?></div>
+				<div class="cl_box_h"><div class="rs_h">Тағамдар және сома</div></div>
+				<div class="rs_opt"><span>Тағам атауы</span><?=$opt('item_lang', ['ru' => 'Орысша', 'kz' => 'Қазақша'])?></div>
 				<?=$sw('item_num', 'Тағамдарды нөмірлеу (1. 2. 3.)')?>
-				<div class="qr_opt"><span>«Доставка» жолы</span><?=$opt('delivery', ['always' => 'Әрқашан', 'nonzero' => 'Сомасы болса', 'never' => 'Жоқ'])?></div>
-				<div class="qr_opt"><span>«Предоплата» жолы</span><?=$opt('prepay', ['always' => 'Әрқашан', 'nonzero' => 'Сомасы болса', 'never' => 'Жоқ'])?></div>
+				<div class="rs_opt"><span>«Доставка» жолы</span><?=$opt('delivery', ['always' => 'Әрқашан', 'nonzero' => 'Сомасы болса', 'never' => 'Жоқ'])?></div>
+				<div class="rs_opt"><span>«Предоплата» жолы</span><?=$opt('prepay', ['always' => 'Әрқашан', 'nonzero' => 'Сомасы болса', 'never' => 'Жоқ'])?></div>
 				<?=$sw('show_topay', '«К ОПЛАТЕ» жолы')?>
 			</div>
 
 			<div class="cl_box rc_sec">
-				<div class="cl_box_h"><div class="qr_h">Клиент және соңы</div></div>
+				<div class="cl_box_h"><div class="rs_h">Клиент және соңы</div></div>
 				<?=$sw('show_client', 'Клиент бөлімі')?>
 				<div class="rc_sub rc_cl_f">
 					<?=$sw('show_phone', 'Телефон нөмірі')?>
 					<?=$sw('show_address', 'Мекенжай (тек жеткізуде)')?>
 					<?=$sw('show_cashback', 'Кэшбэк және баланс')?>
 				</div>
-				<label class="qr_note"><span>Чектің соңындағы жазу</span><textarea name="footer" autocomplete="off" class="cl_inp" rows="3" maxlength="500" placeholder="Мысалы: Рахмет! Тағы күтеміз :)"><?=htmlspecialchars($rc['footer'])?></textarea></label>
+				<label class="rs_note"><span>Чектің соңындағы жазу</span><textarea name="footer" autocomplete="off" class="cl_inp" rows="3" maxlength="500" placeholder="Мысалы: Рахмет! Тағы күтеміз :)"><?=htmlspecialchars($rc['footer'])?></textarea></label>
 			</div>
 
 			<div class="cl_box rc_sec">
-				<div class="cl_box_h"><div class="qr_h">Чек түрлері</div></div>
+				<div class="cl_box_h"><div class="rs_h">Чек түрлері</div></div>
 				<?=$sw('client_on', 'Клиент чегі (баға, сома, клиент)')?>
 				<?=$sw('kitchen', 'Кухня чегі (бағасыз, ірі жазу)')?>
 				<? if ($ap): ?>
 				<input type="hidden" name="has_print" value="1">
-				<label class="qr_sw qr_sw_s"><input type="checkbox" name="auto_print" value="1" <?=((int)$ap['print'] == 1 ? 'checked' : '')?>><span></span><b>Сақтағанда чек автомат шықсын</b></label>
+				<label class="rs_sw rs_sw_s"><input type="checkbox" name="auto_print" value="1" <?=((int)$ap['print'] == 1 ? 'checked' : '')?>><span></span><b>Сақтағанда чек автомат шықсын</b></label>
 				<? endif ?>
 				<div class="cl_small">Браузердегі кассада «Тапсырыстар» бетінде әр қосулы чекке бөлек батырма шығады: «Клиентке», «Кухняға». «Чек автомат шықсын» қосулы болса, кассада «Сақтау» басқанда қосулы чектің бәрі бірден шығады (Berik POS программасында сұрамай, өз принтеріне) (программада «Принтер» батырмасынан кухня принтерін таңдайсыз).</div>
 				<div class="rc_sub rc_kc_f">
-					<div class="qr_fields"><label><span>Тақырып</span><input type="text" name="k_title" class="cl_inp" maxlength="40" autocomplete="off" placeholder="КУХНЯ" value="<?=htmlspecialchars($rc['k_title'])?>"></label></div>
-					<div class="qr_opt"><span>Тағамдар жазуының өлшемі</span><?=$opt('k_font', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
+					<div class="rs_fields"><label><span>Тақырып</span><input type="text" name="k_title" class="cl_inp" maxlength="40" autocomplete="off" placeholder="КУХНЯ" value="<?=htmlspecialchars($rc['k_title'])?>"></label></div>
+					<div class="rs_opt"><span>Тағамдар жазуының өлшемі</span><?=$opt('k_font', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
 					<?=$sw('k_show_type', 'Тапсырыс түрі (Доставка, Собой, Кафе)')?>
 					<?=$sw('k_show_date', 'Күні мен уақыты')?>
 					<?=$sw('k_show_additional', 'Тапсырысқа түсініктеме')?>
@@ -129,7 +129,7 @@
 
 			<div class="cl_box rc_sec">
 				<div class="cl_box_h">
-					<div class="qr_h">Жазулар</div>
+					<div class="rs_h">Жазулар</div>
 					<div class="rc_lang"><button type="button" class="cl_btn cl_btn_light rc_lng" data-l="kz">Қазақша</button><button type="button" class="cl_btn cl_btn_light rc_lng" data-l="ru">Орысша</button></div>
 				</div>
 				<div class="rc_labels">
@@ -149,17 +149,17 @@
 		<div class="rc_side">
 			<div class="cl_box rc_pv_box">
 				<div class="cl_box_h">
-					<div class="qr_h">Алдын ала көрініс</div>
-					<div class="qr_opt rc_pv_t">
+					<div class="rs_h">Алдын ала көрініс</div>
+					<div class="rs_opt rc_pv_t">
 						<label><input type="radio" name="pv_type" value="1" checked><i>Жеткізу</i></label>
 						<label><input type="radio" name="pv_type" value="2"><i>Собой</i></label>
 					</div>
 				</div>
-				<div class="qr_opt rc_pv_t">
+				<div class="rs_opt rc_pv_t">
 					<label><input type="radio" name="pv_kind" value="client" checked><i>Клиентке</i></label>
 					<label><input type="radio" name="pv_kind" value="kitchen"><i>Кухняға</i></label>
 				</div>
-				<div class="qr_opt rc_pv_t">
+				<div class="rs_opt rc_pv_t">
 					<label><input type="radio" name="pv_copy" value="1" checked><i>Негізгі чек</i></label>
 					<label><input type="radio" name="pv_copy" value="2"><i>Қайта басу</i></label>
 				</div>

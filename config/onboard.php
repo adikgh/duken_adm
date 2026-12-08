@@ -67,13 +67,10 @@ class onboard {
 				'grammovka' => self::tb('product_item') && self::any("select i.id from product_item i join product p on p.id = i.product_id where p.company_id = '$cmp' and i.comp_id > 0 limit 1"),
 				'team' => self::tb('company_staff') && self::any("select id from company_staff where company_id = '$cmp' and archive = 0 and positions_id <> 1 and user_id <> '$uid' limit 1"),
 				'receipt' => self::tb('company_receipt') && self::any("select company_id from company_receipt where company_id = '$cmp' limit 1"),
-				'qr' => self::tb('company_menu') && self::any("select company_id from company_menu where company_id = '$cmp' and is_on = 1 limit 1"),
 				'sale' => self::tb('retail_orders') && self::any("select id from retail_orders where company_id = '$cmp' and number is not null limit 1"),
 			];
 			// бизнес түрі таңдалса — бірінші қадам орындалды (company.biz_type бағаны бар болса ғана)
 			if (self::col('company', 'biz_type')) $done = ['biz' => isset($c['biz_type']) && $c['biz_type'] !== null && (int)$c['biz_type'] > 0] + $done;
-			// QR мәзір бизнес түрінде өшірулі болса (мысалы Опт) — QR қадамы жоқ
-			if (class_exists('bt', false) && !bt_has('qr')) unset($done['qr']);
 			$_SESSION[$ck] = ['t' => time(), 'd' => $done];
 		}
 
@@ -85,7 +82,6 @@ class onboard {
 			['grammovka', '/products/cost2/', 'fa-calculator'],
 			['team', '/team/', 'fa-user-headset'],
 			['receipt', '/receipt/', 'fa-print'],
-			['qr', '/qr/', 'fa-qrcode'],
 			['sale', self::pos_url(), 'fa-cash-register'],
 		];
 		$r = [];

@@ -43,7 +43,7 @@
 	// Бет түрге сай (bt::order_types, bt::page): biz_type NULL болса — бәрі бұрынғыдай
 	$bt_t = $bt_on ? bt::load($cmp) : null;
 	$ot = $bt_t ? bt::order_types($bt_t) : [];
-	$pg = $bt_t ? bt::page($bt_t) : ['delivery' => true, 'multi_cart' => true, 'qr' => true, 'prepay' => false, 'tables' => true];
+	$pg = $bt_t ? bt::page($bt_t) : ['delivery' => true, 'multi_cart' => true, 'prepay' => false, 'tables' => true];
 	// Бизнес түріне сай емес, бірақ қазір қосулы тұрғаны жасырылмайды, өшірілмейді: адам өзі шешеді
 	$c0 = $cmp ? (mysqli_fetch_assoc(db::query("select * from company where id = '$cmp'")) ?: []) : [];
 	$ot_col = [1 => 'delivery', 2 => 'yourself', 4 => 'coffee', 3 => 'service'];
@@ -53,7 +53,6 @@
 	if ((int)@$c0['delivery']) $pg['delivery'] = true;
 	if ((int)@$c0['coffee']) $pg['tables'] = true;
 	if ((int)@$c0['multi_cart']) $pg['multi_cart'] = true;
-	if (!$pg['qr'] && mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_menu'")) && (int)@mysqli_fetch_row(db::query("select is_on from company_menu where company_id = '$cmp'"))[0]) $pg['qr'] = true;
 	$ot_name = function ($tid, $def) use ($ot, $w) { return $ot && !empty($ot[$tid]['w']) ? bt::w($ot[$tid]['w']) : $w($def); };
 
 	$msg = ''; $err = '';
@@ -156,8 +155,6 @@
 					if (isset($_POST['multi_cart_max'])) $v['multi_cart_max'] = max(2, min(15, (int)$_POST['multi_cart_max']));
 					if (isset($_POST['kv'])) $v['kv'] = $sw('kv');
 					if (isset($_POST['delivery_price'])) $v['delivery_price'] = max(0, min(1000000, (int)preg_replace('/\D+/', '', (string)$_POST['delivery_price'])));
-					if (isset($_POST['menu_order_on'])) $v['menu_order_on'] = $sw('menu_order_on');
-					if (isset($_POST['menu_min_sum'])) $v['menu_min_sum'] = max(0, min(1000000, (int)preg_replace('/\D+/', '', (string)$_POST['menu_min_sum'])));
 					bt::bs_save($cmp, $bid, $v);
 				}
 				header('location: /company/?saved=bset#br'.$bid); exit;
@@ -587,14 +584,6 @@
 					</div>
 					<? endif ?>
 					<? endif ?>
-					<? if ($pg['qr'] && bt::bs_ok('menu_order_on')): // QR мәзір қосулы компанияда ?>
-					<?=$swh('menu_order_on', (int)$bv['menu_order_on'], $w('cs:QR orders'), $w('cs:qr_orders_note'))?>
-					<div class="lc_row">
-						<label class="cl_lbl"><?=$w('cs:QR min sum')?></label>
-						<div class="lc_num lc_num_sum"><input type="number" name="menu_min_sum" class="cl_inp" min="0" step="100" value="<?=(int)$bv['menu_min_sum']?>"><span>тг</span></div>
-						<div class="cl_small"><?=$w('cs:qr_min_note')?></div>
-					</div>
-					<? endif ?>
 					<div class="cl_small"><a href="/receipt/?b=<?=$bid?>"><i class="fal fa-print"></i> <?=$w('cs:Point receipt')?> ›</a></div>
 					<? if (trim((string)@$b['chat_id']) !== ''): $tgo = (int)$bv['chat_send'] == 1; ?>
 					<div class="cmp_info"><div><span><?=$w('cs:Telegram group')?></span><b class="<?=($tgo ? 'cl_c_green' : '')?>"><?=$h(trim((string)@$b['tg_title']) ?: $w($tgo ? 'cs:Connected' : 'cs:Off'))?></b></div></div>
@@ -837,7 +826,6 @@
 		<a href="/clients/gift.php"><i class="fal fa-gift"></i><span><?=$w('cs:Gift')?></span><i class="far fa-angle-right"></i></a>
 		<a href="/promo/"><i class="fal fa-tags"></i><span><?=$w('cs:Promotions')?></span><i class="far fa-angle-right"></i></a>
 		<a href="/receipt/"><i class="fal fa-print"></i><span><?=$w('cs:Receipt')?></span><i class="far fa-angle-right"></i></a>
-		<? if ($pg['qr']): ?><a href="/qr/"><i class="fal fa-qrcode"></i><span><?=$w('cs:QR menu')?></span><i class="far fa-angle-right"></i></a><? endif ?>
 		<? if ((!$bt_t || !empty(bt::feats($bt_t)['pickup'])) && $bt_t != 12): // Дүкенде жоқ (2026-12-08). Шақыру экраны: залдағы теледидарда «Дайын — алыңыз» нөмірлері ?><a href="/call/" target="_blank" rel="noopener"><i class="fal fa-tv"></i><span><?=t::w('Call screen (TV)', 'Шақыру экраны (ТВ)')?></span><i class="far fa-angle-right"></i></a><? endif ?>
 		<a href="/kaspi/"><i class="fal fa-credit-card"></i><span><?=t::w('xp:Payments', 'Онлайн төлемдер')?></span><i class="far fa-angle-right"></i></a>
 	</div>

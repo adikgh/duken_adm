@@ -77,7 +77,6 @@ return [
 	'cs:Cashback' => ['Кэшбэк', 'Cashback', 'Keshbek', 'Кэшбэк', 'Кэшбэк'],
 	'cs:Gift' => ['N-ші тапсырысқа сыйлық', 'Gift for every N-th order', 'Har N-buyurtmaga sovg‘a', 'Ар бир N-буйрутмага белек', 'Подарок за N-й заказ'],
 	'cs:Receipt' => ['Чек', 'Receipt', 'Chek', 'Чек', 'Чек'],
-	'cs:QR menu' => ['QR меню', 'QR menu', 'QR menyu', 'QR меню', 'QR-меню'],
 	'cs:Promotions' => ['Акциялар', 'Promotions', 'Aksiyalar', 'Акциялар', 'Акции'],
 	'cs:Staff' => ['Жұмысшылар', 'Staff', 'Xodimlar', 'Кызматкерлер', 'Сотрудники'],
 
@@ -99,10 +98,6 @@ return [
 	'cs:lead_c_tg' => ['Жаңа тапсырыс қай Telegram тобына барады.', 'Which Telegram group gets new orders.', 'Yangi buyurtma qaysi Telegram guruhiga boradi.', 'Жаңы буйрутма кайсы Telegram тобуна барат.', 'В какую группу Telegram приходят новые заказы.'],
 	'cs:lead_c_other' => ['Қызметкерлер, кэшбэк, акциялар, чек және QR мәзір — бөлек беттерде.', 'Staff, cashback, promotions, receipt and QR menu — on their own pages.', 'Xodimlar, keshbek, aksiyalar, chek va QR menyu — alohida sahifalarda.', 'Кызматкерлер, кэшбэк, акциялар, чек жана QR меню — өзүнчө барактарда.', 'Сотрудники, кэшбэк, акции, чек и QR-меню — на отдельных страницах.'],
 	'cs:Point receipt' => ['Осы точканың чегі', 'Receipt of this location', 'Shu nuqtaning cheki', 'Ушул точканын чеги', 'Чек этой точки'],
-	'cs:QR orders' => ['QR мәзірден тапсырыс қабылдау', 'Accept orders from the QR menu', 'QR menyudan buyurtma qabul qilish', 'QR менюдан буйрутма кабыл алуу', 'Принимать заказы из QR-меню'],
-	'cs:qr_orders_note' => ['Өшірулі болса, клиент мәзірді көреді, бірақ тапсырыс бере алмайды.', 'When off, customers see the menu but cannot order.', 'O‘chirilgan bo‘lsa, mijoz menyuni ko‘radi, lekin buyurtma bera olmaydi.', 'Өчүк болсо, кардар менюну көрөт, бирок буйрутма бере албайт.', 'Если выключено, клиент видит меню, но не может заказать.'],
-	'cs:QR min sum' => ['Жеткізудің ең аз сомасы', 'Minimum order for delivery', 'Yetkazib berishning eng kam summasi', 'Жеткирүүнүн эң аз суммасы', 'Минимальная сумма доставки'],
-	'cs:qr_min_note' => ['Мәзірден жеткізуге тапсырыс бергенде тағам сомасы осыдан аз болмауы керек. 0 — шексіз.', 'Food total for a delivery order from the menu must be at least this. 0 — no limit.', 'Menyudan yetkazishga buyurtmada taom summasi bundan kam bo‘lmasin. 0 — cheksiz.', 'Менюдан жеткирүүгө буйрутмада тамак суммасы мындан аз болбосун. 0 — чексиз.', 'Сумма блюд в заказе на доставку из меню — не меньше этой. 0 — без ограничения.'],
 	'cs:More' => ['Қосымша', 'More', 'Qo‘shimcha', 'Кошумча', 'Дополнительно'],
 	'cs:Split points' => ['Точкаларға бөлу', 'Split into locations', 'Nuqtalarga bo‘lish', 'Точкаларга бөлүү', 'Разделить на точки'],
 	'cs:split_note' => ['Екінші филиал не бөлек бренд ашсаңыз: қазіргі баптаулар 1-точкаға қалады, жаңа точка қосылады.', 'Opening a second branch or a separate brand? Current settings stay with location 1 and a new location is added.', 'Ikkinchi filial yoki alohida brend ochsangiz: hozirgi sozlamalar 1-nuqtada qoladi, yangi nuqta qo‘shiladi.', 'Экинчи филиал же өзүнчө бренд ачсаңыз: азыркы жөндөөлөр 1-точкада калат, жаңы точка кошулат.', 'Открываете второй филиал или отдельный бренд? Текущие настройки останутся у точки 1, добавится новая точка.'],

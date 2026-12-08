@@ -88,3 +88,34 @@
 .rc_pts a.on{background:#e7f5ee;color:#08794b}
 .rc_dot{width:7px;height:7px;border-radius:50%;background:#0c8f59}
 .rc_pts_n{margin:0 4px 14px}
+
+/* Баптау формасы (бұрын qr.css-те болған, QR мәзір алынды 2026-12-08) */
+.rs_h { font-weight: 600; font-size: 17px; }
+.rs_form { display: grid; gap: 12px; align-content: start; }
+.rs_sw { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.rs_sw input { display: none; }
+.rs_sw span { width: 40px; height: 22px; border-radius: 99px; background: #d5dbd8; position: relative; flex: none; transition: background-color .2s, border-color .2s, color .2s, opacity .2s, transform .2s, visibility .2s; }
+.rs_sw span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: background-color .2s, border-color .2s, color .2s, opacity .2s, transform .2s, visibility .2s; }
+.rs_sw input:checked + span { background: #0EA768; }
+.rs_sw input:checked + span::after { left: 21px; }
+.rs_sw b { font-weight: 600; }
+.rs_sw { margin: 0; padding: 0; }
+.rs_sw b { font-size: 15px; }
+.rs_sw_s span { width: 34px; height: 18px; }
+.rs_sw_s span::after { width: 12px; height: 12px; }
+.rs_sw_s input:checked + span::after { left: 19px; }
+.rs_sw_s b { font-weight: 600; }
+.rs_sw i { font-style: normal; margin-left: 4px; }
+.rs_fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rs_fields label, .rs_note { display: grid; gap: 4px; font-size: 13px; color: #545a56; }
+.rs_note textarea { resize: vertical; font: inherit; }
+.rs_opt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rs_opt > span { width: 100%; font-size: 13px; color: #545a56; }
+.rs_opt label { margin: 0; cursor: pointer; }
+.rs_opt input { display: none; }
+.rs_opt i { display: block; font-style: normal; padding: 6px 12px; border-radius: 99px; border: 1px solid #e6e8e4; font-size: 13px; font-weight: 600; }
+.rs_opt input:checked + i { background: #0EA768; border-color: #0EA768; color: #fff; }
+.rs_logo_r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rs_logo_r .cl_small { margin-right: auto; }
+.rs_logo_up { cursor: pointer; margin: 0; }
+@media (max-width: 600px) { .rs_fields { grid-template-columns: 1fr; } }

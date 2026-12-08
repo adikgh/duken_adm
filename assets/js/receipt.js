@@ -127,7 +127,7 @@
 		var img = p.querySelector('.rc_logo_i');
 		img.src = url; img.classList.toggle('dsp_n', !url);
 		p.querySelector('.rc_logo_del').classList.toggle('dsp_n', !url);
-		p.querySelector('.qr_logo_up span').textContent = url ? 'Ауыстыру' : 'Жүктеу';
+		p.querySelector('.rs_logo_up span').textContent = url ? 'Ауыстыру' : 'Жүктеу';
 		if (url) f.elements.logo_on.checked = true;
 		render();
 	}
