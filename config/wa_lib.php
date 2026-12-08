@@ -1,5 +1,5 @@
 <?php
-// WhatsApp арқылы растау коды. Бұл файл admin, delivery, dist, ktch сайттарында бірдей (my.duken.c да осыны қолданады).
+// WhatsApp арқылы растау коды (admin сайты; my.duken.c да осыны қолданады).
 // Баптаулар бір жерде: базада sys_setting.wa_conf (dev ▸ WhatsApp), ескі запас: adm.duken.c/config/wa_conf.php (админде «WhatsApp» бетінен өзгертіледі).
 // Арналар: off - өшірулі, test - ештеңе жіберілмейді, код экранда шығады (тек локалда),
 //          green - Green-API (кәдімгі WhatsApp нөмірі), meta - Meta WhatsApp Cloud API (ресми, шаблонмен).
@@ -22,7 +22,7 @@ function wa_conf_default() {
 		'meta_template' => '',
 		'meta_lang' => 'ru',
 		'meta_button' => 1,
-		'login' => ['admin' => 1, 'delivery' => 0, 'dist' => 0, 'ktch' => 0, 'my' => 0, 'qr' => 0], // my - клиент кабинеті, qr - QR меню
+		'login' => ['admin' => 1, 'my' => 0], // my - клиент кабинеті
 		'trust_days' => 365,
 		'text' => 'Berik Duken: растау коды %s. Ешкімге айтпаңыз.',
 		'owners' => [], // баптау бетін көретін әзірлеуші(лер), user id

@@ -8,17 +8,14 @@
 	$positions = [];
 	$pq = db::query("select * from company_staff_positions where id != 1 order by number asc");
 	while ($p = mysqli_fetch_assoc($pq)) $positions[$p['id']] = $p;
-	// рет шкала бойынша: Директор, Басқарушы, Маркетолог, Менеджер, Кассир, Раздача, Аспазшы, Курьер (Менеджер мен Кассир кассаға PIN-мен кіреді)
-	$pos_kz = [2 => 'Директор', 3 => 'Басқарушы', 7 => 'Маркетолог', 4 => 'Менеджер', 5 => 'Кассир', 8 => 'Раздача', 9 => 'Аспазшы', 6 => 'Курьер'];
-	$pos_icon = [2 => 'fa-user-tie', 3 => 'fa-user-cog', 7 => 'fa-bullhorn', 4 => 'fa-user-chart', 5 => 'fa-cash-register', 8 => 'fa-concierge-bell', 9 => 'fa-hat-chef', 6 => 'fa-car'];
+	// рет шкала бойынша: Директор, Басқарушы, Маркетолог, Менеджер, Кассир (Менеджер мен Кассир кассаға PIN-мен кіреді)
+	$pos_kz = [2 => 'Директор', 3 => 'Басқарушы', 7 => 'Маркетолог', 4 => 'Менеджер', 5 => 'Кассир'];
+	$pos_icon = [2 => 'fa-user-tie', 3 => 'fa-user-cog', 7 => 'fa-bullhorn', 4 => 'fa-user-chart', 5 => 'fa-cash-register'];
 	// базада әлі жоқ лауазымдар болса да, рет осылай тұрады
 	$sorted = [];
 	foreach ($pos_kz as $pid => $nm) if (isset($positions[$pid])) $sorted[$pid] = $positions[$pid];
 	foreach ($positions as $pid => $p) if (!isset($sorted[$pid])) $sorted[$pid] = $p;
 	$positions = $sorted;
-	// дүкен: Раздача, Аспазшы, Курьер лауазымдары көрсетілмейді (бұрын тағайындалған қызметкер болса ғана қалады)
-	$pos_used = array_column(stk::all("select distinct positions_id from company_staff where company_id = ?", [(int)$company]), 'positions_id');
-	foreach ([8, 9, 6] as $pid) if (!in_array((string)$pid, array_map('strval', $pos_used), true)) unset($positions[$pid]);
 
 	// точкалар
 	$branches = [];

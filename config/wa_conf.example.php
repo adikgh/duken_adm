@@ -10,7 +10,7 @@ return [
 	'meta_template' => '',         // Authentication шаблон аты
 	'meta_lang' => 'ru',
 	'meta_button' => 1,            // шаблонда «Кодты көшіру» батырмасы бар
-	'login' => ['admin' => 1, 'delivery' => 0, 'dist' => 0, 'ktch' => 0],
+	'login' => ['admin' => 1],
 	'trust_days' => 365,
 	'text' => 'Berik Duken: растау коды %s. Ешкімге айтпаңыз.',
 ];
