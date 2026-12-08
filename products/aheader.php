@@ -7,7 +7,6 @@
       <a class="tg1_topi <?=($pod_menu_name=='raw'?'tg1_topi_act':'')?>" href="/products/raw/"><?=t::w('Raw and goods', 'Шикізат (тауар)')?></a>
       <? /* ескі Себес (/products/cost/) архивте: /products/cost/?old=1 */ ?>
       <a class="tg1_topi <?=($pod_menu_name=='cost2' || $pod_menu_name=='cost'?'tg1_topi_act':'')?>" href="/products/cost2/"><?=t::w('Cost sheet', 'Себес')?></a>
-      <a class="tg1_topi <?=($pod_menu_name=='stop'?'tg1_topi_act':'')?>" href="/products/stop/"><?=t::w('Stop list', 'Стоп-лист')?></a>
       <!-- <a class="tg1_topi <?=($pod_menu_name=='displacement'?'tg1_topi_act':'')?>" href="/products/#displacement/">Перемещения</a> -->
       <!-- <a class="tg1_topi <?=($pod_menu_name=='warehouses'?'tg1_topi_act':'')?>" href="/products/#warehouses/">Склады</a> -->
       <!-- <a class="tg1_topi <?=($pod_menu_name=='archive'?'tg1_topi_act':'')?>" href="/products/#archive/">Архив</a> -->
