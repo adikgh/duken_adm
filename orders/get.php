@@ -26,7 +26,7 @@
       // 2-бөлім: өзгерістер (қысқаша)
       $ch_rows = [];
       if ($lg_on) {
-         $lbl = ['created' => 'Жасалды', 'phone' => 'Телефон', 'additional' => 'Қосымша', 'total' => 'Сома', 'pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / аударым', 'pay_red' => 'RED', 'payment_method' => 'Төлем', 'items' => 'Тауарлар', 'refuse_reason' => 'Бас тарту себебі', 'debt' => 'Қарыз', 'line_price' => 'Баға өзгерді', 'line_disc' => 'Жол жеңілдігі', 'receipt_disc' => 'Чек жеңілдігі'];
+         $lbl = ['created' => 'Жасалды', 'phone' => 'Телефон', 'additional' => 'Қосымша', 'total' => 'Сома', 'pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / аударым', 'pay_red' => 'RED', 'payment_method' => 'Төлем', 'items' => 'Тауарлар', 'refuse_reason' => 'Бас тарту себебі', 'debt' => 'Қарыз', 'line_price' => 'Баға өзгерді', 'line_disc' => 'Жол жеңілдігі', 'line_uni' => 'Әмбебап тауар', 'receipt_disc' => 'Чек жеңілдігі'];
          $pm = ['transfer' => 'Карта / аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'unpaid' => 'Төленбеген', 'red' => 'RED', 'debt' => 'Қарыз'];
          $hv = function ($f, $v) use ($pm) {
             if ($v === null || $v === '') return '—';
