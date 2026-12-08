@@ -74,3 +74,12 @@ table{
 .k_fmt_tb .kf_g td, .k_fmt_tb .kf_sub td{ height: 34px; }
 .k_fmt_tb .kf_h{ text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8a908c; }
 .k_fmt_tb .kf_sub td{ font-size: 12px; font-weight: 600; color: #8a908c; }
+
+
+/* Смена тізімі: бастапқы ақша, енгізу/алу, болуы тиіс / санап тапсырылған / айырма (2026-12-09) */
+.ksh_h{ margin: 28px 0 10px; font-size: 16px; font-weight: 600; }
+.ksh_tb td{ height: 40px; white-space: nowrap; }
+.ksh_tb .ksh_hd td{ font-size: 12px; font-weight: 600; color: #8a908c; height: 34px; }
+.ksh_tb .ksh_mv td{ height: auto; padding-top: 0; padding-bottom: 8px; font-size: 12px; color: #6b716d; white-space: normal; }
+.ksh_pos{ color: #08794b; font-weight: 600; } .ksh_neg{ color: #dc2626; font-weight: 600; }
+.ksh_open{ color: #8a5a00; font-weight: 600; }

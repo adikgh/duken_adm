@@ -87,6 +87,14 @@
 	}
 	$k_d['f']['otk'] = $k_otk;
 
+	// Смена тізімі (pos.duken.c/shift, 005_shift_cash.sql): таңдалған кезеңде ашылған/жабылған сменалар және олардың енгізу/алу жолдары
+	$ksh = []; $ksh_mv = [];
+	$ksh_ok = mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_shifts` LIKE 'status'")) > 0 && mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_shift_cash'")) > 0;
+	if ($ksh_ok) {
+		$ksh = stk::all("select * from retail_shifts where company_id = ?".($branch_id ? " and branch_id = ".(int)$branch_id : '')." and ins_dt < ? and (close_dt is null or close_dt >= ?) order by ins_dt desc limit 200", [(int)$company, $end_cdate, $start_cdate]);
+		if ($ksh) foreach (stk::all("select * from retail_shift_cash where shift_id in (".implode(',', array_map('intval', array_column($ksh, 'id'))).") order by id") as $kmv) $ksh_mv[$kmv['shift_id']][] = $kmv;
+	}
+
 	$k_sum = [];
 	foreach ($k_rows as $key => $row) {
 		$r = $k_d['f'][$key];
@@ -191,6 +199,42 @@
 
 			</div>
 
+
+            <? if ($ksh_ok && $ksh): ?>
+            <div class="ksh_h"><?=t::w('Shifts', 'Сменалар')?></div>
+            <div class="table4">
+                <table class="k_fmt_tb ksh_tb">
+                    <thead>
+                        <tr class="ksh_hd">
+                            <td>№ / Z</td><td><?=t::w('Cashier', 'Кассир')?></td><td><?=t::w('Opened — closed', 'Ашылды — жабылды')?></td>
+                            <td><?=t::w('Opening cash', 'Бастапқы ақша')?></td><td><?=t::w('Cash sales', 'Қолма-қол сатылым')?></td><td><?=t::w('Cash in', 'Енгізілді')?></td><td><?=t::w('Cash out', 'Алынды')?></td>
+                            <td><?=t::w('Expected cash', 'Болуы тиіс')?></td><td><?=t::w('Counted', 'Санап тапсырылды')?></td><td><?=t::w('Difference', 'Айырма')?></td>
+                        </tr>
+                        <? foreach ($ksh as $kr): $kopen = $kr['status'] == 'open'; $kdf = $kr['diff'] === null ? null : (int)$kr['diff']; $kcu = fun::user($kr['user_id']); ?>
+                        <tr>
+                            <td><?=$kopen ? '№'.(int)$kr['number'] : 'Z'.(int)$kr['z_number']?></td>
+                            <td><?=htmlspecialchars(trim(@$kcu['name'].' '.@$kcu['surname']))?></td>
+                            <td><?=date('d.m H:i', strtotime($kr['ins_dt']))?> — <?=$kopen ? '<span class="ksh_open">'.t::w('open', 'ашық').'</span>' : date('d.m H:i', strtotime($kr['close_dt']))?></td>
+                            <td class="fr_price"><?=number_format((int)$kr['opening_cash'], 0, '', ' ')?></td>
+                            <td class="fr_price"><?=number_format((int)$kr['pay_cash'], 0, '', ' ')?></td>
+                            <td class="fr_price"><?=number_format((int)$kr['cash_in'], 0, '', ' ')?></td>
+                            <td class="fr_price"><?=number_format((int)$kr['cash_out'], 0, '', ' ')?></td>
+                            <td class="fr_price"><?=$kr['expected_cash'] === null ? '—' : number_format((int)$kr['expected_cash'], 0, '', ' ')?></td>
+                            <td class="fr_price"><?=$kr['counted_cash'] === null ? '—' : number_format((int)$kr['counted_cash'], 0, '', ' ')?></td>
+                            <td class="<?=$kdf === null || $kdf === 0 ? '' : ($kdf > 0 ? 'ksh_pos' : 'ksh_neg')?>"><?=$kdf === null ? '—' : ($kdf > 0 ? '+' : ($kdf < 0 ? '−' : '')).number_format(abs($kdf), 0, '', ' ').' ₸'?></td>
+                        </tr>
+                        <? if (!empty($ksh_mv[$kr['id']])): ?>
+                        <tr class="ksh_mv"><td colspan="10">
+                            <? foreach ($ksh_mv[$kr['id']] as $kmv): ?>
+                                <?=date('H:i', strtotime($kmv['ins_dt']))?> <b class="<?=$kmv['type'] == 'in' ? 'ksh_pos' : 'ksh_neg'?>"><?=$kmv['type'] == 'in' ? '+' : '−'?><?=number_format((int)$kmv['amount'], 0, '', ' ')?></b> <?=htmlspecialchars($kmv['category'])?><?=$kmv['comment'] !== '' ? ' · '.htmlspecialchars($kmv['comment']) : ''?>&nbsp;&nbsp;
+                            <? endforeach ?>
+                        </td></tr>
+                        <? endif ?>
+                        <? endforeach ?>
+                    </thead>
+                </table>
+            </div>
+            <? endif ?>
 
             <br><br><br>
         
