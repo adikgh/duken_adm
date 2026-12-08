@@ -30,7 +30,7 @@
 
 	$menu_name = 'stock';
 	$page_name = 'Склад';
-	$css = ['waybill', 'stock'];
+	$css = ['stock'];
 	$js = ['stock'];
 ?>
 <? include "../block/header.php"; ?>

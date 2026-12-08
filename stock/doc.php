@@ -10,7 +10,7 @@
 		$t = (string)@$_GET['t'];
 		if (!isset(stk::DOCS[$t])) $t = 'receive';
 		$d = ['id' => 0, 'type' => $t, 'number' => '', 'warehouse_id' => stk::wh_default($cmp, (int)@$user_right['branch_id']), 'warehouse_to_id' => 0,
-			'supplier_id' => 0, 'doc_no' => '', 'doc_date' => date('Y-m-d'), 'status' => 0, 'total' => 0, 'reason' => '', 'comment' => '', 'user_id' => $user_id, 'ins_dt' => '', 'posted_dt' => ''];
+			'supplier_id' => (int)@$_GET['sup'], 'doc_no' => '', 'doc_date' => date('Y-m-d'), 'status' => 0, 'total' => 0, 'reason' => '', 'comment' => '', 'user_id' => $user_id, 'ins_dt' => '', 'posted_dt' => ''];
 	}
 	$posted = (int)$d['status'] === 1;
 	$items = $id ? stk::doc_items($id) : [];
@@ -25,7 +25,7 @@
 
 	$menu_name = 'stock';
 	$page_name = $dn.($d['number'] ? ' № '.$d['number'] : '');
-	$css = ['waybill', 'stock'];
+	$css = ['stock'];
 	$js = ['stock'];
 ?>
 <? include "../block/header.php"; ?>

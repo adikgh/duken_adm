@@ -92,10 +92,6 @@
       }
    } elseif (!$company && $my_companies) $company = (int)key($my_companies);
 
-   // Поставщик рөлі: тек /supply/ (config/roles.php)
-   require_once __DIR__.'/roles.php';
-   role_gate();
-
    // тариф: модульдер, лимиттер, жазылым мерзімі (config/plan.php). Жолақ, ал жабу қосулы болса — жабу.
    require_once __DIR__.'/plan.php';
    plan::load($company);

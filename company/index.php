@@ -60,7 +60,7 @@
 	$e = function ($v) { return mysqli_real_escape_string(db::$connect, (string)$v); };
 	// Точканы өшіруге бола ма: еш жерде қолданылмаған болса ғана (жаңа, қате қосылған точка). Жоқ кесте елемейді.
 	$br_used = function ($bid) {
-		foreach (['retail_orders', 'retail_shifts', 'company_staff', 'company_device', 'company_kassa_day', 'product_raw_stock', 'product_raw_move', 'waybill', 'revision', 'product', 'product_catalog', 'company_pnl', 'company_table', 'company_promo', 'company_delivery_zone', 'company_stop_list'] as $tb) {
+		foreach (['retail_orders', 'retail_shifts', 'company_staff', 'company_device', 'company_kassa_day', 'product', 'product_catalog', 'company_pnl', 'company_table', 'company_promo', 'company_delivery_zone', 'company_stop_list'] as $tb) {
 			$q = db::query("select 1 from `$tb` where branch_id = '".(int)$bid."' limit 1");
 			if ($q && $q !== true && mysqli_num_rows($q)) return true;
 		}

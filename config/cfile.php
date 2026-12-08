@@ -147,9 +147,9 @@ class cfile {
 
 	// ---------- Ортақ ----------
 	// Drive-та әр түр өз папкасында: Berik Duken / Меню фотолары / <компания> ...
-	public static $kinds = ['product' => 'Меню фотолары', 'avatar' => 'Аватаркалар', 'waybill' => 'Накладнойлар', 'other' => 'Басқа файлдар'];
+	public static $kinds = ['product' => 'Меню фотолары', 'avatar' => 'Аватаркалар', 'other' => 'Басқа файлдар'];
 	// айлап бөлінетін түрлер (құжаттар көп жиналады)
-	public static $by_month = ['waybill', 'other'];
+	public static $by_month = ['other'];
 
 	// компания папкасының аты: «Yaki Sushi» (аты табылмаса c13)
 	public static function cmp_label($cmp) {

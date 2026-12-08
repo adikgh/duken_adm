@@ -156,4 +156,24 @@
 		out(true);
 	}
 
+	// Жеткізуші: қосу / өзгерту
+	if (isset($_GET['supplier_save'])) {
+		$id = (int)@$_POST['id'];
+		$name = mb_substr(trim((string)@$_POST['name']), 0, 120);
+		$phone = mb_substr(trim((string)@$_POST['phone']), 0, 60);
+		$note = mb_substr(trim((string)@$_POST['note']), 0, 250);
+		if ($name === '') out(false, ['msg' => 'Атын жазыңыз']);
+		if ($id && !stk::row("select id from supplier where id = ? and company_id = ?", [$id, $cmp])) out(false, ['msg' => 'Жеткізуші табылмады']);
+		if ($id) stk::q("update supplier set name = ?, phone = ?, note = ?, upd_dt = now() where id = ? and company_id = ?", [$name, $phone, $note, $id, $cmp]);
+		else stk::q("insert into supplier (company_id, name, phone, note) values (?, ?, ?, ?)", [$cmp, $name, $phone, $note]);
+		out(true);
+	}
+
+	// Жеткізуші: архивке жіберу / қайтару
+	if (isset($_GET['supplier_arch'])) {
+		$id = (int)@$_POST['id']; $v = (int)@$_POST['v'] ? 1 : 0;
+		stk::q("update supplier set archive = ?, upd_dt = now() where id = ? and company_id = ?", [$v, $id, $cmp]);
+		out(true);
+	}
+
 	out(false, ['msg' => 'Белгісіз сұраныс']);

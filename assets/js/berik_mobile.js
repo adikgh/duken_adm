@@ -53,7 +53,7 @@ $(function () {
 		});
 		// Қалдықтар мен Накладной Тағамдар тобына көшірілді (аккаунт тізімінен алынады)
 		if (pop.find('.bm_pop_i[href^="/products/"]').length) {
-			var moved = $('.acc_list .menu_ci[href^="/remains/"], .acc_list .menu_ci[href^="/waybill/"]');
+			var moved = $('.acc_list .menu_ci[href^="/remains/"]');
 			var added = false;
 			moved.each(function () {
 				var a = $(this), h = a.attr('href');

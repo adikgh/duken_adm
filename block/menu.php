@@ -9,7 +9,6 @@
 							'/products/item/index.php' => ['/products/', t::w('Menu: sets and items', 'Мәзір')],
 							'/products/archive/index.php' => ['/products/', t::w('Menu: sets and items', 'Мәзір')],
 							'/products/add/index.php' => ['/products/', t::w('Menu: sets and items', 'Мәзір')],
-							'/waybill/item.php' => ['/waybill/', t::w('Purchases', 'Закуп')],
 						];
 						if (isset($pb_map[$pb_self])) $page_back = $pb_map[$pb_self];
 					}
@@ -108,11 +107,7 @@
 									<a class="mp_topi mp_dd_m <?=($menu_name=='kassa_app'?'mp_topi_act':'')?>" href="/kassa/app/"><i class="fal fa-desktop"></i><span><?=t::w('Cash desk app', 'Касса программасы')?></span></a>
 								</div>
 								<!-- Тағамдар: компьютерде бір батырма, ішінен бөлімдері ашылады (Аналитика сияқты) -->
-								<? $pm = @$pod_menu_name;
-									// қызыл санауыш: минустағы шикізат
-									if (!class_exists('wb')) @include_once $_SERVER['DOCUMENT_ROOT'].'/waybill/lib.php';
-									$wbm = class_exists('wb') ? wb::menu_counts(@$company, @$branch) : ['dish' => 0, 'neg' => 0];
-									$wbm_b = function ($n, $t) { return $n ? '<b class="mp_cnt" title="'.$t.'" style="min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;line-height:1">'.$n.'</b>' : ''; }; ?>
+								<? $pm = @$pod_menu_name; ?>
 								<div class="mp_dd <?=($menu_name=='products'?'mp_dd_act':'')?>">
 									<a class="mp_dd_t" href="javascript:;" tabindex="0"><i class="fal fa-utensils"></i><span><?=t::w('Dishes', 'Тағамдар')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
 									<div class="mp_dd_c">
@@ -124,8 +119,6 @@
 								</div>
 								<!-- Склад (Duken, 2026-12-08): тауар қалдығы, приемка, ауыстыру, списание, түгендеу -->
 								<a class="mp_topi <?=($menu_name=='stock'?'mp_topi_act':'')?>" href="/stock/"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span></a>
-								<!-- Закуп: накладнойлар бөлімі (тек осы жерде) -->
-								<a class="mp_topi <?=($menu_name=='waybill'?'mp_topi_act':'')?>" href="/waybill/"><i class="fal fa-shopping-basket"></i><span><?=t::w('Purchases', 'Закуп')?></span><?=$wbm_b($wbm['neg'], 'Минустағы шикізат')?></a>
 								<!-- <a class="mp_topi <?=($menu_name=='opiu'?'mp_topi_act':'')?>" href="/opiu/?time=<?=$time_sort?>">Есеп</a> -->
 								<!-- <a class="mp_topi <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/?time=<?=$time_sort?>">Тағамдар</a> -->
 								<!-- Клиенттер компьютерде Аналитика ішінде; бұл жасырын сілтеме тек телефонның «Тағы» бөлімі үшін -->

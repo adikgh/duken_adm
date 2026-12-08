@@ -15,7 +15,7 @@ class claude {
 	public static function unlock() { if (session_status() === PHP_SESSION_ACTIVE) session_write_close(); }
 
 	// $content — user хабарламасының блоктары (сурет, PDF, мәтін). $schema — жауаптың JSON құрылымы.
-	// CLAUDE_MODEL = 'auto' (әдепкі): алдымен арзан модель, сапасы нашар болса қымбатына ауысады (waybill/ai.php)
+	// CLAUDE_MODEL = 'auto' (әдепкі): алдымен арзан модель, сапасы нашар болса қымбатына ауысады 
 	const CHEAP = 'claude-haiku-5-5', MID = 'claude-sonnet-5-5', TOP = 'claude-opus-5-5';
 	public static function model() { return defined('CLAUDE_MODEL') && CLAUDE_MODEL ? CLAUDE_MODEL : 'auto'; }
 
@@ -28,8 +28,8 @@ class claude {
 	}
 
 	// Әр шақыру базаға жазылады (company_ai_log): әзірлеуші панелінде «ЖИ шығыны» бетінде көрінеді.
-	// $feature: қай функция шақырды (мысалы waybill). Шақырар алдында claude::$feature = '...' деп қоюға болады.
-	public static $feature = 'waybill';
+	// $feature: қай функция шақырды (мысалы menu_import). Шақырар алдында claude::$feature = '...' деп қоюға болады.
+	public static $feature = 'ai';
 	public static function log($model, $u) {
 		try {
 			global $company, $user_id;

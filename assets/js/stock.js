@@ -206,4 +206,27 @@
 			});
 		});
 	}
+
+	// ---------- Жеткізушілер ----------
+	var sf = page.querySelector('.stk_sup_form');
+	if (sf) {
+		var sn = sf.querySelector('.stk_sup_name'), sp = sf.querySelector('.stk_sup_phone'), so = sf.querySelector('.stk_sup_note');
+		function sfOpen(id, n, p, o) {
+			sf.setAttribute('data-id', id); sf.querySelector('.stk_sup_form_h').textContent = id ? 'Жеткізушіні өзгерту' : 'Жаңа жеткізуші';
+			sn.value = n; sp.value = p; so.value = o; sf.classList.remove('dsp_n'); sn.focus();
+		}
+		page.addEventListener('click', function (e) {
+			var ed = e.target.closest('.stk_sup_edit'), ar = e.target.closest('.stk_sup_arch');
+			if (e.target.closest('.stk_sup_new')) sfOpen(0, '', '', '');
+			if (e.target.closest('.stk_sup_cancel')) sf.classList.add('dsp_n');
+			if (ed) { var tr = ed.closest('.wb_tr'); sfOpen(tr.getAttribute('data-id'), tr.getAttribute('data-name'), tr.getAttribute('data-phone'), tr.getAttribute('data-note')); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+			if (ar) api('supplier_arch', { id: ar.closest('.wb_tr').getAttribute('data-id'), v: ar.getAttribute('data-v') }).then(function (r) { if (r.ok) location.reload(); else alert(r.msg); });
+		});
+		sf.querySelector('.stk_sup_save').addEventListener('click', function () {
+			var b = this; wait(b, true);
+			api('supplier_save', { id: sf.getAttribute('data-id'), name: sn.value, phone: sp.value, note: so.value }).then(function (r) {
+				wait(b, false); if (r.ok) location.reload(); else alert(r.msg);
+			});
+		});
+	}
 })();

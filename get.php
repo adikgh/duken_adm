@@ -18,7 +18,7 @@
 
 
 	// Кіру: пароль → WhatsApp коды, парольді ұмыттым (config/auth.php)
-	auth_routes([1, 2, 3, 10], 'admin'); // 10 → /supply/ // Раздача / Кухня хосты: config/alias.php
+	auth_routes([1, 2, 3], 'admin'); // Раздача / Кухня хосты: config/alias.php
 
 
 

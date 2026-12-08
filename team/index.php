@@ -8,9 +8,9 @@
 	$positions = [];
 	$pq = db::query("select * from company_staff_positions where id != 1 order by number asc");
 	while ($p = mysqli_fetch_assoc($pq)) $positions[$p['id']] = $p;
-	// рет шкала бойынша: Директор, Басқарушы, Маркетолог, Менеджер, Кассир, Раздача, Аспазшы, Курьер, Поставщик (Менеджер мен Кассир кассаға PIN-мен кіреді)
-	$pos_kz = [2 => 'Директор', 3 => 'Басқарушы', 7 => 'Маркетолог', 4 => 'Менеджер', 5 => 'Кассир', 8 => 'Раздача', 9 => 'Аспазшы', 6 => 'Курьер', 10 => 'Поставщик'];
-	$pos_icon = [2 => 'fa-user-tie', 3 => 'fa-user-cog', 7 => 'fa-bullhorn', 4 => 'fa-user-chart', 5 => 'fa-cash-register', 8 => 'fa-concierge-bell', 9 => 'fa-hat-chef', 6 => 'fa-car', 10 => 'fa-truck'];
+	// рет шкала бойынша: Директор, Басқарушы, Маркетолог, Менеджер, Кассир, Раздача, Аспазшы, Курьер (Менеджер мен Кассир кассаға PIN-мен кіреді)
+	$pos_kz = [2 => 'Директор', 3 => 'Басқарушы', 7 => 'Маркетолог', 4 => 'Менеджер', 5 => 'Кассир', 8 => 'Раздача', 9 => 'Аспазшы', 6 => 'Курьер'];
+	$pos_icon = [2 => 'fa-user-tie', 3 => 'fa-user-cog', 7 => 'fa-bullhorn', 4 => 'fa-user-chart', 5 => 'fa-cash-register', 8 => 'fa-concierge-bell', 9 => 'fa-hat-chef', 6 => 'fa-car'];
 	// базада әлі жоқ лауазымдар болса да, рет осылай тұрады
 	$sorted = [];
 	foreach ($pos_kz as $pid => $nm) if (isset($positions[$pid])) $sorted[$pid] = $positions[$pid];

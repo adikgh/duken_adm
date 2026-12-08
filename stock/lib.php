@@ -24,6 +24,7 @@
 			'count' => ['/stock/docs.php?t=count', 'fa-clipboard-list-check', 'Түгендеу'],
 			'oprih' => ['/stock/docs.php?t=oprih', 'fa-plus-square', 'Оприходование'],
 			'moves' => ['/stock/moves.php', 'fa-history', 'Журнал'],
+			'sup' => ['/stock/suppliers.php', 'fa-truck', 'Жеткізушілер'],
 			'wh' => ['/stock/warehouses.php', 'fa-warehouse', 'Складтар'],
 		];
 		echo '<div class="wb_bar"><div class="wb_tabs stk_tabs">';

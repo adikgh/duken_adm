@@ -18,7 +18,7 @@
 	$dn = stk::DOCS[$t][0];
 	$menu_name = 'stock';
 	$page_name = $dn;
-	$css = ['waybill', 'stock'];
+	$css = ['stock'];
 	$js = ['stock'];
 ?>
 <? include "../block/header.php"; ?>
