@@ -118,7 +118,20 @@
 				get('search', { q: q, wh: whSel.value }).then(function (r) { if (search.value.trim() === q) showDrop(r.list || []); });
 			}, 200);
 		});
+		// сканер: код + Enter → дәл штрихкод бойынша тауарды бірден қосады; табылмаса — әдеттегі іздеу
+		function scanEnter() {
+			var code = search.value.trim();
+			if (!/^[\p{L}\p{N}._-]{4,64}$/u.test(code)) return false;
+			get('scan', { code: code, wh: whSel.value }).then(function (r) {
+				var p = (r.list || [])[0];
+				if (p) { found = [p]; pick(0); return; }
+				var a = drop.querySelector('.stk_drop_act'); if (a) pick(+a.getAttribute('data-i'));
+				else if (/^\d{8,}$/.test(code)) { drop.innerHTML = '<div class="stk_drop_e">Штрихкод табылмады: ' + esc(code) + '</div>'; drop.classList.remove('dsp_n'); }
+			});
+			return true;
+		}
 		search.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' && search.value.trim() !== '') { e.preventDefault(); if (scanEnter()) return; }
 			var items = drop.querySelectorAll('.stk_drop_i'); if (!items.length) return;
 			var a = drop.querySelector('.stk_drop_act'), i = a ? +a.getAttribute('data-i') : 0;
 			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

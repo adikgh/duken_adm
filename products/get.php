@@ -112,6 +112,14 @@
 		$name = mysqli_real_escape_string(db::$connect, fun::addon_hl(trim(strip_tags((string)@$_POST['name'])))); // «+ кола» бірден қызыл
 		$catalog = strip_tags($_POST['catalog']);
 		$price = strip_tags($_POST['price']);
+		// артикул мен штрихкод (міндетті емес): штрихкод қате не бос емес болса, тағам қосылмайды
+		require_once __DIR__.'/../config/barcode.php';
+		$art = fun::has_col('product', 'article') ? bc::art(@$_POST['article']) : '';
+		$bcode = trim((string)@$_POST['barcode']);
+		if ($bcode !== '') {
+			if (!bc::ok() || bc::clean($bcode) === '') exit('bc:Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба');
+			if ($o = bc::owner($company, $bcode)) exit('bc:Бұл штрихкод «'.$o['name'].'» тауарында бар');
+		}
 		// точка бойынша мәзір қосулы болса, жаңа тағамның точкасы міндетті
 		$pbr_id = 0;
 		if (pbr::load($company)) { $pbr_id = (int)@$_POST['branch']; if (!pbr::ok($pbr_id)) exit('branch'); }
@@ -125,6 +133,8 @@
          	if ($catalog) $sql = db::query("UPDATE `product` SET `catalog_id`='$catalog' WHERE `id`='$id'");
          	if ($price) $sql = db::query("UPDATE `product` SET `price`='$price' WHERE `id`='$id'");
          	if ($pbr_id) db::query("UPDATE `product` SET `branch_id`='$pbr_id' WHERE `id`='$id'");
+         	if ($art !== '') stk::q("UPDATE `product` SET `article` = ? WHERE `id` = ? AND `company_id` = ?", [$art, (int)$id, (int)$company]);
+         	if ($bcode !== '') bc::add($company, $id, $bcode);
 
 			echo 'yes';
 		} else echo 'error';

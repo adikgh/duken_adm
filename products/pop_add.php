@@ -32,6 +32,20 @@
                </div>
             </div>
 
+            <? if (fun::has_col('product', 'article')): ?>
+            <div class="form_c">
+               <div class="form_im">
+                  <div class="form_span"><?=t::w('Article', 'Артикул')?>:</div>
+                  <input type="text" class="form_txt pr_article" maxlength="64" placeholder="<?=t::w('Optional', 'Міндетті емес')?>" autocomplete="off">
+                  <i class="fal fa-hashtag form_icon"></i>
+               </div>
+               <div class="form_im">
+                  <div class="form_span"><?=t::w('Barcode', 'Штрихкод')?>:</div>
+                  <input type="text" class="form_txt pr_barcode" maxlength="64" placeholder="<?=t::w('Scan or leave empty', 'Сканерлеңіз не бос қалдырыңыз')?>" autocomplete="off">
+                  <i class="fal fa-barcode form_icon"></i>
+               </div>
+            </div>
+            <? endif ?>
             <? if (class_exists('pbr') && pbr::load($company)): $pdef = isset($pf) && $pf > 0 ? $pf : 0; ?>
             <div class="form_c">
                <div class="form_im">

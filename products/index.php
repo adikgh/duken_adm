@@ -29,6 +29,10 @@
 	$arh_items = [];
 	$aq = db::query("select * from product where company_id = '$company' and arh = 1$pf_p order by COALESCE(NULLIF(TRIM(name_kz), ''), name_ru) asc, id asc");
 	while ($aq && $x = mysqli_fetch_assoc($aq)) $arh_items[] = $x;
+	// артикул мен штрихкод (004_barcode.sql): іздеу үшін әр тағамның кодтары
+	require_once __DIR__.'/../config/barcode.php';
+	$bc_map = [];
+	if (bc::ok()) foreach (stk::all("select product_id, barcode from product_barcode where company_id = ? order by id", [(int)$company]) as $x) $bc_map[(int)$x['product_id']][] = $x['barcode'];
 	// QR мәзірдегі «Ұсыныс» (★): тағам өзі не бүкіл санаты белгіленеді
 	$rec_on = fun::has_col('product', 'recommend') && fun::has_col('product_catalog', 'recommend');
 	$rec_n = 0; $rec_k = 0;
@@ -75,7 +79,7 @@
 					<!-- 1-қатар: іздеу | Тағам қосу -->
 					<div class="pr_tr pr_tr_top">
 						<div class="form_im pr_srch">
-							<input type="text" placeholder="<?=t::w('Search dish', 'Тағам атауымен іздеу')?>" class="form_txt pr_search">
+							<input type="text" placeholder="<?=t::w('Search dish', 'Тағам атауымен іздеу')?>" class="form_txt pr_search" title="<?=htmlspecialchars(t::w('Search by name, article or barcode', 'Атауы, артикулы не штрихкоды бойынша'))?>">
 							<i class="fal fa-search form_icon"></i>
 						</div>
 						<button type="button" class="pr_ai_b pr_addon_b" title="<?=htmlspecialchars(t::w('Drink addon hint', 'Атаудағы «+ кола», «+ сок», «+ компот» бөлігін БАС ӘРІППЕН қызыл етеді (базада бір рет)'))?>"><i class="fal fa-tint"></i> <span><?=t::w('Highlight drinks', 'Сусынды ерекшелеу')?></span></button>
@@ -131,7 +135,8 @@
 					<div class="ctg_list">
 						<? foreach ($cat['items'] as $pr_d): $number++; ?>
 							<div class="ctg_i pr_row<?=(!empty($cat['recommend']) ? ' pr_row_rk' : '')?>" data-id="<?=$pr_d['id']?>" data-cat="<?=$cat['id']?>"
-								data-name="<?=htmlspecialchars(mb_strtolower(fun::name_text($pr_d['name_kz']).' '.fun::name_text($pr_d['name_ru'])))?>"
+								data-name="<?=htmlspecialchars(mb_strtolower(fun::name_text($pr_d['name_kz']).' '.fun::name_text($pr_d['name_ru']).' '.(string)@$pr_d['article'].' '.implode(' ', (array)@$bc_map[(int)$pr_d['id']])))?>"
+								data-bc="<?=htmlspecialchars('|'.mb_strtolower(implode('|', (array)@$bc_map[(int)$pr_d['id']])).'|')?>"
 								data-name-kz="<?=htmlspecialchars(fun::name_save($pr_d['name_kz']))?>"
 								data-name-ru="<?=htmlspecialchars(fun::name_save($pr_d['name_ru']))?>"
 								data-catalog="<?=(int)$pr_d['catalog_id']?>"<?=(!empty($pr_d['img']) || trim((string)@$pr_d['description']) !== '' ? ' data-pic="1"' : '')?>
@@ -142,6 +147,7 @@
 								<a class="ctg_name" href="item/?id=<?=$pr_d['id']?>">
 									<div class="ctg_name_kz pr_nm_kz"><?=fun::name_html($pr_d['name_kz'] ?: $pr_d['name_ru'])?></div>
 									<div class="ctg_name_ru pr_nm_ru"><?=($pr_d['name_ru'] && fun::name_text($pr_d['name_ru']) != fun::name_text($pr_d['name_kz']) ? fun::name_html($pr_d['name_ru']) : '')?></div>
+										<? if (trim((string)@$pr_d['article']) !== ''): ?><div class="ctg_art"><?=t::w('Article', 'Артикул')?>: <?=htmlspecialchars($pr_d['article'])?></div><? endif ?>
 									<? if ($pbon && $pf <= 0): ?><span class="pr_brb<?=($pr_d['branch_id'] === null ? ' pr_brb_none' : '')?>"><?=htmlspecialchars($pr_d['branch_id'] === null ? t::w('No branch', 'Точкасыз') : pbr::name($pr_d['branch_id']))?></span><? endif ?>
 								</a>
 								<div class="ctg_cnt pr_pr"><?=((int)$pr_d['price'] ? number_format((int)$pr_d['price'], 0, '', ' ').' тг' : '<m>'.t::w('No price', 'Бағасы жоқ').'</m>')?></div>
@@ -371,10 +377,12 @@
 			var cur = (location.hash.match(/cat=(\d+|arh)/) || [])[1] || '';
 			if (cur && !document.querySelector('.pr_cat_chips [data-cat="' + cur + '"], .pr_arh_chip[data-cat="' + cur + '"]')) cur = '';
 			function apply() {
-				var q = inp ? inp.value.trim().toLowerCase() : '', shown = {}, any = false;
+				var q = inp ? inp.value.trim().toLowerCase() : '', shown = {}, any = false, exact = false;
+					// дәл штрихкод сәйкес келсе — тек сол тағам (сканер); әйтпесе атауы / артикул / штрихкодтың бір бөлігі бойынша
+					if (q) document.querySelectorAll('.pr_row[data-bc]').forEach(function (r) { if ((r.dataset.bc || '').indexOf('|' + q + '|') > -1) exact = true; });
 				chips.forEach(function (c) { c.classList.toggle('k_br_act', c.dataset.cat === cur); });
 				document.querySelectorAll('.pr_row').forEach(function (r) {
-					var ok = (cur ? r.dataset.cat === cur : r.dataset.cat !== 'arh') && (!q || r.dataset.name.indexOf(q) > -1);
+					var ok = (cur ? r.dataset.cat === cur : r.dataset.cat !== 'arh') && (!q || (exact ? (r.dataset.bc || '').indexOf('|' + q + '|') > -1 : r.dataset.name.indexOf(q) > -1));
 					r.style.display = ok ? '' : 'none';
 					if (ok) { shown[r.dataset.cat] = 1; any = true; }
 				});

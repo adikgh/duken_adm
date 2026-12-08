@@ -18,6 +18,12 @@
 	} else { header('location: /products/'); exit(); }
 
 
+	// штрихкодтар (product_barcode) + CSRF (склад бөлімімен ортақ сессия токені)
+	require_once __DIR__.'/../../config/barcode.php';
+	if (empty($_SESSION['stk_csrf'])) $_SESSION['stk_csrf'] = bin2hex(random_bytes(16));
+	$bc_on = bc::ok();
+	$bc_list = $bc_on ? bc::codes($company, $product_id) : [];
+
 	// site setting
 	$menu_name = 'products';
 	$pod_menu_name = 'main';
@@ -106,6 +112,25 @@
 							<textarea class="pcard_in pcard_ta pc_desc" rows="3" maxlength="1000" placeholder="<?=t::w('Description hint', 'Мысалы: тауық еті, сыр, помидор, соус. Кассада тағамды ұзақ басқанда көрінеді.')?>"><?=htmlspecialchars((string)$product_d['description'])?></textarea>
 						</label>
 					<? endif ?>
+					<? if (fun::has_col('product', 'article')): ?>
+							<label class="pcard_f">
+								<span class="pcard_l"><?=t::w('Article', 'Артикул')?></span>
+								<input type="text" class="pcard_in pc_article" maxlength="64" value="<?=htmlspecialchars((string)@$product_d['article'])?>" autocomplete="off">
+							</label>
+						<? endif ?>
+						<? if ($bc_on): ?>
+							<div class="pcard_f pcard_f_wide pc_bc" data-csrf="<?=htmlspecialchars($_SESSION['stk_csrf'])?>">
+								<span class="pcard_l"><?=t::w('Barcodes', 'Штрихкодтар')?></span>
+								<div class="bc_list">
+									<? foreach ($bc_list as $x): ?><span class="bc_chip" data-bid="<?=(int)$x['id']?>"><b><?=htmlspecialchars($x['barcode'])?></b><button type="button" class="bc_x" title="<?=htmlspecialchars(t::w('Remove', 'Алып тастау'))?>"><i class="fal fa-times"></i></button></span><? endforeach ?>
+								</div>
+								<div class="bc_add">
+									<input type="text" class="pcard_in bc_in" maxlength="64" inputmode="text" autocomplete="off" placeholder="<?=htmlspecialchars(t::w('Scan or type a barcode', 'Штрихкодты сканерлеңіз не жазыңыз'))?>">
+									<button type="button" class="btn bc_add_b"><i class="far fa-plus"></i><span><?=t::w('Add', 'Қосу')?></span></button>
+									<button type="button" class="btn btn_cl bc_gen_b"><i class="fal fa-barcode"></i><span><?=t::w('Generate barcode', 'Штрихкод жасау')?></span></button>
+								</div>
+							</div>
+						<? endif ?>
 				</div>
 				<div class="pcard_btns">
 					<div class="btn pc_save"><i class="far fa-check"></i><span><?=t::w('Save', 'Сақтау')?></span></div>
@@ -277,6 +302,7 @@
             fd.append('price', val('.pc_price'));
             if (card.querySelector('.pc_desc')) fd.append('description', val('.pc_desc'));
             if (card.querySelector('.pc_unit')) fd.append('unit', val('.pc_unit'));
+            if (card.querySelector('.pc_article')) fd.append('article', val('.pc_article'));
             busy = true;
             fetch('/products/item/get.php?pr_upd', { method: 'POST', body: fd, credentials: 'same-origin' })
                .then(function (r) { return r.text(); })

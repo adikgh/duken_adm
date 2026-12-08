@@ -1,5 +1,26 @@
 <? include "../../config/core.php";
 
+	// Штрихкод (product_barcode): қосу / өшіру / ішкі EAN-13 жасау. POST + CSRF (сессиядағы stk_csrf, склад бөліміндегідей), JSON
+	if (isset($_GET['bc_add']) || isset($_GET['bc_del']) || isset($_GET['bc_gen'])) {
+		require_once __DIR__.'/../../config/barcode.php';
+		header('Content-Type: application/json; charset=utf-8');
+		$out = function ($r) { exit(json_encode($r, JSON_UNESCAPED_UNICODE)); };
+		if (!$user_id) $out(['ok' => false, 'msg' => 'Кіру керек']);
+		if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['stk_csrf']) || !hash_equals($_SESSION['stk_csrf'], (string)@$_POST['csrf'])) $out(['ok' => false, 'msg' => 'Бетті жаңартып, қайта көріңіз']);
+		if (!bc::ok()) $out(['ok' => false, 'msg' => 'Штрихкод кестесі жоқ (sql/duken/004_barcode.sql)']);
+		$cmp = (int)$company; $pid = (int)@$_POST['id'];
+		if (isset($_GET['bc_del'])) {
+			stk::q("delete from product_barcode where id = ? and company_id = ?", [(int)@$_POST['bid'], $cmp]);
+			$out(['ok' => true]);
+		}
+		if (isset($_GET['bc_gen'])) {
+			$code = bc::gen($cmp);
+			if ($code === '') $out(['ok' => false, 'msg' => 'Штрихкод жасалмады, қайта көріңіз']);
+			$out(bc::add($cmp, $pid, $code));
+		}
+		$out(bc::add($cmp, $pid, @$_POST['code']));
+	}
+
 	// Сет құрамы (product_set_item): қосу / санын өзгерту / өшіру (тек осы компанияның сеті)
 	if (isset($_GET['si_add']) || isset($_GET['si_qty']) || isset($_GET['si_del'])) {
 		if (!$user_id) exit('error');
@@ -132,6 +153,10 @@
 					$d = trim(preg_replace("/[ 	]+/u", ' ', strip_tags((string)$_POST['description'])));
 					$d = mb_substr($d, 0, 1000);
 					$desc_sql = ", `description` = ".($d === '' ? "NULL" : "'".mysqli_real_escape_string(db::$connect, $d)."'");
+				}
+				if (isset($_POST['article']) && fun::has_col('product', 'article')) { // артикул: мәтін, 64 таңбаға дейін, бос болса NULL
+					$a = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$_POST['article']))), 0, 64);
+					$desc_sql .= ", `article` = ".($a === '' ? "NULL" : "'".mysqli_real_escape_string(db::$connect, $a)."'");
 				}
 				if (isset($_POST['unit']) && fun::has_col('product', 'unit')) $desc_sql .= ", `unit` = ".(@$_POST['unit'] === 'kg' ? "'kg'" : "NULL"); // Опт: кг-мен сату
 				// точка (company.branch_menu): тағам міндетті түрде бір точкада

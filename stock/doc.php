@@ -99,7 +99,7 @@
 				<div>Тауарлар</div>
 				<? if (!$posted): ?>
 					<div class="stk_add">
-						<input type="search" class="wb_inp stk_search" placeholder="Тауар атауы (кемінде 2 әріп)" autocomplete="off" aria-label="Тауар іздеу">
+						<input type="search" class="wb_inp stk_search" placeholder="Атауы, артикул не штрихкод (сканерлеңіз)" autocomplete="off" aria-label="Тауар іздеу">
 						<div class="stk_drop dsp_n"></div>
 						<? if ($is_count): ?><div class="wb_btn wb_btn_light stk_all"><i class="fal fa-list"></i> Барлық тауар</div><? endif ?>
 					</div>

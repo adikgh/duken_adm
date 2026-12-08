@@ -16,12 +16,28 @@
 	};
 	$wh_ok = function ($id) use ($cmp) { return $id && stk::warehouse($id, $cmp) ? (int)$id : 0; };
 
-	// Тауар іздеу
+	// Штрихкод (сканер) бойынша дәл іздеу: бір тауар не бос тізім
+	require_once __DIR__.'/../config/barcode.php';
+	if (isset($_GET['scan'])) {
+		$code = bc::clean(@$_GET['code']);
+		$wh = $wh_ok((int)@$_GET['wh']) ?: stk::wh_default($cmp);
+		if ($code === '' || !bc::ok()) out(true, ['list' => []]);
+		out(true, ['list' => $prod_rows("and p.id in (select product_id from product_barcode where company_id = ? and barcode = ?)", [$cmp, $code], $wh, 1)]);
+	}
+
+	// Тауар іздеу: атауы, артикулы не штрихкоды (дәл штрихкод алдымен)
 	if (isset($_GET['search'])) {
 		$q = trim((string)@$_GET['q']);
 		if (mb_strlen($q) < 2) out(true, ['list' => []]);
 		$wh = $wh_ok((int)@$_GET['wh']) ?: stk::wh_default($cmp);
-		out(true, ['list' => $prod_rows("and (p.name_kz like ? or p.name_ru like ?)", ['%'.$q.'%', '%'.$q.'%'], $wh, 20)]);
+		$lk = '%'.addcslashes($q, '%_').'%'; $w = "p.name_kz like ? or p.name_ru like ?"; $p = [$lk, $lk];
+		if (fun::has_col('product', 'article')) { $w .= " or p.article like ?"; $p[] = $lk; }
+		if (bc::ok()) { $w .= " or p.id in (select product_id from product_barcode where company_id = ? and barcode like ?)"; $p[] = $cmp; $p[] = $lk; }
+		$list = $prod_rows("and ($w)", $p, $wh, 20);
+		if (bc::ok() && ($o = bc::owner($cmp, $q))) { // дәл штрихкод иесі тізімнің басында
+			usort($list, function ($a, $b) use ($o) { return ($b['id'] == $o['product_id']) <=> ($a['id'] == $o['product_id']); });
+		}
+		out(true, ['list' => $list]);
 	}
 
 	// Түгендеуге барлық тауар

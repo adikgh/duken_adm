@@ -57,7 +57,16 @@
 
          <? else: ?>
             
-            <? $product = db::query("select * from product where company_id = '$company' and arh = 0 and (name_ru like '%$search%' or name_kz like '%$search%') order by ins_dt desc limit 50"); ?>
+            <? // атауы, артикулы не штрихкоды бойынша (дәл штрихкод сәйкес келсе — алдымен)
+            require_once __DIR__.'/../config/barcode.php';
+            $s_like = '%'.addcslashes($search, '%_').'%';
+            $s_w = "name_ru like ? or name_kz like ?"; $s_p = [$s_like, $s_like]; $s_o = '';
+            if (fun::has_col('product', 'article')) { $s_w .= " or article like ?"; $s_p[] = $s_like; }
+            if (bc::ok()) {
+               $s_w .= " or id in (select product_id from product_barcode where company_id = ? and barcode like ?)"; $s_p[] = (int)$company; $s_p[] = $s_like;
+               $s_o = "(id in (select product_id from product_barcode where company_id = ? and barcode = ?)) desc, "; $s_q = [(int)$company, (string)$search];
+            }
+            $product = stk::q("select * from product where company_id = ? and arh = 0 and ($s_w) order by {$s_o}ins_dt desc limit 50", array_merge([(int)$company], $s_p, $s_o ? $s_q : [])); ?>
             <? while ($pr_d = mysqli_fetch_assoc($product)): ?>
                <? $number++; ?>
    

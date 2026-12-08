@@ -440,3 +440,13 @@
 	.ci_btns{grid-column:3;grid-row:1/span 3}
 	.ci_tf{grid-template-columns:28px minmax(0,1fr) auto}
 }
+/* штрихкодтар (артикул мен штрихкод) */
+.bc_list{display:flex;flex-wrap:wrap;gap:6px}
+.bc_chip{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 4px 0 12px;border-radius:9px;background:#f1f3f0;font-size:14px}
+.bc_chip b{font-weight:600;letter-spacing:.3px}
+.bc_x{width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:#767c78;cursor:pointer}
+.bc_x:hover{background:#fdecec;color:#c0392b}
+.bc_add{display:flex;flex-wrap:wrap;gap:8px}
+.bc_add .bc_in{flex:1 1 220px;width:auto}
+.bc_add .btn{height:46px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.bc_busy{opacity:.5;pointer-events:none}
