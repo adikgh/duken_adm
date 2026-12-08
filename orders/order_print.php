@@ -99,11 +99,14 @@
                 <td align="right">- <?=$pr_p['sum']?></td>
             </tr>
             <? endif ?>
+            <? // Төлем бөліктері (дүкен: предоплата жоқ) ?>
+            <? foreach (['pay_cash' => 'Наличные', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / перевод'] as $pk => $pl): if ((int)@$cashbox_d[$pk] > 0): ?>
             <tr class="tr" valign="top">
-                <td align="left">Предоплата</td>
+                <td align="left"><?=$pl?></td>
                 <td align="center"></td>
-                <td align="right">- <?=((int)@$cashbox_d['pay_prepay'] > 0 ? (int)$cashbox_d['pay_prepay'] : (int)$cashbox_d['pay_qr'])?></td>
+                <td align="right"><?=(int)$cashbox_d[$pk]?></td>
             </tr>
+            <? endif; endforeach ?>
 
         <tr class="tr_sep">
             <td colspan="3"></td>
@@ -112,9 +115,9 @@
             <td colspan="3"></td>
         </tr>
         <tr class="tr">
-            <td align="left"><b>К ОПЛАТЕ</b></td>
+            <td align="left"><b>ИТОГО</b></td>
             <td></td>
-            <td align="right"><b><?=$cashbox_d['pay_cash']?></b></td>
+            <td align="right"><b><?=(int)$cashbox_d['total']?></b></td>
         </tr>
 
         <tr class="tr_border">

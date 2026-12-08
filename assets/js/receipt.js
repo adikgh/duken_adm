@@ -4,8 +4,8 @@
 	function form() { return document.querySelector('.rc_form'); }
 
 	var LBL = {
-		kz: { l_name: 'Атауы', l_qty: 'Саны', l_sum: 'Сомасы', l_total: 'ЖАЛПЫ', l_prepay: 'Алдын ала төлем', l_topay: 'ТӨЛЕУГЕ', l_client: 'Клиент', l_ph: 'Нөмір' },
-		ru: { l_name: 'Наименование', l_qty: 'Кол.', l_sum: 'Сумма', l_total: 'ОБЩИЙ', l_prepay: 'Предоплата', l_topay: 'К ОПЛАТЕ', l_client: 'Клиент', l_ph: 'Номер' }
+		kz: { l_name: 'Атауы', l_qty: 'Саны', l_sum: 'Сомасы', l_total: 'ЖАЛПЫ', l_topay: 'ТӨЛЕУГЕ', l_client: 'Клиент', l_ph: 'Нөмір' },
+		ru: { l_name: 'Наименование', l_qty: 'Кол.', l_sum: 'Сумма', l_total: 'ОБЩИЙ', l_topay: 'К ОПЛАТЕ', l_client: 'Клиент', l_ph: 'Номер' }
 	};
 	var ITEMS = [
 		{ ru: 'Филадельфия классик', kz: 'Филадельфия классик', q: 1, s: 3990 },
@@ -28,14 +28,13 @@
 		return c;
 	}
 
-	function show(mode, sum) { return mode === 'always' || (mode === 'nonzero' && sum > 0); }
 
 	function render() {
 		var p = page(), box = p && p.querySelector('.rc_paper');
 		if (!box) return;
 		var c = cfg(), d = p.dataset;
 		var w = c.width === '0' ? +d.bw : +c.width;
-		var prepay = 0, sum = 0, h = '';
+		var sum = 0, h = '';
 		ITEMS.forEach(function (i) { sum += i.s; });
 		var total = sum;
 		var cp = (p.querySelector('[name=pv_copy]:checked') || {}).value || '1';
@@ -67,9 +66,8 @@
 		});
 		h += '<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr_sep1"><td colspan="3"></td></tr><tr class="tr_sep2"><td colspan="3"></td></tr>';
 		h += '<tr class="tr"><td><b>' + esc(c.l_total) + '</b></td><td></td><td class="c_s"><b>' + total + '</b></td></tr>';
-		if (show(c.prepay, prepay)) h += '<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr"><td>' + esc(c.l_prepay) + '</td><td></td><td class="c_s">- ' + prepay + '</td></tr>';
 		if (c.show_topay) h += '<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr_sep1"><td colspan="3"></td></tr><tr class="tr_sep2"><td colspan="3"></td></tr>'
-			+ '<tr class="tr"><td><b>' + esc(c.l_topay) + '</b></td><td></td><td class="c_s"><b>' + (total - prepay) + '</b></td></tr>';
+			+ '<tr class="tr"><td><b>' + esc(c.l_topay) + '</b></td><td></td><td class="c_s"><b>' + total + '</b></td></tr>';
 		h += '</table>';
 
 		// Клиент

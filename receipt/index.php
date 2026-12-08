@@ -91,7 +91,6 @@
 				<div class="cl_box_h"><div class="rs_h">Тауарлар және сома</div></div>
 				<div class="rs_opt"><span>Тауар атауы</span><?=$opt('item_lang', ['ru' => 'Орысша', 'kz' => 'Қазақша'])?></div>
 				<?=$sw('item_num', 'Тауарларды нөмірлеу (1. 2. 3.)')?>
-				<input type="hidden" name="prepay" value="never"><!-- дүкенде предоплата жоқ: чекте бұл жол шықпайды -->
 				<?=$sw('show_topay', '«К ОПЛАТЕ» жолы')?>
 			</div>
 
