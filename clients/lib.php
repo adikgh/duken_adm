@@ -89,6 +89,31 @@
 		}
 		public static function sum($v) { return number_format((int)$v, 0, '', ' ').' ₸'; }
 
+		// Клиент қарызы (pos кассасы, 006_debt_return.sql): қарызға сатылған тапсырыстардың қалдығы + ескі «қарызға» (төленбеген, Аяқталды).
+		// $client = 0 → [client_id => қарыз] бүкіл компания бойынша. Кесте жоқ болса бос.
+		public static function debts($cmp, $client = 0) {
+			try {
+				if (!mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_orders` LIKE 'debt_sum'")) || !mysqli_num_rows(db::query("SHOW TABLES LIKE 'client_debt_pay'")) || !mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_return'"))) return [];
+			} catch (Throwable $e) { return []; }
+			$cmp = (int)$cmp; $cw = $client ? " and o.client_id = ".(int)$client : '';
+			$r = [];
+			$q = db::query("select o.client_id, sum(o.debt_sum - ifnull((select sum(p.amount) from client_debt_pay p where p.order_id = o.id), 0)
+				- ifnull((select sum(x.debt_off) from retail_return x where x.order_id = o.id), 0)) d
+				from retail_orders o where o.company_id = '$cmp' and o.debt_sum > 0 and o.paid = 1 and o.client_id is not null and (o.order_status is null or o.order_status not in (5, 6, 10))$cw group by o.client_id");
+			while ($q && $x = mysqli_fetch_assoc($q)) if ((int)$x['d'] > 0) $r[(int)$x['client_id']] = (int)$x['d'];
+			$q = db::query("select o.client_id, sum(o.total) d from retail_orders o where o.company_id = '$cmp' and o.payment_method = 'unpaid' and o.order_status = 4 and o.client_id is not null$cw group by o.client_id");
+			while ($q && $x = mysqli_fetch_assoc($q)) $r[(int)$x['client_id']] = ($r[(int)$x['client_id']] ?? 0) + (int)$x['d'];
+			return $r;
+		}
+		// Қарыз төлемдері (соңғылары, компактты)
+		public static function debt_pays($cmp, $client, $limit = 15) {
+			try { if (!mysqli_num_rows(db::query("SHOW TABLES LIKE 'client_debt_pay'"))) return []; } catch (Throwable $e) { return []; }
+			$q = db::query("select p.*, o.number onum, u.name uname from client_debt_pay p left join retail_orders o on o.id = p.order_id left join user u on u.id = p.user_id
+				where p.company_id = '".(int)$cmp."' and p.client_id = '".(int)$client."' order by p.id desc limit ".(int)$limit);
+			$a = []; while ($q && $x = mysqli_fetch_assoc($q)) $a[] = $x;
+			return $a;
+		}
+
 		// Сегмент (барлық уақыт бойынша)
 		public static function segment($c) {
 			$cnt = (int)$c['orders_cnt'];

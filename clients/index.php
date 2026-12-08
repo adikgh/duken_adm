@@ -226,13 +226,13 @@
 			<div class="cl_td">Соңғы тапсырыс</div>
 			<div class="cl_td cl_td_seg">Сегмент</div>
 		</div>
-		<? $n = $off; ?>
+		<? $n = $off; $debt_map = clients::debts((int)$company); ?>
 		<? while ($c = mysqli_fetch_assoc($list)): $n++; ?>
 			<? $sg = clients::segment($c); ?>
 			<a class="cl_tr" href="/clients/item.php?id=<?=$c['id']?>">
 				<div class="cl_td cl_td_n"><?=$n?></div>
 				<div class="cl_td cl_td_name">
-					<div class="cl_name"><?=($c['name'] ? htmlspecialchars($c['name']) : clients::phone_view($c['phone']))?></div>
+					<div class="cl_name"><?=($c['name'] ? htmlspecialchars($c['name']) : clients::phone_view($c['phone']))?><? if (!empty($debt_map[(int)$c['id']])): ?> <span class="cl_small" style="color:#b42318;font-weight:700">· қарыз <?=clients::sum($debt_map[(int)$c['id']])?></span><? endif ?></div>
 					<div class="cl_small"><?=($c['name'] ? clients::phone_view($c['phone']) : '')?><?=($c['address'] ? ($c['name'] ? ' · ' : '').htmlspecialchars(mb_strimwidth($c['address'], 0, 40, '…')) : '')?></div>
 				</div>
 				<? if ($in_period): ?>
