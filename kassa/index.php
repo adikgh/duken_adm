@@ -16,15 +16,8 @@
 		$cashbox_id = (mysqli_fetch_assoc(db::query("SELECT * FROM `report_1` order by id desc")))['id'] + 1;
 		$ins = db::query("INSERT INTO `report_1`(`id`, `user_id`, `company_id`) VALUES ('$cashbox_id', '$user_id', '$company')");
 	}
-	$cashboxp = db::query("select * from report_сourier where report_id = '$cashbox_id' order by ins_dt asc");
 
-	// курьерлердің күндік есебі (сақталғандар)
-	include_once "cday_lib.php";
 	include_once "ksnap_lib.php";
-	$cd_ready = cday::ready() && !in_array(@$_GET['mode'], ['w', 'm', 'y'], true); // сақтау тек күндік көріністе
-	$cd_day = $time_sort;
-	$cd_map = $cd_ready ? cday::day_map($company, $cd_day) : [];
-	$cd_unsaved = 0;
     
 
 
@@ -60,7 +53,6 @@
 	$k_pay = ['cash' => t::w('Cash short', 'Нал'), 'qr' => 'QR', 'tr' => t::w('Transfer', 'Аударым'), 'red' => 'RED'];
 	$k_grp = ['pp' => ['cash', 'qr', 'tr', 'red'], 'dp' => ['cash', 'qr', 'tr']]; // RED доплата болмайды; курьердің Kaspi-ге алғаны — Доплата QR
 	$k_cols = ['pay_cash', 'pay_qr', 'pay_transfer', 'pay_prepay', 'pay_red', 'pay_delivery']; // ескі сақталған отказ жолын тексеру үшін
-	$has_cpay = fun::has_col('retail_orders', 'courier_method');
 
 	// точкалар (батырма түрінде)
 	$branches = [];
@@ -111,28 +103,6 @@
 		$k_sum[$key] = $r;
 	}
 
-	// Курьерлер: компания курьерлері + осы кезеңде есебі барлар
-	$k_cour = [];
-	$staff = db::query("select * from company_staff where positions_id = 6 and company_id = '$company'");
-	while ($staff && $staff_d = mysqli_fetch_assoc($staff)) $k_cour[$staff_d['user_id']] = '';
-	$k_staff = $k_cour;
-	foreach ($k_d['c'] as $uid => $cr) if (!isset($k_cour[$uid])) $k_cour[$uid] = $cr['name'];
-	$k_names = ksnap::names(array_keys($k_cour));
-
-	// Курьер кестесі: аударым (алдын ала төлем). Ескі сақталған есептерде жазылмаған — сондай болса тапсырыстардан тірі есептейміз
-	$k_ctr = 0;
-	foreach ($k_d['c'] as $uid => $cr) $k_ctr += intval(@$cr['pay_transfer']);
-	if (!$k_ctr) {
-		$q = db::query("select `сourier_id` as uid, COALESCE(SUM(pay_transfer), 0) as tr from retail_orders where ins_dt >= '$start_cdate' and ins_dt < '$end_cdate' and company_id = '$company' and number is not null and order_status in (1, 8, 2, 11, 3, 4) and `сourier_id` > 0 $br_cond group by `сourier_id`");
-		while ($q && $t = mysqli_fetch_assoc($q)) if (isset($k_d['c'][$t['uid']])) $k_d['c'][$t['uid']]['pay_transfer'] = intval($t['tr']);
-	}
-
-	// күндік көріністе: курьердің қолма-қол тапсырыстарының тізімі (ашылатын жол)
-	$k_clist = [];
-	if ($k_daily && $has_cpay) {
-		$q = db::query("select * from retail_orders where ins_dt >= '$start_cdate' and ins_dt < '$end_cdate' and company_id = '$company' and number is not null and order_status in (1, 8, 2, 11, 3, 4) and pay_cash > 0 $br_cond order by number desc");
-		while ($q && $o = mysqli_fetch_assoc($q)) $k_clist[intval($o['сourier_id'])][] = $o;
-	}
 
 
 
@@ -148,15 +118,6 @@
 
 
 
-    $onw['number'] = 0;
-    $onw['total'] = 0;
-    $onw['pay_qr'] = 0;
-    $onw['pay_transfer'] = 0;
-    $onw['pay_cash'] = 0;
-    $onw['pay_delivery'] = 0;
-    $onw['rask'] = 0;
-    $onw['cash'] = 0;
-    $onw['kaspi'] = 0;
 
 
 	// site setting
@@ -164,8 +125,8 @@
 	$page_name = 'Касса';
 	$page_key = 'Cashbox';
 	$site_set['view_dt'] = 1;
-	$css = ['kassa', 'opiu', 'kassa_cday', 'ksnap'];
-	$js = ['kassa', 'kassa_cday', 'ksnap'];
+	$css = ['kassa', 'opiu', 'ksnap'];
+	$js = ['kassa', 'ksnap'];
 ?>
 <? include "../block/header.php"; ?>
 
@@ -217,7 +178,6 @@
                             <td rowspan="2"><?=t::w('Total', 'Жалпы')?></td>
                             <td colspan="4" class="kf_s kf_h"><?=t::w('Prepayment', 'Предоплата')?></td>
                             <td colspan="3" class="kf_s kf_h"><?=t::w('Additional payment', 'Доплата')?></td>
-                            <td rowspan="2" class="kf_s"><?=t::w('Courier salary', 'Курьер жалақысы')?></td>
                         </tr>
                         <tr class="kf_sub">
                             <? foreach ($k_grp as $kg => $kp): foreach ($kp as $pk): ?><td class="<?=($pk == 'cash' ? 'kf_s' : '')?>"><?=$k_pay[$pk]?></td><? endforeach; endforeach ?>
@@ -232,7 +192,6 @@
                                 <? if ($key == 'otk' && $r['kept']): ?><div class="k_cr_sub"><span class="k_cr_c"><?=t::w('Kept', 'Бізде қалды')?> <?=number_format($r['kept'], 0, '', ' ')?></span></div><? endif ?>
                             </td>
                             <? foreach ($k_grp as $kg => $kp): foreach ($kp as $pk): ?><td class="fr_price<?=($pk == 'cash' ? ' kf_s' : '')?>"><?=intval(@$r[$kg.'_'.$pk])?></td><? endforeach; endforeach ?>
-                            <td class="fr_price kf_s"><?=$r['pay_delivery']?></td>
                         </tr>
                         <? endforeach ?>
                     </thead>
@@ -240,121 +199,6 @@
 
 			</div>
 
-			<div class="table4">
-
-				<table class="k_cr_tb"><!-- курьерлер: әр баған тік сызықпен бөлінген (kassa.css) -->
-
-                    <tbody>
-                        <? foreach ($k_cour as $staff_id => $staff_nm): ?>
-                            <? $cr = isset($k_d['c'][$staff_id]) ? $k_d['c'][$staff_id] : array_fill_keys(ksnap::$nums, 0); ?>
-                            <? $staff_name = @$k_names[$staff_id] ?: $staff_nm; ?>
-                            <? $c_list = @$k_clist[$staff_id] ?: []; ?>
-                            <? $cd_s = @$cd_map[$staff_id]; ?>
-                            <? $c_box = $cr['pay_cash'] - $cr['pay_delivery']; // кассаға ?>
-                            <? $c_kaspi = $c_box - $cr['cash']; // Kaspi = кассаға − қолма-қол (Шығын бағаны алынды, 2026-11-26) ?>
-                            <?
-                                $onw['number'] += $cr['number'];
-                                $onw['total'] += $cr['total'];
-                                $onw['pay_qr'] += $cr['pay_qr'];
-                                $onw['pay_transfer'] += intval(@$cr['pay_transfer']);
-                                $onw['pay_cash'] += $cr['pay_cash'];
-                                $onw['pay_delivery'] += $cr['pay_delivery'];
-                                $onw['cash'] += $cr['cash'];
-                                $onw['kaspi'] += $c_kaspi;
-                            ?>
-
-                            <tr class="<?=($cd_s?'cd_saved_row':'')?>">
-                                <td><? if ($has_cpay && $c_list): ?><div class="k_cr_tg" data-id="<?=$staff_id?>"><i class="fal fa-angle-down"></i> <?=$staff_name?></div><? else: ?><?=$staff_name?><? endif ?></td>
-                                <td><?=$cr['number']?></td>
-                                <td class="fr_price"><?=$cr['total']?></td>
-                                <td class="fr_price"><?=$cr['pay_qr'] + intval(@$cr['pay_transfer'])?></td><? // Предоплата = QR + аударым ?>
-                                <td>
-                                    <div class="fr_price"><?=$cr['pay_cash']?></div>
-                                    <? if ($has_cpay && $cr['pay_cash']): ?>
-                                        <div class="k_cr_sub">
-                                            <? if ($cr['c_cash']): ?><span class="k_cr_c">нал <?=number_format($cr['c_cash'], 0, '', ' ')?></span><? endif ?>
-                                            <? if ($cr['c_kaspi']): ?><span class="k_cr_k">kaspi <?=number_format($cr['c_kaspi'], 0, '', ' ')?></span><? endif ?>
-                                            <? if ($cr['c_none']): ?><span class="k_cr_n">? <?=number_format($cr['c_none'], 0, '', ' ')?></span><? endif ?>
-                                        </div>
-                                    <? endif ?>
-                                </td>
-                                <td class="fr_price"><?=$cr['pay_delivery']?></td>
-                                <td class="fr_price btype_start" data-rask="0" data-start="<?=$c_box?>"><?=$c_box?></td>
-                                <? if ($k_is_today): // бүгін: қолма-қолды енгізуге болады ?>
-                                <td class="">
-							        <input type="tel" data-id="<?=$cashbox_id?>" data-user-id="<?=$staff_id?>" class="form_txt fr_price btype_cash" <?=($cd_s?'disabled':'')?> placeholder="0" data-val="<?=$cr['cash']?>" value="<?=($cr['cash']?:'')?>">
-                                </td>
-                                <? else: // өткен күн / апта / ай / жыл: сақталған есептен ?>
-                                <td class="fr_price"><?=$cr['cash']?></td>
-                                <? endif ?>
-                                <td class="fr_price btype_kaspi"><?=$c_kaspi?></td>
-                                <td class="cd_cell">
-                                    <? $cd_live_box = $c_box; $cd_live_n = $cr['number']; ?>
-                                    <? $cd_attr = 'data-id="'.$cashbox_id.'" data-user-id="'.$staff_id.'" data-day="'.$cd_day.'" data-name="'.htmlspecialchars($staff_name).'"'; ?>
-                                    <? if (!$cd_ready): ?>
-                                    <? elseif ($cd_s): ?>
-                                        <span class="cd_ok"><i class="fas fa-check-circle"></i> <?=t::w('Saved', 'Сақталды')?> <span><?=($cd_s['accepted_by'] ? '' : t::w('auto', 'авто').' ')?><?=date('H:i', strtotime($cd_s['upd_dt'] ?: $cd_s['ins_dt']))?></span></span><i class="fal fa-undo cd_undo" title="<?=t::w('Reopen', 'Ашу')?>" <?=$cd_attr?>></i>
-                                        <? if (!$branch_id && ($cd_live_n != $cd_s['orders'] || $cd_live_box != $cd_s['to_cashbox'])): ?>
-                                            <span class="cd_chg"><i class="fal fa-exclamation-triangle"></i> <?=t::w('Orders changed', 'Тапсырыс өзгерді')?> · <span class="cd_save" <?=$cd_attr?>><?=t::w('Re-save', 'Қайта сақтау')?></span></span>
-                                        <? endif ?>
-                                    <? elseif ($branch_id): ?>
-                                        <span class="cd_off"><?=t::w('Choose all branches', 'Барлық точка таңдаңыз')?></span>
-                                    <? elseif (!isset($k_staff[$staff_id])): // курьер тізімінде жоқ ?>
-                                    <? elseif ($cd_live_n || $cr['expenses'] || $cr['cash']): $cd_unsaved++; ?>
-                                        <span class="cd_save" <?=$cd_attr?>><i class="fal fa-save"></i> <?=t::w('Save', 'Сақтау')?></span>
-                                    <? endif ?>
-                                </td>
-                            </tr>
-                            <? if ($has_cpay && $c_list): ?>
-                                <tr class="k_cr_det" data-id="<?=$staff_id?>">
-                                    <td colspan="10">
-                                        <div class="k_cr_list">
-                                            <? foreach ($c_list as $co): ?>
-                                                <div class="k_cr_o">
-                                                    <div class="k_cr_on">№<?=$co['number']?> <span><?=date('H:i', strtotime($co['ins_dt']))?></span></div>
-                                                    <?=fun::cpay_block($co)?>
-                                                </div>
-                                            <? endforeach ?>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <? endif ?>
-                        <? endforeach ?>
-                    
-                    </tbody>
-
-                    <thead>
-                        <tr>
-                            <td><b><?=t::w('Courier', 'Курьер')?></b></td>
-                            <td><?=t::w('Qty', 'Саны')?></td>
-                            <td><?=t::w('Total', 'Жалпы')?></td>
-                            <td><?=t::w('Prepayment', 'Предоплата')?></td>
-                            <td><?=t::w('Courier collected', 'Курьер алды')?></td>
-                            <td><?=t::w('Salary', 'Жалақы')?></td>
-                            <td><?=t::w('To cashbox', 'Кассаға')?></td>
-                            <td><?=t::w('Cash (nal)', 'Қолма-қол (нал)')?></td>
-                            <td><?=t::w('Kaspi', 'Kaspi')?></td>
-                            <td><?=t::w('Report', 'Есеп')?></td>
-                        </tr>
-                        <tr>
-                            <td><?=t::w('All', 'Барлығы')?></td>
-                            <td><?=$onw['number']?></td>
-                            <td class="fr_price"><?=$onw['total']?></td>
-                            <td class="fr_price"><?=$onw['pay_qr'] + $onw['pay_transfer']?></td>
-                            <td class="fr_price"><?=$onw['pay_cash']?></td>
-                            <td class="fr_price"><?=$onw['pay_delivery']?></td>
-                            <td class="fr_price"><?=$onw['pay_cash'] - $onw['pay_delivery']?></td>
-                            <td class="fr_price"><?=$onw['cash']?></td>
-                            <td class="fr_price"><?=$onw['kaspi']?></td>
-                            <td class="cd_cell">
-                                <? if ($cd_ready && !$branch_id && $cd_unsaved): ?><span class="cd_save_all" data-id="<?=$cashbox_id?>" data-day="<?=$cd_day?>"><i class="fal fa-save"></i> <?=t::w('Save all', 'Барлығын сақтау')?></span><? endif ?>
-                                <a class="cd_hist" href="/kassa/couriers.php"><i class="fal fa-history"></i> <?=t::w('History', 'Тарих')?></a>
-                            </td>
-                        </tr>
-                    </thead>
-                </table>
-
-			</div>
 
             <br><br><br>
         

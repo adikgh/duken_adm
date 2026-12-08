@@ -46,32 +46,6 @@
 		$val[$d]['c_t'.$t] = intval($r['cnt']);
 	}
 
-	// курьер жалақысы: сақталған күндік есеп болса — содан, әлі сақталмаған күн/курьер — тапсырыстардан (Кассадағыдай: жеткізу ақысы + компанияның жеткізу бағасы)
-	$cdr = mysqli_num_rows(db::query("SHOW TABLES LIKE 'courier_day_report'")) > 0;
-	$saved = []; // 'күн|курьер' => жалақы
-	if ($cdr) {
-		$q = db::query("select $b_pnl as d, `day` as dd, courier_id as u, salary from courier_day_report where company_id = '$company' and `day` >= '$r_start' and `day` < '$r_end'");
-		while ($q && $r = mysqli_fetch_assoc($q)) {
-			$saved[$r['dd'].'|'.$r['u']] = intval($r['salary']);
-			if (!$fb && isset($val[$r['d']])) $val[$r['d']]['courier'] = intval(@$val[$r['d']]['courier']) + intval($r['salary']);
-		}
-	}
-	$dprice = intval(@mysqli_fetch_assoc(db::query("select delivery_price from company where id = '$company'"))['delivery_price']);
-	// точкада: курьердің сақталған күндік жалақысы сол күнгі тапсырыстарының точкадағы үлесімен бөлінеді
-	$q = db::query("select $b_ord as d, $bd as dd, `сourier_id` as u, COUNT(*) as n, SUM(pay_delivery) as pd, SUM(IF(branch_id = '$fb', 1, 0)) as nb, SUM(IF(branch_id = '$fb', pay_delivery, 0)) as pdb
-		from retail_orders
-		where company_id = '$company' and number is not null and `сourier_id` > 0 and order_status in (1, 8, 2, 11, 3, 4)
-			and ins_dt >= '$p_start' and ins_dt < '$p_to'
-		group by d, dd, u");
-	while ($q && $r = mysqli_fetch_assoc($q)) {
-		if (!isset($val[$r['d']])) continue;
-		$sk = $r['dd'].'|'.$r['u'];
-		if ($fb) $add = isset($saved[$sk]) ? (intval($r['n']) ? round($saved[$sk] * intval($r['nb']) / intval($r['n'])) : 0) : intval($r['pdb']) + intval($r['nb']) * $dprice;
-		elseif (isset($saved[$sk])) continue;
-		else $add = intval($r['pd']) + intval($r['n']) * $dprice;
-		$val[$r['d']]['courier'] = intval(@$val[$r['d']]['courier']) + $add;
-	}
-
 	// ---------- Қолмен енгізілгендер ----------
 	// Барлығы: ортақ + барлық точканыкі; точкада: өзінікі + ортақтың үлесі
 	foreach (rnp_pnl_vals($company, $fb, $shares, $b_pnl, $r_start, $r_end) as $d => $x) if (isset($val[$d])) foreach ($x as $k => $v) $val[$d][$k] = $v;

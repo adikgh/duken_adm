@@ -10,7 +10,7 @@ $(function () {
 		return (c ? '<em class="cr_dot" style="background:' + esc(c) + '"></em>' : '') + '<b>' + esc($.trim($(o).text())) + '</b>'
 	}
 	// Ішінде бұрынғы select қалады, change сол арқылы жүреді (orders.js). Admin: құлып жоқ, кез келген статус
-	function or_dd(scope){ $(scope).find('select.on_staff, select.on_type, select.on_status').each(function(){
+	function or_dd(scope){ $(scope).find('select.on_type, select.on_status').each(function(){
 		var sel = $(this)
 		if (sel.data('dd')) return; sel.data('dd', 1)
 		if (sel.hasClass('on_type')) {

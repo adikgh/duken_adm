@@ -39,25 +39,6 @@ $(document).ready(function() {
 
 
    // 
-	$(document).on('change', '.on_staff', function () {
-      // id = $(this).children('option:selected').attr('data-id')
-		btn = $(this)
-      $.ajax({
-         url: "/orders/get.php?change_staff",
-         type: "POST",
-         dataType: "html",
-         data: ({ 
-            id: btn.children('option:selected').attr('data-id'),
-            order_id: btn.attr('data-order-id'),
-         }),
-         success: function(data){ 
-            // if (data == 'yes') location.reload();
-            console.log(data);
-         },
-         beforeSend: function(){ },
-         error: function(data){ }
-      })
-	})
 
 
    // 
@@ -130,12 +111,6 @@ $(document).ready(function() {
 
 
    // 
-	$(document).on('change', '.on_sort_staff', function () {
-      var val = $(this).children('option:selected').attr('data-id');
-      const url = new URL(window.location);
-      url.searchParams.set('staff', val); 
-      ajxUrl(this, url);
-	})
 
 
 

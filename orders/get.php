@@ -83,14 +83,13 @@
       // 2-бөлім: өзгерістер (қысқаша)
       $ch_rows = [];
       if ($lg_on) {
-         $lbl = ['created' => t::w('Created', 'Жасалды'), 'order_type' => t::w('Type', 'Түрі'), 'courier' => t::w('Courier', 'Курьер'), 'branch_id' => t::w('Branch', 'Точка'), 'phone' => t::w('Phone', 'Номер'), 'address' => t::w('Address', 'Адрес'), 'floor_apt' => t::w('Floor / apt', 'Этаж / кв'), 'additional' => t::w('Notes', 'Қосымша'), 'preorder_dt' => t::w('Preorder', 'Предзаказ'), 'total' => t::w('Total', 'Жалпы'), 'pay_delivery' => t::w('Delivery', 'Доставка'), 'pay_qr' => t::w('Prepayment', 'Предоплата'), 'pay_cash' => t::w('Cash', 'Нал'), 'pay_prepay' => t::w('Prepayment', 'Предоплата'), 'prepay_method' => t::w('Prepay type', 'Предоплата түрі'), 'payment_method' => t::w('Payment', 'Төлем'), 'pay_transfer' => t::w('Transfer', 'Аударым'), 'pay_red' => 'RED', 'service' => t::w('Service', 'Сервис'), 'items' => t::w('Items', 'Тағамдар'), 'refuse_reason' => t::w('Refusal reason', 'Отказ себебі'), 'kept_sum' => t::w('Kept money', 'Бізде қалды')];
+         $lbl = ['created' => t::w('Created', 'Жасалды'), 'order_type' => t::w('Type', 'Түрі'), 'branch_id' => t::w('Branch', 'Точка'), 'phone' => t::w('Phone', 'Номер'), 'address' => t::w('Address', 'Адрес'), 'floor_apt' => t::w('Floor / apt', 'Этаж / кв'), 'additional' => t::w('Notes', 'Қосымша'), 'preorder_dt' => t::w('Preorder', 'Предзаказ'), 'total' => t::w('Total', 'Жалпы'), 'pay_delivery' => t::w('Delivery', 'Доставка'), 'pay_qr' => t::w('Prepayment', 'Предоплата'), 'pay_cash' => t::w('Cash', 'Нал'), 'pay_prepay' => t::w('Prepayment', 'Предоплата'), 'prepay_method' => t::w('Prepay type', 'Предоплата түрі'), 'payment_method' => t::w('Payment', 'Төлем'), 'pay_transfer' => t::w('Transfer', 'Аударым'), 'pay_red' => 'RED', 'service' => t::w('Service', 'Сервис'), 'items' => t::w('Items', 'Тағамдар'), 'refuse_reason' => t::w('Refusal reason', 'Отказ себебі'), 'kept_sum' => t::w('Kept money', 'Бізде қалды')];
          $pm = ['transfer' => t::w('Transfer', 'Аударым'), 'qr' => 'Kaspi QR', 'cash' => t::w('Cash', 'Қолма-қол'), 'mixed' => t::w('Mixed', 'Аралас'), 'unpaid' => t::w('Unpaid', 'Төленбеген'), 'red' => 'RED', 'mix' => t::w('Mixed', 'Аралас')];
          $types = []; $tq = db::query("select id, name from retail_orders_type"); while ($t = mysqli_fetch_assoc($tq)) $types[$t['id']] = $t['name'];
          $hv = function ($f, $v) use ($pm, $types) {
             if ($v === null || $v === '') return '—';
             $v = trim(html_entity_decode(strip_tags((string)$v))); // атауларда <b> тегтері болуы мүмкін
             if ($f == 'order_type') return @$types[$v] ?: $v;
-            if ($f == 'courier') { $u = fun::user($v); return @$u['name'] ?: $v; }
             if ($f == 'branch_id') { $b = mysqli_fetch_assoc(db::query("select name from company_branch where id = '".(int)$v."'")); return @$b['name'] ?: $v; }
             if ($f == 'payment_method' || $f == 'prepay_method') return @$pm[$v] ?: $v;
             if (in_array($f, ['total','pay_delivery','pay_qr','pay_cash','pay_prepay','pay_transfer','pay_red','kept_sum'])) return number_format((float)$v, 0, '', ' ').' тг';
@@ -143,19 +142,6 @@
    }
 
    // 
-	if(isset($_GET['change_staff'])) {
-		$id = strip_tags($_POST['id']);
-		$order_id = strip_tags($_POST['order_id']);
-
-      $id = (int)$id; $order_id = (int)$order_id;
-      $old = mysqli_fetch_assoc(db::query("select сourier_id from retail_orders where id = '$order_id' and company_id = '".(int)$company."' limit 1"));
-      if (!$old) { echo 'none'; exit(); }
-      $upd = db::query("UPDATE `retail_orders` SET сourier_id = ".($id ? "'$id'" : "null").", upd_dt = '".date('Y-m-d H:i:s')."' WHERE id = '$order_id'");
-      if ((int)$old['сourier_id'] != $id && mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_orders_log'"))) db::query("INSERT INTO `retail_orders_log` (order_id, field, old_value, new_value, user_id, ins_dt) VALUES ('$order_id', 'courier', '".(int)$old['сourier_id']."', '".($id ?: '')."', '".(int)@$user_id."', '".date('Y-m-d H:i:s')."')");
-      echo 'yes';
-
-      exit();
-	}
 
    // 
 	if(isset($_GET['delete'])) {
@@ -173,14 +159,13 @@
 		$id = (int)@$_POST['id'];
 		$order_id = (int)@$_POST['order_id'];
       if (@$user_right['positions_id'] == 3) { echo 'none'; exit(); } // кассир admin-да статус өзгертпейді
-      $old = mysqli_fetch_assoc(db::query("select order_status, сourier_id from retail_orders where id = '$order_id' and company_id = '".(int)$company."' limit 1"));
+      $old = mysqli_fetch_assoc(db::query("select order_status from retail_orders where id = '$order_id' and company_id = '".(int)$company."' limit 1"));
       $ok = mysqli_num_rows(db::query("select id from retail_orders_status where id = '$id'"));
       if (!$old || !$ok) { echo 'none'; exit(); }
       $reason = mb_substr(trim(strip_tags((string)@$_POST['reason'])), 0, 255);
       if (in_array($id, [5, 6, 10]) && $reason === '') { echo 'need_reason'; exit(); } // отказ себебі міндетті
       if (in_array($id, [5, 6, 10])) { $rs = mysqli_real_escape_string(db::$connect, $reason); db::query("UPDATE `retail_orders` SET refuse_reason = '$rs' WHERE id = '$order_id'"); db::query("INSERT INTO `retail_orders_log` (order_id, field, old_value, new_value, user_id, ins_dt) VALUES ('$order_id', 'refuse_reason', NULL, '$rs', '".(int)@$user_id."', '".date('Y-m-d H:i:s')."')"); }
       if ($id == 10 && isset($_POST['kept']) && $_POST['kept'] !== '') { $kp = max(0, (int)preg_replace('/\D/', '', (string)$_POST['kept'])); db::query("UPDATE `retail_orders` SET kept_sum = '$kp' WHERE id = '$order_id'"); db::query("INSERT INTO `retail_orders_log` (order_id, field, old_value, new_value, user_id, ins_dt) VALUES ('$order_id', 'kept_sum', NULL, '$kp', '".(int)@$user_id."', '".date('Y-m-d H:i:s')."')"); } // Отказ вне: бізде қалған сома
-      if ($id == 5 && !empty($old['сourier_id']) && in_array((int)$old['order_status'], [1, 8, 2, 11])) { db::query("UPDATE `retail_orders` SET сourier_id = null WHERE id = '$order_id'"); db::query("INSERT INTO `retail_orders_log` (order_id, field, old_value, new_value, user_id, ins_dt) VALUES ('$order_id', 'courier', '".(int)$old['сourier_id']."', '', '".(int)@$user_id."', '".date('Y-m-d H:i:s')."')"); } // Жолдаға дейін отказ: курьер алынады
       $upd = db::query("UPDATE `retail_orders` SET order_status = '$id', upd_dt = '".date('Y-m-d H:i:s')."' WHERE id = '$order_id'");
       db::query("INSERT INTO `retail_orders_log` (order_id, field, old_value, new_value, user_id, ins_dt) VALUES ('$order_id', 'status', '".(int)$old['order_status']."', '$id', '".(int)@$user_id."', '".date('Y-m-d H:i:s')."')");
       echo 'yes';
@@ -216,23 +201,6 @@
 
 
 
-   // курьер ақшаны қалай алды: cash (қолма-қол), kaspi, mix (аралас), '' (белгіні алу)
-	if(isset($_GET['courier_pay'])) {
-		if (!$user_id || !fun::has_col('retail_orders', 'courier_method')) { echo json_encode(['ok' => 0, 'err' => 'sql']); exit(); }
-		$order_id = intval(@$_POST['id']);
-		$method = @$_POST['method'];
-		$order_d = mysqli_fetch_assoc(db::query("select * from retail_orders where id = '$order_id' and company_id = '$company'"));
-		if (!$order_d) { echo json_encode(['ok' => 0]); exit(); }
-		$sum = intval($order_d['pay_cash']);
-		if ($method == 'cash') { $c = $sum; $k = 0; }
-		elseif ($method == 'kaspi') { $c = 0; $k = $sum; }
-		elseif ($method == 'mix') { $c = max(0, min($sum, intval(@$_POST['cash']))); $k = $sum - $c; }
-		else { $method = ''; $c = 0; $k = 0; }
-		$m = $method ? "'$method'" : "NULL";
-		$upd = db::query("UPDATE `retail_orders` SET courier_method = $m, courier_cash = '$c', courier_kaspi = '$k' WHERE id = '$order_id'");
-		echo json_encode(['ok' => $upd ? 1 : 0, 'method' => $method, 'cash' => $c, 'kaspi' => $k]);
-		exit();
-	}
 
 
 

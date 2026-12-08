@@ -8,7 +8,6 @@
 	// сүзгілер (бәрі бір WHERE-ге жиналады)
 	$f_status = intval(@$_GET['status']);
 	$f_type = intval(@$_GET['type']);
-	$f_staff = @$_GET['staff'];
 
 	$where = "ins_dt BETWEEN '$start_cdate' and '$end_cdate' and company_id = '$company'";
 	if ($f_status) $where .= " and order_status = '$f_status'";
@@ -20,9 +19,6 @@
 	$o_br_code = [];
 	$obq = db::query("select * from company_branch where company_id = '$company' order by number asc");
 	while ($ob = mysqli_fetch_assoc($obq)) { $o_branches[] = $ob; $o_br_code[$ob['id']] = fun::onum_pfx($ob['id']); } // белгі тек order_num_mode = 2
-	if ($f_staff == 'off') $where .= " and order_type = 1 and сourier_id is null";
-	elseif ($f_staff == 'soboi') $where .= " and order_type = 2";
-	elseif ($f_staff) $where .= " and сourier_id = '".intval($f_staff)."'";
 
 	// Өзгертілген заказдар (retail_orders_log): құрамы (items) не сомасы (total) жасалғаннан кейін өзгерген. Төлем түрінің ауысуы есептелмейді.
 	// ?sus=all — барлығы, ?sus=1 — заказ ашылғаннан 1 сағаттан кейін өзгергендер
@@ -30,7 +26,7 @@
 	$f_sus = (string)@$_GET['sus']; if (!in_array($f_sus, ['all', '1'], true)) $f_sus = '';
 	$sus_all = []; $sus_late = []; $sus_log = [];
 	if ($or_lg_on) {
-		$sus_where = preg_replace('/\b(ins_dt|company_id|order_status|order_type|branch_id|сourier_id|ubd)\b/u', 'o.$1', $where);
+		$sus_where = preg_replace('/\b(ins_dt|company_id|order_status|order_type|branch_id|ubd)\b/u', 'o.$1', $where);
 		$sus_q = db::query("select t.*, timestampdiff(second, t.c_dt, t.ins_dt) as dl from (
 			select l.order_id, l.field, l.old_value, l.new_value, l.ins_dt,
 				coalesce((select min(c.ins_dt) from retail_orders_log c where c.order_id = l.order_id and c.field = 'created'), o.ins_dt) as c_dt
@@ -69,8 +65,6 @@
 	$o_types = []; $otq = db::query("select * from retail_orders_type order by number asc");
 	while ($o_t = mysqli_fetch_assoc($otq)) { $o_t['on'] = !$cmp || !isset($cmp[$o_t['nms']]) || $cmp[$o_t['nms']] == 1; $o_types[] = $o_t; }
 	$st_all = []; $q_st = db::query("select * from retail_orders_status order by number asc"); while ($r_st = mysqli_fetch_assoc($q_st)) $st_all[] = $r_st;
-	$o_couriers = []; $ocq = db::query("select * from company_staff where positions_id = 6 and company_id = '$company'");
-	while ($oc = mysqli_fetch_assoc($ocq)) { $ocu = fun::user($oc['user_id']); $o_couriers[] = ['id' => $oc['user_id'], 'name' => (string)@$ocu['name'], 'phone' => (string)@$ocu['phone']]; }
 
 	$allorder = ['count' => 0, 'total' => 0, 'pay_qr' => 0, 'pay_cash' => 0, 'pay_transfer' => 0, 'pay_delivery' => 0, 'pay_red' => 0, 'pay_prepay' => 0, 'promo' => 0];
 	require_once "../config/promo.php";
@@ -150,20 +144,6 @@
 										<? endif ?>
 									</div>
 								</div>
-								<? if ($ot == 1): // Жеткізу: курьер ?>
-									<div class="or_courier">
-										<div class="or_courier_l"><i class="far fa-motorcycle"></i><span><?=t::w('Courier', 'Курьер')?></span></div>
-										<div class="uc_uil2_date1">
-											<select class="on_staff" data-order-id="<?=$buy_d['id']?>" <?=($is_draft ? 'disabled' : '')?>>
-												<option value="" data-id="" <?=(!$buy_d['сourier_id'] ? 'selected' : '')?>><?=t::w('Courier: none', 'Курьер: таңдалмаған')?></option>
-												<? foreach ($o_couriers as $oc): ?>
-													<option value="" data-id="<?=$oc['id']?>" data-name="<?=htmlspecialchars($oc['name'])?>" data-phone="<?=htmlspecialchars((string)$oc['phone'])?>" <?=($buy_d['сourier_id'] == $oc['id'] ? 'selected' : '')?>><?=htmlspecialchars($oc['name'])?></option>
-												<? endforeach ?>
-											</select>
-										</div>
-									</div>
-									<? if ($buy_d['сourier_id'] && !$is_draft && !in_array((int)$buy_d['order_status'], [5, 6, 10])): ?><div class="or_cpay"><?=fun::cpay_block($buy_d)?></div><? endif ?>
-								<? endif ?>
 								<? if ($ot == 3 && $service): ?>
 								<div class="uc_uil2_raz">
 									<div class="uc_uil2_mi">
@@ -246,7 +226,7 @@
 												<? endif ?>
 												<? if ($ot == 1 || $ot == 2): ?>
 												<div class="uc_uil2_trt">
-													<div class="uc_uil2_trt1"><?=($ot == 1 ? t::w('To courier (cash)', 'Курьерге (нал)') : t::w('On pickup', 'Алғанда төлейді'))?></div>
+													<div class="uc_uil2_trt1"><?=t::w('On pickup', 'Алғанда төлейді')?></div>
 													<div class="uc_uil2_trt2"></div>
 													<div class="uc_uil2_trt3 fr_price"><?=$buy_d['pay_cash']?></div>
 												</div>
@@ -349,17 +329,6 @@
 						<? while ($orders_status_d = mysqli_fetch_assoc($orders_status)): ?>
 							<? if (trim($orders_status_d['name_ru']) == 'Вопрос' && $f_status != $orders_status_d['id']) continue; // базада қалады, тізімде шықпайды ?>
 							<option data-id="<?=$orders_status_d['id']?>" data-clr="<?=htmlspecialchars((string)($st_colors[trim($orders_status_d['name_ru'])] ?? $orders_status_d['clr']))?>" <?=($f_status == $orders_status_d['id']?'selected':'')?> value="" ><?=t::w('st:'.trim($orders_status_d['name_ru']), $orders_status_d['name_kz'] ?: $orders_status_d['name_ru'])?></option>
-						<? endwhile ?>
-					</select>
-				</div>
-				<div class="">
-					<select name="staff" class="on_sort_staff">
-						<option data-id="" value=""><?=t::w('Courier: all', 'Барлық курьер')?></option>
-						<option data-id="off" <?=($f_staff == 'off'?'selected':'')?> value=""><?=t::w('Courier: none', 'Таңдалмаған')?></option>
-						<? $staff = db::query("select * from company_staff where positions_id = 6 and company_id = '$company'"); ?>
-						<? while ($staff_d = mysqli_fetch_assoc($staff)): ?>
-							<? $staff_user_d = fun::user($staff_d['user_id']); ?>
-							<option data-id="<?=$staff_d['user_id']?>" <?=($f_staff == $staff_d['user_id']?'selected':'')?> value=""><?=$staff_user_d['name']?></option>
 						<? endwhile ?>
 					</select>
 				</div>

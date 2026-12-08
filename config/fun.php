@@ -76,25 +76,6 @@
 
 		
 
-		// курьер ақшаны қалай алды: батырмалар (заказ карточкасы мен кассада)
-		public static function cpay_block($o) {
-			if (!self::has_col('retail_orders', 'courier_method')) return '';
-			$sum = intval($o['pay_cash']);
-			if ($sum <= 0) return '';
-			$m = $o['courier_method'] ?? '';
-			$c = intval($o['courier_cash'] ?? 0); $k = intval($o['courier_kaspi'] ?? 0);
-			$f = function($v) { return number_format($v, 0, '', ' '); };
-			$h = '<div class="cpay'.($m ? ' cpay_done' : '').'" data-id="'.$o['id'].'" data-sum="'.$sum.'">';
-			$h .= '<div class="cpay_h"><i class="fal fa-hand-holding-usd"></i><span>Курьер '.$f($sum).' тг қалай алды?</span></div>';
-			$h .= '<div class="cpay_b">';
-			foreach (['cash' => ['Қолма-қол', 'fa-money-bill-wave'], 'kaspi' => ['Kaspi', 'fa-mobile-alt'], 'mix' => ['Аралас', 'fa-random']] as $key => $v)
-				$h .= '<div class="cpay_i'.($m == $key ? ' cpay_act' : '').'" data-m="'.$key.'"><i class="fal '.$v[1].'"></i><span>'.$v[0].'</span></div>';
-			$h .= '</div>';
-			$h .= '<div class="cpay_r">'.($m ? 'Қолма-қол: <b>'.$f($c).' тг</b> · Kaspi: <b>'.$f($k).' тг</b>' : 'Әлі белгіленбеген').'</div>';
-			$h .= '</div>';
-			return $h;
-		}
-
 		// retail_order
 		public static function retailo($id) {
 			$sql = db::query("select * from retail_orders where id = '$id'");
@@ -158,10 +139,6 @@
 
 
 		// 
-		public static function report_сourier($id, $uid) {
-			$sql = db::query("select * from report_сourier where report_id = '$id' and сourier_id = '$uid'");
-			if (mysqli_num_rows($sql)) return mysqli_fetch_array($sql); else return 0;
-		}
 
 
 

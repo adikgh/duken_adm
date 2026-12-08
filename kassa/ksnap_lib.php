@@ -9,7 +9,6 @@
 	//   2) ksnap::auto() — админнің кез келген беті ашылғанда (config/core.php), 06:00 өтіп кетсе де ұмытылмайды.
 	// Кесте бірінші рет өзі құрылады (CREATE TABLE IF NOT EXISTS).
 
-	include_once __DIR__.'/cday_lib.php';
 
 	class ksnap {
 
@@ -107,11 +106,6 @@
 			foreach ($have as $k => $v) { $r['pp_'.$k] = $pre[$k]; $r['dp_'.$k] = $v - $pre[$k]; }
 			// RED доплата болмайды: қалып қойса (деректің қатесі) QR-ға қосылады, жалпы сома сақталады
 			$r['dp_qr'] += $r['dp_red']; $r['dp_red'] = 0;
-			// Жеткізу: курьер доплатаны қолма-қол не Kaspi-ге алады (courier_method, courier_kaspi). Kaspi бөлігі — Доплата QR
-			if ((int)$o['order_type'] == 1 && !empty($o['courier_method']) && $r['dp_cash'] > 0) {
-				$k = min($r['dp_cash'], max(0, intval(@$o['courier_kaspi'])));
-				$r['dp_cash'] -= $k; $r['dp_qr'] += $k;
-			}
 			return $r;
 		}
 
@@ -138,13 +132,10 @@
 			$cmp = (int)$cmp; $br = (int)$br;
 			$start = "$from 06:00:00"; $end = "$to 06:00:00";
 			$br_cond = $br ? " and branch_id = '$br'" : "";
-			$cd = mysqli_fetch_assoc(db::query("select delivery_price from company where id = '$cmp'"));
-			$dprice = intval(@$cd['delivery_price']);
 			$today = self::today();
 
 			$out = [];
 			$f_ok = [1, 8, 2, 11, 3, 9, 4, 6, 10];
-			$c_ok = [1, 8, 2, 11, 3, 4];
 			$q = db::query("select * from retail_orders where ins_dt >= '$start' and ins_dt < '$end' and number is not null and company_id = '$cmp' $br_cond");
 			while ($q && $o = mysqli_fetch_assoc($q)) {
 				$day = date('Y-m-d', strtotime($o['ins_dt']) - 6 * 3600);
@@ -188,58 +179,8 @@
 					unset($r);
 				}
 
-				// Курьер кестесі
-				$uid = intval(@$o['сourier_id']);
-				if ($uid && in_array($st, $c_ok)) {
-					if (!isset($out[$day]['c'][$uid])) $out[$day]['c'][$uid] = self::zero();
-					$r = &$out[$day]['c'][$uid];
-					$r['number']++;
-					$r['total'] += intval($o['total']);
-					$r['pay_qr'] += intval($o['pay_qr']);
-					$r['pay_cash'] += intval($o['pay_cash']);
-					$r['pay_transfer'] += intval(@$o['pay_transfer']); // аударыммен алдын ала төленген
-					$r['pay_delivery'] += intval($o['pay_delivery']) + $dprice; // жалақы
-					if ($o['pay_cash'] > 0) {
-						if (!empty($o['courier_method'])) { $r['c_cash'] += intval(@$o['courier_cash']); $r['c_kaspi'] += intval(@$o['courier_kaspi']); }
-						else $r['c_none'] += intval($o['pay_cash']);
-					}
-					unset($r);
-				}
 			}
 
-			// курьердің шығыны / қолма-қолы: сақталған күндік есептен (courier_day_report), бүгін — ашық кассадан
-			$exp = [];
-			if (cday::ready()) {
-				$q = db::query("select day, courier_id, expenses, cash from courier_day_report where company_id = '$cmp' and day >= '$from' and day < '$to'");
-				while ($q && $d = mysqli_fetch_assoc($q)) $exp[$d['day']][$d['courier_id']] = [intval($d['expenses']), intval($d['cash'])];
-			}
-			if ($today >= $from && $today < $to) {
-				$cb = db::query("select id from report_1 where paid = 0 and company_id = '$cmp' order by id desc limit 1");
-				$cb_id = ($cb && mysqli_num_rows($cb)) ? intval(mysqli_fetch_assoc($cb)['id']) : 0;
-				if ($cb_id) {
-					$q = db::query("select * from report_сourier where report_id = '$cb_id'");
-					while ($q && $d = mysqli_fetch_assoc($q)) {
-						$uid = intval($d['сourier_id']);
-						if (!isset($exp[$today][$uid]) && (intval($d['expenses']) || intval($d['cash']))) $exp[$today][$uid] = [intval($d['expenses']), intval($d['cash'])];
-					}
-				}
-			}
-			foreach ($exp as $day => $list) foreach ($list as $uid => $ec) {
-				if (!$ec[1]) continue;
-				if (!isset($out[$day])) $out[$day] = self::empty_day();
-				if (!isset($out[$day]['c'][$uid])) $out[$day]['c'][$uid] = self::zero();
-				$out[$day]['c'][$uid]['expenses'] = 0; // Шығын бағаны алынды (2026-11-26), ескі сақталған шығын есепке алынбайды
-				$out[$day]['c'][$uid]['cash'] = $ec[1];
-			}
-
-			// Kaspi = кассаға - қолма-қол; курьер аттары
-			$ids = [];
-			foreach ($out as $day => $d) foreach ($d['c'] as $uid => $r) {
-				$out[$day]['c'][$uid]['kaspi'] = $r['pay_cash'] - $r['pay_delivery'] - $r['expenses'] - $r['cash'];
-				$ids[$uid] = 1;
-			}
-			$names = self::names(array_keys($ids));
-			foreach ($out as $day => $d) foreach ($d['c'] as $uid => $r) $out[$day]['c'][$uid]['name'] = @$names[$uid];
 			return $out;
 		}
 
@@ -249,14 +190,6 @@
 			return $d;
 		}
 
-		public static function names($ids) {
-			$m = [];
-			$ids = array_filter(array_map('intval', $ids));
-			if (!$ids) return $m;
-			$q = db::query("select id, name from user where id in (".implode(',', $ids).")");
-			while ($q && $d = mysqli_fetch_assoc($q)) $m[$d['id']] = $d['name'];
-			return $m;
-		}
 
 
 		// ---------- Сақтау ----------
@@ -374,18 +307,11 @@
 
 		// ---------- 06:00 жабу ----------
 		// Аяқталған жұмыс күнін барлық компания үшін сақтайды:
-		//  - $cday = true болса, сақталмаған курьерлердің күндік есебі өзі сақталады (courier_day_report, accepted_by = 0),
-		//    сонда ашық кассадағы шығын/қолма-қол келесі күнге ауыспайды;
 		//  - толық касса суреті: компания бойынша (branch 0) және әр точка бойынша.
-		public static function close($day, $cday = true) {
+		public static function close($day) {
 			$q = db::query("select id from company");
 			while ($q && $c = mysqli_fetch_assoc($q)) {
 				$cmp = intval($c['id']);
-				if ($cday && cday::ready()) {
-					$cb = db::query("select id from report_1 where paid = 0 and company_id = '$cmp' order by id desc limit 1");
-					$cb_id = ($cb && mysqli_num_rows($cb)) ? intval(mysqli_fetch_assoc($cb)['id']) : 0;
-					foreach (cday::couriers($cmp) as $uid => $nm) if (!cday::get($cmp, $uid, $day)) cday::save($cmp, $uid, $day, $cb_id, 0);
-				}
 				self::save_company($cmp, $day, 1);
 			}
 			$t = self::T; $now = date('Y-m-d H:i:s');

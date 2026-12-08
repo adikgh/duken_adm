@@ -226,15 +226,6 @@ tr.k_cr_det > td{ height: auto; padding: 10px 20px 16px; background: #f6f7f5; }
 .k_cr_on{ font-weight: 600; margin-bottom: 6px; }
 .k_cr_on span{ color: var(--bp-muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
 
-/* ---------- Курьер ақшаны қалай алды ---------- */
-.cpay{ margin-top: 10px; padding: 10px; border-radius: 12px; background: #fff8ec; border: 1px dashed #f0c27a; }
-.cpay_done{ background: #f2faf6; border: 1px solid #bfe6d2; }
-.cpay_h{ display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-.cpay_b{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.cpay_i{ height: 44px; border-radius: 10px; background: #fff; border: 1px solid var(--bp-line); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; transition: background-color .15s, border-color .15s, color .15s, opacity .15s, transform .15s, visibility .15s; }
-.cpay_i:hover{ border-color: var(--bp-blue); color: var(--bp-blue); }
-.cpay_act, .cpay_act:hover{ background: var(--bp-green); border-color: var(--bp-green); color: #fff; }
-.cpay_r{ margin-top: 6px; font-size: 12px; color: var(--bp-muted); }
 
 /* ---------- Заказдар: ұрылмаған заказ ---------- */
 .or_draft{ border-style: dashed !important; }
@@ -277,7 +268,6 @@ tr.k_cr_det > td{ height: auto; padding: 10px 20px 16px; background: #f6f7f5; }
 	.bsel_btn{ height: 50px; min-width: 150px; }
 	.bsel_company .bsel_btn{ height: 52px; min-width: 0; }
 	.k_br_i{ height: 40px; padding: 0 12px; font-size: 14px; }
-	.cpay_b{ grid-template-columns: 1fr 1fr 1fr; }
 
 	.mp_topc, .ub1_lt, .head_rk select{ height: 52px; }
 	.mp_topi{ height: 42px; padding: 0 12px; font-size: 13px; gap: 6px; }

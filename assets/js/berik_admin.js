@@ -208,35 +208,6 @@ $(document).ready(function() {
 	$(document).on('keydown', function(e) { if (e.key == 'Escape') $('.bsel').removeClass('bsel_open'); });
 
 
-	// ---------- Курьер ақшаны қалай алды ----------
-	function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-	$('html').on('click', '.cpay_i', function() {
-		var b = $(this), box = b.closest('.cpay'), sum = +box.attr('data-sum'), m = b.attr('data-m'), cash = 0;
-		if (b.hasClass('cpay_act')) {
-			if (!b.data('ok')) return ask(w('Remove mark?', 'Белгіні алып тастайық па?'), function () { b.data('ok', 1).click(); }, { ok: w('Remove', 'Алып тастау'), danger: true });
-			b.data('ok', 0); m = '';
-		} else if (m == 'mix') {
-			if (b.data('cash') == null) return askIn(w('Mix cash prompt', 'Қолма-қол қанша алды? Қалғаны Kaspi болып жазылады.') + ' (' + fmt(sum) + ' тг)', '', function (v) { b.data('cash', v).click(); }, { mode: 'numeric', ph: '0 тг' });
-			var v = b.data('cash'); b.removeData('cash');
-			cash = parseInt(String(v).replace(/\D/g, '')) || 0;
-			if (cash <= 0 || cash >= sum) { mess(w('Mix cash wrong', 'Сумма 0 мен жалпы соманың арасында болуы керек')); return; }
-		}
-		$.ajax({
-			url: '/orders/get.php?courier_pay', type: 'POST', dataType: 'json',
-			data: { id: box.attr('data-id'), method: m, cash: cash },
-			success: function(d) {
-				if (!d || !d.ok) { mess(d && d.err == 'sql' ? w('SQL needed', 'Алдымен базаға SQL қосу керек') : w('Error', 'Қате')); return; }
-				box.find('.cpay_i').removeClass('cpay_act');
-				if (d.method) box.find('.cpay_i[data-m="' + d.method + '"]').addClass('cpay_act');
-				box.toggleClass('cpay_done', !!d.method);
-				box.find('.cpay_r').html(d.method ? w('Cash', 'Қолма-қол') + ': <b>' + fmt(d.cash) + ' тг</b> · Kaspi: <b>' + fmt(d.kaspi) + ' тг</b>' : w('Not marked yet', 'Әлі белгіленбеген'));
-				mess(w('Saved', 'Сақталды'));
-				if ($('.k_cr_det').length) box.closest('.k_cr_det').addClass('k_cr_changed');
-			},
-			error: function() { mess(w('Error', 'Қате')) },
-		});
-	});
-
 	// аккаунт мәзірінің ішін басқанда жабылмасын (сілтемелерден басқа)
 	$('html').on('click', '.acc_hd, .acc_lang_h', function(e) { e.stopPropagation(); });
 	$(document).on('click', function(e) { if (!$(e.target).closest('.ub1_lx').length) $('.ub1_lx').parent().removeClass('menu_act'); });
