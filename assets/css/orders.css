@@ -1,0 +1,277 @@
+/*  */
+.flex_clm_rev{
+   display: flex;
+   flex-direction: column-reverse;
+   padding-bottom: 60px;
+}
+@media (max-width: 500px) {
+   .flex_clm_rev{
+      padding-top: 0;
+      padding-bottom: 0;
+   }
+}
+
+
+
+
+
+
+
+
+
+
+
+/*  */
+.uc_u{
+   position: relative;
+   width: 100%;
+   display: grid;
+   grid-template-columns: repeat(3, 1fr);
+   gap: 20px;
+   padding: 20px 0; 
+}
+@media (max-width: 768px) {
+   .uc_u{
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      padding: 15px 0;
+   }
+}
+@media (max-width: 500px) {
+   .uc_u{
+      grid-template-columns: repeat(1, 1fr);
+      gap: 10px;
+      padding: 10px 0;
+      padding-bottom: 40px;
+   }
+}
+
+
+.uc_ui{
+   position: relative;
+   width: 100%;
+   background: var(--wh);
+   padding: 20px 15px;
+   border-radius: 10px;
+}
+
+
+.uc_ui69{
+   background: none;
+   display: flex;
+   justify-content: flex-start;
+   align-items: center;
+   padding-left: 0;
+   padding-right: 0;
+}
+.uc_ui69 .uc_uin_other{
+   margin-right: 40px;
+}
+.uc_ui69 > div{
+   margin-right: 20px;
+}
+
+
+.uc_uil2_top{
+   position: relative;
+   width: 100%;
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+}
+.uc_uil2_date{
+   position: relative;
+   width: calc((100% - 44px - 30px) / 2);
+   font-size: 16px;
+}
+.uc_uil2_date:last-child{
+   width: 100%;
+}
+.uc_uil2_date div:last-child{
+   margin-top: 8px;
+}
+
+.uc_uil2_date1{
+   font-size: 16px;
+   font-weight: 600;
+}
+.uc_uil2_date1 select{
+   width: 100%;
+   border: 1px solid var(--gr5);
+}
+
+.uc_uil2_chek{
+   width: 44px;
+   height: 44px;
+}
+.uc_uil2_chek .btn{
+   width: 44px;
+   height: 44px;
+   min-height: 44px;
+   min-width: 44px;
+   padding: 0;
+   margin: 0;
+}
+
+
+
+.uc_uil2_nmb{
+   position: relative;
+   width: 54px;
+   height: 54px;
+   background: var(--cm);
+   border-radius: 8px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 20px;
+   font-weight: 600;
+   color: var(--wh);
+}
+.uc_uil2_raz{
+   margin-top: 15px;
+   padding-top: 15px;
+   border-top: 1px solid var(--gr2);
+}
+
+
+.uc_uil2_trt{
+   position: relative;
+   width: 100%;
+
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+
+   margin-bottom: 4px;
+}
+.uc_uil2_trt1, .uc_uil2_trt2, .uc_uil2_trt3{
+   font-size: 12px;
+}
+.uc_uil2_trt1{
+   width: 50%;
+}
+.uc_uil2_trt2{
+   width: 15%;
+   text-align: center;
+}
+.uc_uil2_trt3{
+   width: 35%;
+   text-align: right;
+}
+
+.uc_uil2_trc{
+   margin-top: 10px;
+}
+.uc_uil2_trc .uc_uil2_trt1, .uc_uil2_trc .uc_uil2_trt2, .uc_uil2_trc .uc_uil2_trt3{
+   font-size: 14px;
+}
+
+
+.uc_uil2_trb{
+   position: relative;
+   width: 100%;
+   margin-top: 10px;
+
+   display: flex;
+   justify-content: space-between;
+   align-items: stretch;
+}
+.uc_uil2_trb .uc_uil2_trt1, .uc_uil2_trb .uc_uil2_trt3{
+   font-size: 16px;
+   font-weight: 600;
+   padding-top: 10px;
+}
+.uc_uil2_trb .uc_uil2_trt2, .uc_uil2_trb .uc_uil2_trt3{
+   border-top: 1px solid var(--gr2);
+   padding-top: 10px;
+}
+
+.uc_uil2_mi{
+   width: 100%;
+}
+.uc_uil2_mi1{
+   display: inline;
+   font-size: 16px;
+}
+.uc_uil2_mi2{
+   display: inline;
+   font-size: 16px;
+   font-weight: 600;
+}
+.uc_uil2_mib{
+   margin-top: 10px;
+   display: flex;
+   justify-content: space-between;
+}
+.uc_uil2_mib .btn{
+   width: calc(50% - 5px);
+}
+.uc_uil2_mib1 .btn{
+   width: 100%;
+}
+
+
+
+
+
+.or_status{
+   width: calc(100% - 44px - 30px);
+   height: 54px;
+   border-radius: 8px;
+   display: flex;
+   align-items: center;
+   padding: 0  0 0 15px;
+   color: var(--wh);
+   font-size: 16px;
+   font-weight: 600;
+   border-radius: 8px;
+}
+
+
+
+
+
+
+
+
+
+
+.uc_ukb{
+   position: relative;
+   width: 100%;
+   padding: 20px 0 60px 0;
+}
+.uc_ukb .btn{
+   width: 100%;
+}
+
+/* жаңа: статус түсі, формат белгісі, төменгі қорытынды */
+.or_card{border:1px solid var(--st, #e6e8e4);box-shadow:0 4px 16px color-mix(in srgb, var(--st, #000) 18%, transparent)}
+.or_card:hover{box-shadow:0 6px 22px color-mix(in srgb, var(--st, #000) 30%, transparent)}
+.or_meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+.or_tag{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:8px;background:#eef6f1;color:#0c8f59;font-size:14px;font-weight: 600}
+.or_tag_pre{background:#fff4e0;color:#b26b00}
+.or_upd{color:#767c78;font-size:14px}
+.uc_uil2_date{width:100%}
+.or_pay .or_pm{border-top:1px dashed var(--gr2);padding-top:6px;margin-top:6px}
+.uc_ui69{flex-wrap:wrap;gap:10px}
+.uc_ui69 > div{margin-right:0}
+.uc_ui69 select,.uc_ui69 .form_dt{height:54px;border-radius:10px}
+.or_sum{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.or_sum_i{display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:10px;padding:10px 16px;min-width:120px}
+.or_sum_i span{font-size:13px;color:#767c78}
+.or_sum_i b{font-size:18px}
+.or_sum_main{background:#0EA768;color:#fff}
+.or_sum_main span{color:rgba(255,255,255,.85)}
+/* Сомалар қатары: бүкіл енді тең толтырады (2026-11-03) */
+.or_sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.or_sum_i{min-width:0;padding:12px 20px;gap:4px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.or_sum_i b{font-size:19px;font-weight: 600;white-space:nowrap}
+.or_sum_main{box-shadow:0 4px 12px rgba(14,167,104,.25)}
+@media (max-width:768px){.or_sum{grid-template-columns:repeat(2,minmax(0,1fr))}.or_sum_main{grid-column:1/-1}}
+/* Сомалар жоғарыда бөлек блок, сүзгілер астында, арасы ашық (2026-11-03) */
+.bl_c:has(> .uc_ui69 + .or_sum){display:flex;flex-direction:column}
+.uc_ui69 + .or_sum{order:-1;margin:8px 0 0}
+.bl_c:has(> .uc_ui69 + .or_sum) > .uc_ui69{margin-top:24px;padding-top:24px;border-top:1px solid #e6e8e4;margin-bottom:28px}
+@media (max-width:768px){.uc_ui69 + .or_sum{margin-top:4px}.bl_c:has(> .uc_ui69 + .or_sum) > .uc_ui69{margin-top:16px;padding-top:16px;margin-bottom:20px}}
