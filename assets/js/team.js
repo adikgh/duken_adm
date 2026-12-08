@@ -137,3 +137,14 @@ $(document).ready(function() {
 	});
 
 });
+
+// Windows кассадағы рұқсаттар: ауыстырғыш бірден сақталады, қате болса кері қайтады
+$(document).ready(function() {
+	$('html').on('change', '.tm_pm_in', function(){
+		var c = $(this), on = c.prop('checked');
+		c.prop('disabled', true);
+		$.post('/team/get.php?perm', { pos: c.closest('tr').attr('data-pos'), key: c.attr('data-key'), val: on ? 1 : 0, csrf: $('.tm_pm').attr('data-csrf') }, function(r){
+			if (!r || !r.ok) { c.prop('checked', !on); alert((r && r.msg) || 'Сақталмады'); }
+		}, 'json').fail(function(){ c.prop('checked', !on); alert('Сақталмады'); }).always(function(){ c.prop('disabled', false); });
+	});
+});
