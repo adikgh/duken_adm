@@ -10,7 +10,9 @@
 		if (!bc::ok()) $out(['ok' => false, 'msg' => 'Штрихкод кестесі жоқ (sql/duken/004_barcode.sql)']);
 		$cmp = (int)$company; $pid = (int)@$_POST['id'];
 		if (isset($_GET['bc_del'])) {
+			$bp = stk::row("select product_id from product_barcode where id = ? and company_id = ?", [(int)@$_POST['bid'], $cmp]);
 			stk::q("delete from product_barcode where id = ? and company_id = ?", [(int)@$_POST['bid'], $cmp]);
+			if ($bp) bc::touch($bp['product_id']);
 			$out(['ok' => true]);
 		}
 		if (isset($_GET['bc_gen'])) {
