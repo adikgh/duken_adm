@@ -331,7 +331,7 @@
                   <div class="form_im_txt sel_clc views_warehouses" data-val="">Выберите склад</div>
                   <i class="fal fa-caret-down form_icon_sel"></i>
                   <div class="form_im_sel sel_clc_i">
-                     <? $warehouses = db::query("select * from product_warehouses"); ?>
+                     <? $warehouses = mysqli_num_rows(db::query("SHOW TABLES LIKE 'product_warehouses'")) ? db::query("select * from product_warehouses") : false; ?>
                      <? while ($warehouses && $warehouses_d = mysqli_fetch_assoc($warehouses)): // product_warehouses кестесі жоқ базада бос ?>
                         <div class="form_im_seli" data-val="<?=$warehouses_d['id']?>"><?=$warehouses_d['name']?></div>
                      <? endwhile ?>
