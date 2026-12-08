@@ -1,17 +1,11 @@
 <? include "../config/core.php";
 
-	// 
+	//
 	if (!$user_id) { header('location: /'); exit(); }
 
 
-    $company_d = mysqli_fetch_assoc(db::query("SELECT * FROM company WHERE `id` = '$company'"));
-
-
-
-
 	include_once "ksnap_lib.php";
-    
-
+	include_once "kassa_lib.php";
 
 
 	// Кезең: d — күн (әдепкі), w — апта (дүйсенбіден), m — ай, y — жыл. Күн ?time= арқылы таңдалады.
@@ -24,101 +18,64 @@
 		$start_cdate = "$k_from 06:00:00";
 		$end_cdate = date('Y-m-d 06:00:00', strtotime($k_from.' +1 '.['w' => 'week', 'm' => 'month', 'y' => 'year'][$k_mode]));
 	}
-	$k_daily = $k_mode == 'd'; // курьердің шығын / қолма-қол енгізу тек күндік көріністе
-	$k_modes = ['d' => t::w('Daily', 'Күндік'), 'w' => t::w('Weekly', 'Апталық'), 'm' => t::w('Monthly', 'Айлық'), 'y' => t::w('Yearly', 'Жылдық')];
-	$k_next = ['d' => 'w', 'w' => 'm', 'm' => 'y', 'y' => 'd'][$k_mode];
+	$k_daily = $k_mode == 'd';
 	$k_period = ['d' => 'day', 'w' => 'week', 'm' => 'month', 'y' => 'year'][$k_mode];
 
-
-	// Жалпы есеп: формат бойынша жолдар, төлем түрлері бойынша бағандар
+	// Сүзгілер: точка, кассир
 	$branch_id = intval(@$_GET['branch']);
-	$br_cond = $branch_id ? " and branch_id = '$branch_id'" : "";
-	$k_rows = [
-		'all'  => ['name' => t::w('All', 'Барлығы'),  'cond' => "order_status in (1, 8, 2, 11, 3, 9, 4, 6, 10)"],
-		'yo'   => ['name' => t::w('type:Собой', 'Өзімен'),   'cond' => "order_type = 2 and order_status in (1, 8, 2, 11, 3, 9, 4, 6, 10)"],
-		'dl'   => ['name' => t::w('type:Жеткізу', 'Жеткізу'),  'cond' => "order_type = 1 and order_status in (1, 8, 2, 11, 3, 9, 4, 6, 10)"],
-		'cf'   => ['name' => t::w('Cafe', 'Кафе'),     'cond' => "order_type = 4 and order_status in (1, 8, 2, 11, 3, 9, 4, 6, 10)"],
-		'sv'   => ['name' => t::w('type:Сервис', 'Сервис'),   'cond' => "order_type = 3 and order_status in (1, 8, 2, 11, 3, 9, 4, 6, 10)"],
-		'ret'  => ['name' => t::w('Returns (deducted)', 'Қайтару (шегерілген)'), 'cond' => ''], // retail_return құжаттары: жоғарыдағы жолдардан шегерілген, мұнда сомасы (ksnap::calc)
-		'otk'  => ['name' => t::w('st:Отказ', 'Отказ'),    'cond' => "order_status in (5, 6, 10)"],
-	];
-	// Формат кестесі (2026-11-26): Предоплата мен Доплата — Нал / QR / Аударым / RED бойынша (ksnap::split), соңында курьер жалақысы
-	$k_pay = ['cash' => t::w('Cash short', 'Нал'), 'qr' => 'QR', 'tr' => t::w('Transfer', 'Аударым'), 'red' => 'RED'];
-	$k_grp = ['pp' => ['cash', 'qr', 'tr', 'red'], 'dp' => ['cash', 'qr', 'tr']]; // RED доплата болмайды; курьердің Kaspi-ге алғаны — Доплата QR
-	$k_cols = ['pay_cash', 'pay_qr', 'pay_transfer', 'pay_prepay', 'pay_red', 'pay_delivery']; // ескі сақталған отказ жолын тексеру үшін
+	$k_uid = intval(@$_GET['cashier']);
 
 	// точкалар (батырма түрінде)
 	$branches = [];
-	$bq = db::query("select * from company_branch where company_id = '$company' order by number asc");
-	while ($b = mysqli_fetch_assoc($bq)) $branches[] = $b;
+	$bq = db::query("select * from company_branch where company_id = '".(int)$company."' order by number asc");
+	while ($b = mysqli_fetch_assoc($bq)) $branches[(int)$b['id']] = $b;
 
-	// Есеп: өткен күндер — 06:00-де сақталған суреттен (company_kassa_day), бүгін — тапсырыстардан тірі есеп
+	// кассирлер: компания қызметкерлері (сату тізіміндегідей)
+	$k_users = [];
+	foreach (stk::all("select distinct u.id, u.name, u.surname from company_staff s join user u on u.id = s.user_id where s.company_id = ? order by u.name", [(int)$company]) as $cu)
+		$k_users[(int)$cu['id']] = trim($cu['name'].' '.$cu['surname']) ?: '#'.$cu['id'];
+
+	// Есеп: кезең бойынша тірі (kassa_lib.php)
+	$kc = kas::calc($company, $branch_id, $k_uid, $start_cdate, $end_cdate);
+	$ka = $kc['all'];
+	foreach (array_keys($kc['user']) as $ku) if (!isset($k_users[$ku])) { $kcu = fun::user($ku); $k_users[$ku] = $kcu ? (trim($kcu['name'].' '.$kcu['surname']) ?: '#'.$ku) : '#'.$ku; }
+
+	// Сақталған күндік сурет (06:00, ksnap_lib.php): белгі және сақталғаннан кейін өзгеріс болды ма
 	$k_today = ksnap::today();
 	$k_from = date('Y-m-d', strtotime($start_cdate));
 	$k_to = date('Y-m-d', strtotime($end_cdate));
-	$k_days = ksnap::agg($company, $branch_id, $k_from, $k_to, 'day');
-	ksnap::fill_split($k_days, $company, $branch_id); // ескі суретте Предоплата / Доплата жоқ күндер — тапсырыстардан
-	$k_all = [];
-	foreach ($k_days as $kd) ksnap::merge($k_all, 'all', $kd);
-	$k_d = isset($k_all['all']) ? $k_all['all'] : ksnap::empty_day();
-	$k_is_today = $k_daily && $k_from == $k_today; // енгізу тек бүгін
+	$k_is_today = $k_daily && $k_from == $k_today;
 	$k_info = ($k_daily && $k_from < $k_today) ? ksnap::info($company, $branch_id, $k_from) : false;
 	$k_changed = false;
-	if ($k_info) { // сақталғаннан кейін тапсырыстар өзгерді ме
+	if ($k_info) {
+		$k_sv = ksnap::agg($company, $branch_id, $k_from, $k_to, 'all');
+		$k_sv = isset($k_sv['all']) ? $k_sv['all']['f'] : ksnap::empty_day()['f'];
 		$k_chk = ksnap::calc($company, $branch_id, $k_from, $k_to);
 		$k_chk = isset($k_chk[$k_from]) ? $k_chk[$k_from]['f'] : ksnap::empty_day()['f'];
-		foreach (['all', 'otk'] as $kk) if ($k_chk[$kk]['number'] != $k_d['f'][$kk]['number'] || $k_chk[$kk]['total'] != $k_d['f'][$kk]['total']) $k_changed = true;
+		foreach (['all', 'otk'] as $kk) if ($k_chk[$kk]['number'] != $k_sv[$kk]['number'] || $k_chk[$kk]['total'] != $k_sv[$kk]['total']) $k_changed = true;
 	}
 
-	// Отказ жолы: ескі сақталған есептерде төлем бағандары жазылмаған — сондай болса тапсырыстардан тірі есептейміз
-	$k_otk = $k_d['f']['otk'];
-	$k_otk_pay = 0;
-	foreach ($k_cols as $ck) $k_otk_pay += intval($k_otk[$ck]);
-	if ($k_otk['refused'] > 0 && !$k_otk_pay) {
-		foreach ($k_cols as $ck) $k_otk[$ck] = 0;
-		$q = db::query("select * from retail_orders where ins_dt >= '$start_cdate' and ins_dt < '$end_cdate' and company_id = '$company' and number is not null and order_status in (5, 6, 10) $br_cond");
-		while ($q && $o = mysqli_fetch_assoc($q)) {
-			$k_otk['pay_qr'] += intval($o['pay_qr']);
-			$k_otk['pay_cash'] += intval($o['pay_cash']);
-			$k_otk['pay_transfer'] += intval(@$o['pay_transfer']);
-			if (intval(@$o['pay_red']) > 0) $k_otk['pay_red'] += (@$o['prepay_method'] == 'red' && intval(@$o['pay_prepay']) > 0) ? intval($o['pay_prepay']) : intval($o['total']);
-			$k_otk['pay_prepay'] += intval(@$o['pay_prepay']);
-			$k_otk['pay_delivery'] += intval($o['pay_delivery']);
-		}
-	}
-	$k_d['f']['otk'] = $k_otk;
-
-	// Смена тізімі (pos.duken.c/shift, 005_shift_cash.sql): таңдалған кезеңде ашылған/жабылған сменалар және олардың енгізу/алу жолдары
+	// Смена тізімі (pos.duken.c/shift, 005_shift_cash.sql): таңдалған кезеңде ашық болған сменалар және енгізу/алу жолдары
 	$ksh = []; $ksh_mv = [];
 	$ksh_ok = mysqli_num_rows(db::query("SHOW COLUMNS FROM `retail_shifts` LIKE 'status'")) > 0 && mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_shift_cash'")) > 0;
 	if ($ksh_ok) {
-		$ksh = stk::all("select * from retail_shifts where company_id = ?".($branch_id ? " and branch_id = ".(int)$branch_id : '')." and ins_dt < ? and (close_dt is null or close_dt >= ?) order by ins_dt desc limit 200", [(int)$company, $end_cdate, $start_cdate]);
+		$kw = "company_id = ?"; $kp = [(int)$company];
+		if ($branch_id) { $kw .= " and branch_id = ?"; $kp[] = $branch_id; }
+		if ($k_uid) { $kw .= " and user_id = ?"; $kp[] = $k_uid; }
+		$ksh = stk::all("select * from retail_shifts where $kw and ins_dt < ? and (close_dt is null or close_dt >= ?) order by ins_dt desc limit 200", array_merge($kp, [$end_cdate, $start_cdate]));
 		if ($ksh) foreach (stk::all("select * from retail_shift_cash where shift_id in (".implode(',', array_map('intval', array_column($ksh, 'id'))).") order by id") as $kmv) $ksh_mv[$kmv['shift_id']][] = $kmv;
 	}
-
-	$k_sum = [];
-	foreach ($k_rows as $key => $row) {
-		$r = $k_d['f'][$key];
-		if ($key == 'otk') $r['total'] = intval($r['refused']); // отказ: тапсырыстардың толық сомасы (түсімге кірмейді)
-		$r['srd'] = ($r['number'] && $key != 'ret') ? intval($r['total'] / $r['number']) : 0;
-		$k_sum[$key] = $r;
+	// Z салыстыру: кезең ішінде толық ашылып-жабылған сменалар бойынша «болуы тиіс − бастапқы ақша»
+	$kz = ['n' => 0, 'sum' => 0, 'part' => 0];
+	foreach ($ksh as $kr) {
+		if ($kr['status'] == 'closed' && $kr['expected_cash'] !== null && $kr['ins_dt'] >= $start_cdate && $kr['close_dt'] < $end_cdate) { $kz['n']++; $kz['sum'] += (int)$kr['expected_cash'] - (int)$kr['opening_cash']; }
+		else $kz['part']++;
 	}
 
-
-
-
-
-
-
-
-    // if (@$_GET['time']) {
-    //     $time_sort = $_GET['time'];
-    //     $start_cdate = date('Y-m-d 06:00:00', strtotime("$date $time_sort day"));
-    //     $end_cdate = date('Y-m-d 06:00:00', strtotime("$start_cdate +1 day"));
-    // }
-
-
-
+	// ақша пішімі: 12 300 тг, теріс −1 800 тг
+	$km = function ($n) { $n = (int)$n; return ($n < 0 ? '−' : '').number_format(abs($n), 0, '', ' ').' тг'; };
+	$k_url = function ($set) { return '?'.htmlspecialchars(http_build_query(array_merge($_GET, $set))); };
+	$k_dp = $ka['dp_cash'] + $ka['dp_qr'] + $ka['dp_tr'];
 
 
 	// site setting
@@ -136,69 +93,185 @@
 			<div class="">
 				<div class="uc_ui69">
 
-					<!-- бір батырма: басқан сайын Күндік → Апталық → Айлық → Жылдық ауысады -->
-					<div class="rnp_seg"><? foreach (['d' => 'Күн', 'w' => 'Апта', 'm' => 'Ай', 'y' => 'Жыл'] as $k => $n): ?><a class="rnp_seg_i<?=$k == $k_mode ? ' rnp_seg_act' : ''?>" href="?<?=http_build_query(array_merge($_GET, ['mode' => $k]))?>"><?=$n?></a><? endforeach ?></div>
+					<!-- кезең: Күн / Апта / Ай / Жыл -->
+					<div class="rnp_seg"><? foreach (['d' => 'Күн', 'w' => 'Апта', 'm' => 'Ай', 'y' => 'Жыл'] as $k => $n): ?><a class="rnp_seg_i<?=$k == $k_mode ? ' rnp_seg_act' : ''?>" href="<?=$k_url(['mode' => $k])?>"><?=$n?></a><? endforeach ?></div>
 
                 	<div class="">
 						<input class="form_dt on_sort_time" type="date" data-period="<?=$k_period?>" name="" id="" value="<?=date('Y-m-d', strtotime("$start_cdate"))?>">
 					</div>
 
- 					<? if (count($branches)): ?>
+ 					<? if (count($branches) > 1): ?>
 						<div class="k_br">
-							<a class="k_br_i <?=(!$branch_id?'k_br_act':'')?>" href="?<?=http_build_query(array_merge($_GET, ['branch' => 0]))?>"><i class="fal fa-store"></i><span><?=t::w('Branch: all', 'Барлық точка')?></span></a>
+							<a class="k_br_i <?=(!$branch_id?'k_br_act':'')?>" href="<?=$k_url(['branch' => 0])?>"><i class="fal fa-store"></i><span><?=t::w('Branch: all', 'Барлық точка')?></span></a>
 							<? foreach ($branches as $branch_d): ?>
-								<a class="k_br_i <?=($branch_id == $branch_d['id']?'k_br_act':'')?>" href="?<?=http_build_query(array_merge($_GET, ['branch' => $branch_d['id']]))?>"><span><?=htmlspecialchars($branch_d['name'])?></span></a>
+								<a class="k_br_i <?=($branch_id == $branch_d['id']?'k_br_act':'')?>" href="<?=$k_url(['branch' => $branch_d['id']])?>"><span><?=htmlspecialchars($branch_d['name'])?></span></a>
 							<? endforeach ?>
 						</div>
 					<? endif ?>
-					
+
 				</div>
+				<? if (count($k_users) > 1 || $k_uid): ?>
+				<div class="uc_ui69 k_users">
+					<div class="k_br">
+						<a class="k_br_i <?=(!$k_uid?'k_br_act':'')?>" href="<?=$k_url(['cashier' => 0])?>"><i class="fal fa-user"></i><span><?=t::w('All cashiers', 'Барлық кассир')?></span></a>
+						<? foreach ($k_users as $ku => $kn): ?>
+							<a class="k_br_i <?=($k_uid == $ku?'k_br_act':'')?>" href="<?=$k_url(['cashier' => $ku])?>"><span><?=htmlspecialchars($kn)?></span></a>
+						<? endforeach ?>
+					</div>
+				</div>
+				<? endif ?>
 			</div>
 
-            <!-- есеп қайдан: сақталған (06:00) не тірі -->
+            <!-- күндік сурет: сақталған (06:00) не тірі -->
             <div class="ks_info">
                 <? if ($k_info): ?>
                     <span class="ks_saved"><i class="fal fa-lock"></i> <?=t::w('Saved report', 'Сақталған есеп')?> · <?=date('d.m H:i', strtotime($k_info['ins_dt']))?><?=($k_info['auto'] ? ' · '.t::w('auto', 'автомат') : '')?></span>
-                    <? if ($k_changed): ?><span class="ks_chg"><i class="fal fa-exclamation-triangle"></i> <?=t::w('Orders changed after saving', 'Сақталғаннан кейін тапсырыс өзгерді')?></span><? endif ?>
+                    <? if ($k_changed): ?><span class="ks_chg"><i class="fal fa-exclamation-triangle"></i> <?=t::w('Sales changed after saving', 'Сақталғаннан кейін сатылым өзгерді')?></span><? endif ?>
                     <? if (@$user_right['positions_id'] != 3): ?><span class="ks_resave" data-day="<?=$k_from?>"><i class="fal fa-sync"></i> <?=t::w('Re-save', 'Қайта сақтау')?></span><? endif ?>
                 <? elseif ($k_is_today): ?>
                     <span class="ks_live"><i class="fal fa-circle"></i> <?=t::w('Today is still open · the report is saved at 06:00', 'Бүгінгі күн әлі жабылмаған · есеп 06:00-де сақталады')?></span>
-                <? elseif (!$k_daily): ?>
-                    <span class="ks_live"><i class="fal fa-database"></i> <?=t::w('Past days from saved reports', 'Өткен күндер — сақталған есептен')?><?=(($k_today >= $k_from && $k_today < $k_to) ? t::w(', today live', ', бүгін — тірі') : '')?></span>
                 <? endif ?>
             </div>
 
+            <!-- 1. Жалпы: сатылым, қайтару, таза түсім, отказ, жеңілдік -->
             <div class="table4">
-
-				<table class="k_fmt_tb"><!-- топтар арасында тік сызық (kf_s), топ аты ортада (kassa.css) -->
+				<table class="k_fmt_tb k_sum_tb">
                     <thead>
-                        <tr class="kf_g">
-                            <td rowspan="2"><b><?=t::w('Format', 'Формат')?></b></td>
-                            <td rowspan="2"><?=t::w('Qty', 'Саны')?></td>
-                            <td rowspan="2"><?=t::w('Average check', 'Орташа чек')?></td>
-                            <td rowspan="2"><?=t::w('Total', 'Жалпы')?></td>
-                            <td colspan="4" class="kf_s kf_h"><?=t::w('Prepayment', 'Предоплата')?></td>
-                            <td colspan="3" class="kf_s kf_h"><?=t::w('Additional payment', 'Доплата')?></td>
+                        <tr class="kf_g kf_sub">
+                            <td><b><?=t::w('Summary', 'Жалпы')?></b></td>
+                            <td><?=t::w('Qty', 'Саны')?></td>
+                            <td><?=t::w('Average check', 'Орташа чек')?></td>
+                            <td><?=t::w('Sum', 'Сома')?></td>
                         </tr>
-                        <tr class="kf_sub">
-                            <? foreach ($k_grp as $kg => $kp): foreach ($kp as $pk): ?><td class="<?=($pk == 'cash' ? 'kf_s' : '')?>"><?=$k_pay[$pk]?></td><? endforeach; endforeach ?>
+                        <tr class="<?=(!$ka['n']?'k_row_zero':'')?>" data-k="sales">
+                            <td><?=t::w('Sales', 'Сатылым')?></td>
+                            <td><?=$ka['n']?></td>
+                            <td><?=$km(kas::avg($ka))?></td>
+                            <td><?=$km($ka['sum'])?></td>
                         </tr>
-                        <? foreach ($k_rows as $key => $row): $r = $k_sum[$key]; ?>
-                        <tr class="<?=($key=='all'?'k_row_all':'')?> <?=($key=='otk' || $key=='ret'?'k_row_otk':'')?> <?=(!$r['number']?'k_row_zero':'')?>">
-                            <td><?=$row['name']?></td>
-                            <td><?=$r['number']?></td>
-                            <td class="fr_price"><?=$r['srd']?></td>
-                            <td>
-                                <div class="fr_price"><?=$r['total']?></div>
-                                <? if ($key == 'otk' && $r['kept']): ?><div class="k_cr_sub"><span class="k_cr_c"><?=t::w('Kept', 'Бізде қалды')?> <?=number_format($r['kept'], 0, '', ' ')?></span></div><? endif ?>
+                        <tr class="k_row_otk <?=(!$ka['r_n']?'k_row_zero':'')?>" data-k="ret">
+                            <td><?=t::w('Returns', 'Қайтару')?></td>
+                            <td><?=$ka['r_n']?></td>
+                            <td></td>
+                            <td><?=$km(-$ka['r_sum'])?></td>
+                        </tr>
+                        <tr class="k_row_all" data-k="net">
+                            <td><?=t::w('Net revenue', 'Таза түсім')?></td>
+                            <td></td>
+                            <td></td>
+                            <td><?=$km(kas::net($ka))?></td>
+                        </tr>
+                        <tr class="k_row_otk <?=(!$ka['o_n']?'k_row_zero':'')?>" data-k="otk">
+                            <td><?=t::w('Cancelled', 'Отказ (бас тартылған)')?></td>
+                            <td><?=$ka['o_n']?></td>
+                            <td></td>
+                            <td><?=$km($ka['o_sum'])?></td>
+                        </tr>
+                        <tr class="<?=(!$ka['disc']?'k_row_zero':'')?>" data-k="disc">
+                            <td><?=t::w('Discounts given', 'Берілген жеңілдік')?></td>
+                            <td><?=$ka['disc_n']?></td>
+                            <td></td>
+                            <td><?=$km($ka['disc'])?></td>
+                        </tr>
+                        <? if ($ka['cashback']): ?>
+                        <tr data-k="cashback">
+                            <td><?=t::w('Paid with cashback', 'Кэшбэкпен төленді')?></td>
+                            <td></td>
+                            <td></td>
+                            <td><?=$km($ka['cashback'])?></td>
+                        </tr>
+                        <? endif ?>
+                    </thead>
+                </table>
+			</div>
+
+            <!-- 2. Төлем түрлері: аралас төлем бөліктеріне бөлінген -->
+            <div class="table4">
+				<table class="k_fmt_tb k_pay_tb">
+                    <thead>
+                        <tr class="kf_g kf_sub">
+                            <td><b><?=t::w('Payment type', 'Төлем түрі')?></b></td>
+                            <td><?=t::w('Sales', 'Сатылым')?></td>
+                            <td class="kf_s"><?=t::w('Returns', 'Қайтару')?></td>
+                            <td class="kf_s"><?=t::w('Debt repaid', 'Қарыз өтеу')?></td>
+                            <td class="kf_s"><?=t::w('Net', 'Таза')?></td>
+                        </tr>
+                        <? foreach ([
+                            'cash' => [t::w('Cash', 'Қолма-қол'), $ka['cash'], $ka['r_cash'], $ka['dp_cash']],
+                            'qr'   => ['Kaspi QR', $ka['qr'], $ka['r_qr'], $ka['dp_qr']],
+                            'tr'   => [t::w('Card / transfer', 'Карта / аударым'), $ka['tr'], $ka['r_tr'], $ka['dp_tr']],
+                            'debt' => [t::w('On debt', 'Қарызға'), $ka['debt'], $ka['r_debt'], -$k_dp],
+                        ] as $pk => [$pn, $p_s, $p_r, $p_d]): ?>
+                        <tr class="<?=(!$p_s && !$p_r && !$p_d?'k_row_zero':'')?>" data-k="pay_<?=$pk?>">
+                            <td><?=$pn?></td>
+                            <td><?=$km($p_s)?></td>
+                            <td class="kf_s"><?=$km(-$p_r)?></td>
+                            <td class="kf_s"><?=$km($p_d)?></td>
+                            <td class="kf_s"><?=$km($p_s - $p_r + $p_d)?></td>
+                        </tr>
+                        <? endforeach ?>
+                        <tr class="k_row_all" data-k="pay_all">
+                            <td><?=t::w('Total', 'Барлығы')?></td>
+                            <td><?=$km($ka['sum'])?></td>
+                            <td class="kf_s"><?=$km(-$ka['r_sum'])?></td>
+                            <td class="kf_s"></td>
+                            <td class="kf_s"><?=$km(kas::net($ka))?></td>
+                        </tr>
+                    </thead>
+                </table>
+			</div>
+
+            <!-- 3. Кассадағы қолма-қол: смена X/Z есебімен бірдей -->
+            <div class="table4">
+				<table class="k_fmt_tb k_cash_tb">
+                    <thead>
+                        <tr class="kf_g kf_sub"><td><b><?=t::w('Cash in the drawer', 'Кассадағы қолма-қол')?></b></td><td><?=t::w('Sum', 'Сома')?></td></tr>
+                        <tr data-k="c_sales"><td><?=t::w('Cash sales', 'Қолма-қол сатылым')?></td><td><?=$km($ka['cash'])?></td></tr>
+                        <tr class="<?=(!$ka['r_cash']?'k_row_zero':'')?>" data-k="c_ret"><td><?=t::w('Cash returns', 'Қолма-қол қайтару')?></td><td><?=$km(-$ka['r_cash'])?></td></tr>
+                        <tr class="<?=(!$ka['dp_cash']?'k_row_zero':'')?>" data-k="c_debt"><td><?=t::w('Debt repaid in cash', 'Қарыз өтеу (қолма-қол)')?></td><td><?=$km($ka['dp_cash'])?></td></tr>
+                        <tr class="<?=(!$ka['in']?'k_row_zero':'')?>" data-k="c_in"><td><?=t::w('Cash in', 'Енгізілді')?></td><td><?=$km($ka['in'])?></td></tr>
+                        <tr class="<?=(!$ka['out']?'k_row_zero':'')?>" data-k="c_out"><td><?=t::w('Cash out', 'Алынды')?></td><td><?=$km(-$ka['out'])?></td></tr>
+                        <tr class="k_row_all" data-k="drawer"><td><?=t::w('Cash added to the drawer', 'Кассаға қосылған қолма-қол')?></td><td><?=$km(kas::drawer($ka))?></td></tr>
+                        <? if ($kz['n']): ?>
+                        <tr data-k="z">
+                            <td><?=t::w('By closed shifts (Z): expected − opening', 'Жабылған сменалар (Z): болуы тиіс − бастапқы')?> · <?=$kz['n']?></td>
+                            <td><?=$km($kz['sum'])?>
+                                <? if (!$kz['part']): ?><div class="k_cr_sub"><span class="<?=$kz['sum'] == kas::drawer($ka) ? 'k_cr_c' : 'ks_chg'?>"><?=$kz['sum'] == kas::drawer($ka) ? t::w('matches', 'сәйкес') : t::w('difference', 'айырма').' '.$km($kz['sum'] - kas::drawer($ka))?></span></div><? endif ?>
                             </td>
-                            <? foreach ($k_grp as $kg => $kp): foreach ($kp as $pk): ?><td class="fr_price<?=($pk == 'cash' ? ' kf_s' : '')?>"><?=intval(@$r[$kg.'_'.$pk])?></td><? endforeach; endforeach ?>
+                        </tr>
+                        <? endif ?>
+                    </thead>
+                </table>
+			</div>
+
+            <!-- 4. Кассирлер және точкалар бойынша -->
+            <? foreach (['user' => [t::w('Cashier', 'Кассир'), $k_users], 'branch' => [t::w('Branch', 'Точка'), array_map(function ($b) { return $b['name']; }, $branches)]] as $kg => [$kgn, $kgl]): if (!$kc[$kg]) continue; ?>
+            <div class="ksh_h"><?=$kg == 'user' ? t::w('By cashier', 'Кассирлер бойынша') : t::w('By branch', 'Точкалар бойынша')?></div>
+            <div class="table4">
+                <table class="k_fmt_tb ksh_tb k_grp_tb" data-k="by_<?=$kg?>">
+                    <thead>
+                        <tr class="ksh_hd">
+                            <td><?=$kgn?></td><td><?=t::w('Receipts', 'Чек')?></td><td><?=t::w('Sales', 'Сатылым')?></td><td><?=t::w('Returns', 'Қайтару')?></td><td><?=t::w('Net', 'Таза түсім')?></td>
+                            <td><?=t::w('Cash', 'Қолма-қол')?></td><td>Kaspi QR</td><td><?=t::w('Card / transfer', 'Карта / аударым')?></td><td><?=t::w('On debt', 'Қарызға')?></td><td><?=t::w('Cash to drawer', 'Кассаға қолма-қол')?></td>
+                        </tr>
+                        <? foreach ($kc[$kg] as $gk => $gr): ?>
+                        <tr data-id="<?=(int)$gk?>">
+                            <td><?=htmlspecialchars(isset($kgl[$gk]) ? $kgl[$gk] : ($gk ? '#'.$gk : '—'))?></td>
+                            <td><?=$gr['n']?></td>
+                            <td><?=$km($gr['sum'])?></td>
+                            <td><?=$km(-$gr['r_sum'])?></td>
+                            <td><?=$km(kas::net($gr))?></td>
+                            <td><?=$km($gr['cash'])?></td>
+                            <td><?=$km($gr['qr'])?></td>
+                            <td><?=$km($gr['tr'])?></td>
+                            <td><?=$km($gr['debt'])?></td>
+                            <td><?=$km(kas::drawer($gr))?></td>
                         </tr>
                         <? endforeach ?>
                     </thead>
                 </table>
-
-			</div>
+            </div>
+            <? endforeach ?>
 
 
             <? if ($ksh_ok && $ksh): ?>
@@ -212,7 +285,7 @@
                             <td><?=t::w('Expected cash', 'Болуы тиіс')?></td><td><?=t::w('Counted', 'Санап тапсырылды')?></td><td><?=t::w('Difference', 'Айырма')?></td>
                         </tr>
                         <? foreach ($ksh as $kr): $kopen = $kr['status'] == 'open'; $kdf = $kr['diff'] === null ? null : (int)$kr['diff']; $kcu = fun::user($kr['user_id']); ?>
-                        <tr>
+                        <tr data-shift="<?=(int)$kr['id']?>">
                             <td><?=$kopen ? '№'.(int)$kr['number'] : 'Z'.(int)$kr['z_number']?></td>
                             <td><?=htmlspecialchars(trim(@$kcu['name'].' '.@$kcu['surname']))?></td>
                             <td><?=date('d.m H:i', strtotime($kr['ins_dt']))?> — <?=$kopen ? '<span class="ksh_open">'.t::w('open', 'ашық').'</span>' : date('d.m H:i', strtotime($kr['close_dt']))?></td>
@@ -238,7 +311,7 @@
             <? endif ?>
 
             <br><br><br>
-        
+
 	</div>
 
 <? include "../block/footer.php"; ?>

@@ -400,9 +400,7 @@
 			if (empty($rows['all'])) return '';
 			$a = $rows['all'];
 			$s = tgr_head('📊', 'Касса есебі', $cmp, 0, $day) . "<i>06:00 – келесі күн 06:00</i>\n\n";
-			$s .= "<b>Тапсырыс:</b> " . (int)$a['number'] . "\n<b>Түсім:</b> " . tgr_money($a['total']) . "\n";
-			foreach (['dl' => 'Жеткізу', 'yo' => 'Өзімен', 'cf' => 'Кафе', 'sv' => 'Сервис'] as $k => $nm)
-				if (!empty($rows[$k]) && (int)$rows[$k]['number'] > 0) $s .= "  • $nm: " . (int)$rows[$k]['number'] . ' · ' . tgr_money($rows[$k]['total']) . "\n";
+			$s .= "<b>Чек:</b> " . (int)$a['number'] . "\n<b>Таза түсім:</b> " . tgr_money($a['total']) . "\n";
 			if (count($br) > 1) {
 				$bq = db::query("select id, name from company_branch where company_id = '$cmp'");
 				$bn = []; while ($bq && $b = mysqli_fetch_assoc($bq)) $bn[(int)$b['id']] = $b['name'];
@@ -410,21 +408,14 @@
 				foreach ($br as $bid => $r) $s .= '  • ' . tgr_h(@$bn[$bid] ?: "#$bid") . ': ' . (int)$r['number'] . ' · ' . tgr_money($r['total']) . "\n";
 			}
 			$pay = '';
-			foreach (['pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Аударым', 'pay_red' => 'RED', 'pay_prepay' => 'Предоплата', 'pay_delivery' => 'Жеткізу ақысы'] as $k => $nm)
+			$a['pay_debt'] = (int)$a['total'] - (int)$a['kept'] - (int)$a['pay_cash'] - (int)$a['pay_qr'] - (int)$a['pay_transfer']; // қарызға: сурет бағандарынан
+			foreach (['pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / аударым', 'pay_debt' => 'Қарызға'] as $k => $nm)
 				if ((int)$a[$k]) $pay .= "  • $nm: " . tgr_money($a[$k]) . "\n";
 			if ($pay !== '') $s .= "\n<b>Төлем түрлері:</b>\n" . $pay;
 			if (!empty($rows['ret']) && (int)$rows['ret']['number'] > 0) $s .= "\n<b>Қайтару:</b> " . (int)$rows['ret']['number'] . ' · −' . tgr_money($rows['ret']['total']) . " (түсімнен шегерілген)\n";
 			if (!empty($rows['otk']) && (int)$rows['otk']['number'] > 0) {
 				$o = $rows['otk'];
-				$s .= "\n<b>Отказ:</b> " . (int)$o['number'] . ' · ' . tgr_money($o['refused']) . ((int)$o['kept'] ? ' (бізде қалды: ' . tgr_money($o['kept']) . ')' : '') . "\n";
-			}
-			if ($cour) {
-				$s .= "\n<b>Курьерлер:</b>\n";
-				foreach ($cour as $r) {
-					$kb = (int)$r['pay_cash'] - (int)$r['pay_delivery'];
-					$s .= '  • ' . tgr_h(trim((string)$r['name']) ?: '#' . $r['row_key']) . ': ' . (int)$r['number'] . ' тапс. · қолма-қол ' . tgr_money($r['pay_cash'])
-						. ' · жалақы ' . tgr_money($r['pay_delivery']) . ' · кассаға ' . tgr_money($kb) . "\n";
-				}
+				$s .= "\n<b>Бас тарту:</b> " . (int)$o['number'] . ' · ' . tgr_money($o['refused']) . "\n";
 			}
 			return $s;
 		}
