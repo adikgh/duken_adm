@@ -81,7 +81,6 @@
 				</div>
 				<label class="rs_note"><span>Тақырып астындағы жазу (мекенжай, телефон, Instagram)</span><textarea name="head_text" autocomplete="off" class="cl_inp" rows="2" maxlength="300" placeholder="Мысалы: Ақтау, 12 мкр, 5 үй&#10;+7 700 000 00 00"><?=htmlspecialchars($rc['head_text'])?></textarea></label>
 				<?=$sw('show_status', 'Қайта басқанда «РАСПЕЧАТАНО · 2» / «ИЗМЕНЕНО» белгісі')?>
-				<?=$sw('show_type', 'Тапсырыс түрі (Собой, Кафе)')?>
 				<?=$sw('show_number', 'Тапсырыс нөмірі')?>
 				<?=$sw('big_number', t::w('rc:Big number', 'Нөмір өте ірі (нөмірмен шақыру үшін)'))?>
 				<?=$sw('show_date', 'Күні мен уақыты')?>
@@ -92,7 +91,6 @@
 				<div class="cl_box_h"><div class="rs_h">Тағамдар және сома</div></div>
 				<div class="rs_opt"><span>Тағам атауы</span><?=$opt('item_lang', ['ru' => 'Орысша', 'kz' => 'Қазақша'])?></div>
 				<?=$sw('item_num', 'Тағамдарды нөмірлеу (1. 2. 3.)')?>
-				<div class="rs_opt"><span>«Доставка» жолы</span><?=$opt('delivery', ['always' => 'Әрқашан', 'nonzero' => 'Сомасы болса', 'never' => 'Жоқ'])?></div>
 				<div class="rs_opt"><span>«Предоплата» жолы</span><?=$opt('prepay', ['always' => 'Әрқашан', 'nonzero' => 'Сомасы болса', 'never' => 'Жоқ'])?></div>
 				<?=$sw('show_topay', '«К ОПЛАТЕ» жолы')?>
 			</div>
@@ -102,30 +100,18 @@
 				<?=$sw('show_client', 'Клиент бөлімі')?>
 				<div class="rc_sub rc_cl_f">
 					<?=$sw('show_phone', 'Телефон нөмірі')?>
-					<?=$sw('show_address', 'Мекенжай (тек жеткізуде)')?>
 					<?=$sw('show_cashback', 'Кэшбэк және баланс')?>
 				</div>
 				<label class="rs_note"><span>Чектің соңындағы жазу</span><textarea name="footer" autocomplete="off" class="cl_inp" rows="3" maxlength="500" placeholder="Мысалы: Рахмет! Тағы күтеміз :)"><?=htmlspecialchars($rc['footer'])?></textarea></label>
 			</div>
 
+			<? if ($ap): ?>
 			<div class="cl_box rc_sec">
-				<div class="cl_box_h"><div class="rs_h">Чек түрлері</div></div>
-				<?=$sw('client_on', 'Клиент чегі (баға, сома, клиент)')?>
-				<?=$sw('kitchen', 'Кухня чегі (бағасыз, ірі жазу)')?>
-				<? if ($ap): ?>
+				<div class="cl_box_h"><div class="rs_h">Басып шығару</div></div>
 				<input type="hidden" name="has_print" value="1">
 				<label class="rs_sw rs_sw_s"><input type="checkbox" name="auto_print" value="1" <?=((int)$ap['print'] == 1 ? 'checked' : '')?>><span></span><b>Сақтағанда чек автомат шықсын</b></label>
-				<? endif ?>
-				<div class="cl_small">Браузердегі кассада «Тапсырыстар» бетінде әр қосулы чекке бөлек батырма шығады: «Клиентке», «Кухняға». «Чек автомат шықсын» қосулы болса, кассада «Сақтау» басқанда қосулы чектің бәрі бірден шығады (Berik POS программасында сұрамай, өз принтеріне) (программада «Принтер» батырмасынан кухня принтерін таңдайсыз).</div>
-				<div class="rc_sub rc_kc_f">
-					<div class="rs_fields"><label><span>Тақырып</span><input type="text" name="k_title" class="cl_inp" maxlength="40" autocomplete="off" placeholder="КУХНЯ" value="<?=htmlspecialchars($rc['k_title'])?>"></label></div>
-					<div class="rs_opt"><span>Тағамдар жазуының өлшемі</span><?=$opt('k_font', ['s' => 'Кіші', 'm' => 'Орташа', 'l' => 'Үлкен'])?></div>
-					<?=$sw('k_show_type', 'Тапсырыс түрі (Доставка, Собой, Кафе)')?>
-					<?=$sw('k_show_date', 'Күні мен уақыты')?>
-					<?=$sw('k_show_additional', 'Тапсырысқа түсініктеме')?>
-					<div class="cl_small">Кухня чегінде баға, сома, клиент телефоны мен мекенжайы жоқ. Тапсырыс нөмірі әрқашан бар.</div>
-				</div>
 			</div>
+			<? endif ?>
 
 			<div class="cl_box rc_sec">
 				<div class="cl_box_h">
@@ -134,8 +120,8 @@
 				</div>
 				<div class="rc_labels">
 					<?=$inp('l_name', 'Тағам бағаны')?><?=$inp('l_qty', 'Саны бағаны')?><?=$inp('l_sum', 'Сома бағаны')?>
-					<?=$inp('l_delivery', 'Жеткізу')?><?=$inp('l_total', 'Жалпы')?><?=$inp('l_prepay', 'Алдын ала төлем')?>
-					<?=$inp('l_topay', 'Төлеуге')?><?=$inp('l_client', 'Клиент бөлімі')?><?=$inp('l_ph', 'Нөмір жолы')?><?=$inp('l_adr', 'Мекенжай жолы')?>
+					<?=$inp('l_total', 'Жалпы')?><?=$inp('l_prepay', 'Алдын ала төлем')?>
+					<?=$inp('l_topay', 'Төлеуге')?><?=$inp('l_client', 'Клиент бөлімі')?><?=$inp('l_ph', 'Нөмір жолы')?>
 				</div>
 			</div>
 
@@ -150,14 +136,6 @@
 			<div class="cl_box rc_pv_box">
 				<div class="cl_box_h">
 					<div class="rs_h">Алдын ала көрініс</div>
-					<div class="rs_opt rc_pv_t">
-						<label><input type="radio" name="pv_type" value="1" checked><i>Жеткізу</i></label>
-						<label><input type="radio" name="pv_type" value="2"><i>Собой</i></label>
-					</div>
-				</div>
-				<div class="rs_opt rc_pv_t">
-					<label><input type="radio" name="pv_kind" value="client" checked><i>Клиентке</i></label>
-					<label><input type="radio" name="pv_kind" value="kitchen"><i>Кухняға</i></label>
 				</div>
 				<div class="rs_opt rc_pv_t">
 					<label><input type="radio" name="pv_copy" value="1" checked><i>Негізгі чек</i></label>

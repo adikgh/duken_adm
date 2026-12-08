@@ -4,8 +4,8 @@
 	function form() { return document.querySelector('.rc_form'); }
 
 	var LBL = {
-		kz: { l_name: 'Атауы', l_qty: 'Саны', l_sum: 'Сомасы', l_delivery: 'Жеткізу', l_total: 'ЖАЛПЫ', l_prepay: 'Алдын ала төлем', l_topay: 'ТӨЛЕУГЕ', l_client: 'Клиент', l_ph: 'Нөмір', l_adr: 'Мекенжай' },
-		ru: { l_name: 'Наименование', l_qty: 'Кол.', l_sum: 'Сумма', l_delivery: 'Доставка', l_total: 'ОБЩИЙ', l_prepay: 'Предоплата', l_topay: 'К ОПЛАТЕ', l_client: 'Клиент', l_ph: 'Номер', l_adr: 'Адрес' }
+		kz: { l_name: 'Атауы', l_qty: 'Саны', l_sum: 'Сомасы', l_total: 'ЖАЛПЫ', l_prepay: 'Алдын ала төлем', l_topay: 'ТӨЛЕУГЕ', l_client: 'Клиент', l_ph: 'Нөмір' },
+		ru: { l_name: 'Наименование', l_qty: 'Кол.', l_sum: 'Сумма', l_total: 'ОБЩИЙ', l_prepay: 'Предоплата', l_topay: 'К ОПЛАТЕ', l_client: 'Клиент', l_ph: 'Номер' }
 	};
 	var ITEMS = [
 		{ ru: 'Филадельфия классик', kz: 'Филадельфия классик', q: 1, s: 3990 },
@@ -34,32 +34,13 @@
 		var p = page(), box = p && p.querySelector('.rc_paper');
 		if (!box) return;
 		var c = cfg(), d = p.dataset;
-		var tp = (p.querySelector('[name=pv_type]:checked') || {}).value || '1';
 		var w = c.width === '0' ? +d.bw : +c.width;
-		var del = tp === '1' ? 1000 : 0, prepay = 0, sum = 0, h = '';
+		var prepay = 0, sum = 0, h = '';
 		ITEMS.forEach(function (i) { sum += i.s; });
-		var total = sum + del;
+		var total = sum;
 		var cp = (p.querySelector('[name=pv_copy]:checked') || {}).value || '1';
 		var st = c.show_status && cp !== '1' ? '<div class="pred_order"><div>РАСПЕЧАТАНО · ' + cp + '</div></div>' : '';
 
-		// Кухня чегі: бағасыз, клиентсіз (кассадағы order_print.php .kc-мен бірдей)
-		if (((p.querySelector('[name=pv_kind]:checked') || {}).value) === 'kitchen') {
-			h += '<div class="head"><div class="branch_name">' + esc(c.k_title || 'КУХНЯ') + '</div>' + st + '</div>';
-			if (c.k_show_type) h += '<div class="soboi">' + (tp === '1' ? 'Доставка' : 'Собой') + '</div>';
-			h += '<div class="head2"><div class="number">' + esc(d.code) + '125</div>';
-			if (c.k_show_date) { var t2 = new Date(), z2 = function (n) { return (n < 10 ? '0' : '') + n; };
-				h += '<div class="head_bd"><b>' + z2(t2.getDate()) + '-' + z2(t2.getMonth() + 1) + '-' + t2.getFullYear() + ', ' + z2(t2.getHours()) + ':' + z2(t2.getMinutes()) + '</b></div>'; }
-			if (c.k_show_additional) h += '<div class="additional kc_note">Соусы отдельно</div>';
-			h += '</div><table><tr class="tr_border"><td><b>' + esc(c.l_name) + '</b></td><td class="c_q"><b>' + esc(c.l_qty) + '</b></td></tr>';
-			ITEMS.forEach(function (i, n) {
-				h += '<tr class="tr"><td>' + (c.item_num ? (n + 1) + '. ' : '') + esc(i[c.item_lang] || i.ru) + '</td><td class="c_q san">' + i.q + '</td></tr>';
-			});
-			h += '</table>';
-			box.className = 'rc_paper app kc p' + w + ' fs_' + c.k_font;
-			box.innerHTML = h;
-			deps(p, c);
-			return;
-		}
 
 		// Басы
 		h += '<div class="head">';
@@ -69,7 +50,6 @@
 		// Негізгі чекте белгі жоқ, тек қайта басқанда (кассадағы order_print.php-дағыдай)
 		h += st;
 		h += '</div>';
-		if (c.show_type && tp !== '1') h += '<div class="soboi">Собой</div>';
 
 		if (c.show_number || c.show_date || c.show_additional) {
 			h += '<div class="head2">';
@@ -85,7 +65,6 @@
 		ITEMS.forEach(function (i, n) {
 			h += '<tr class="tr"><td>' + (c.item_num ? (n + 1) + '. ' : '') + esc(i[c.item_lang] || i.ru) + '</td><td class="c_q san">' + i.q + '</td><td class="c_s">' + i.s + '</td></tr>';
 		});
-		if (show(c.delivery, del)) h += '<tr class="tr"><td>' + esc(c.l_delivery) + '</td><td></td><td class="c_s">' + del + '</td></tr>';
 		h += '<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr_sep1"><td colspan="3"></td></tr><tr class="tr_sep2"><td colspan="3"></td></tr>';
 		h += '<tr class="tr"><td><b>' + esc(c.l_total) + '</b></td><td></td><td class="c_s"><b>' + total + '</b></td></tr>';
 		if (show(c.prepay, prepay)) h += '<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr"><td>' + esc(c.l_prepay) + '</td><td></td><td class="c_s">- ' + prepay + '</td></tr>';
@@ -96,7 +75,6 @@
 		// Клиент
 		var cl = '';
 		if (c.show_phone) cl += '<p>' + esc(c.l_ph) + ': <b>87001234567</b></p>';
-		if (c.show_address && tp === '1') cl += '<p>' + esc(c.l_adr) + ': <b>12 мкр, 5 үй</b></p><p><b>3 подъезд, 45 пәтер</b></p>';
 		if (c.show_cashback) cl += '<p>Кэшбэк за заказ: <b>+557</b></p><p>Баланс кэшбэка: <b>1 240</b></p>';
 		if (c.show_client && cl) h += '<div class="clens"><div class="clens1">' + esc(c.l_client) + '</div><div class="clens2">' + cl + '</div></div>';
 		if (c.footer) h += '<div class="rc_foot">' + nl(c.footer) + '</div>';
@@ -109,7 +87,7 @@
 	// Тәуелді бөлімдер
 	function deps(p, c) {
 		var t = function (s, on) { var e = p.querySelector(s); if (e) e.classList.toggle('rc_off', !on); };
-		t('.rc_logo_f', c.logo_on); t('.rc_cl_f', c.show_client); t('.rc_kc_f', c.kitchen);
+		t('.rc_logo_f', c.logo_on); t('.rc_cl_f', c.show_client);
 		var lw = p.querySelector('.rc_lw'); if (lw) lw.textContent = c.logo_w;
 	}
 
