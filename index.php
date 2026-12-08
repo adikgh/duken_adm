@@ -8,6 +8,7 @@
 
 	// site setting
 	$menu_name = 'main';
+	$page_title = 'Админге кіру'; // site_menu-дегі «Вход в кассу» орнына
 	$site_set['menu'] = false;
 	$site_set['footer'] = false;
 	$css = ['sign'];
@@ -28,8 +29,8 @@
 					<h2 class="lg_slogan">Кәсібіңізді бір жерден басқарыңыз</h2>
 					<ul class="lg_feats">
 						<li><i class="fal fa-chart-line"></i><span>Аналитика мен статистика</span></li>
-						<li><i class="fal fa-cash-register"></i><span>Касса және курьер есебі</span></li>
-						<li><i class="fal fa-receipt"></i><span>Тапсырыстар мен тағамдар</span></li>
+						<li><i class="fal fa-cash-register"></i><span>Касса және склад есебі</span></li>
+						<li><i class="fal fa-receipt"></i><span>Тапсырыстар мен тауарлар</span></li>
 					</ul>
 				</div>
 				<div class="lg_side_f">© Berik Duken, <?=date('Y')?></div>

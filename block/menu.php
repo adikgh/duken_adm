@@ -6,9 +6,9 @@
 					if (empty($page_back)) {
 						$pb_self = strtok((string)@$_SERVER['SCRIPT_NAME'], '?');
 						$pb_map = [
-							'/products/item/index.php' => ['/products/', t::w('Menu: sets and items', 'Мәзір')],
-							'/products/archive/index.php' => ['/products/', t::w('Menu: sets and items', 'Мәзір')],
-							'/products/add/index.php' => ['/products/', t::w('Menu: sets and items', 'Мәзір')],
+							'/products/item/index.php' => ['/products/', t::w('Goods', 'Тауарлар')],
+							'/products/archive/index.php' => ['/products/', t::w('Goods', 'Тауарлар')],
+							'/products/add/index.php' => ['/products/', t::w('Goods', 'Тауарлар')],
 						];
 						if (isset($pb_map[$pb_self])) $page_back = $pb_map[$pb_self];
 					}
@@ -55,7 +55,7 @@
 										<!-- Статистика негізгі бет: Аналитиканы басқанда осы ашылады -->
 										<a class="mp_dd_i <?=($menu_name=='stats'?'mp_dd_i_act':'')?>" href="/stats/<?=htmlspecialchars($an_sq)?>"><i class="fal fa-chart-line"></i><span><?=t::w('Statistics', 'Статистика')?></span></a>
 										<div class="mp_dd_sep"></div>
-										<a class="mp_dd_i <?=($menu_name=='order_product'?'mp_dd_i_act':'')?>" href="/dashboard/order_product.php?<?=htmlspecialchars($an_q)?>"><i class="fal fa-utensils"></i><span><?=t::w('Dishes', 'Тағамдар')?></span></a>
+										<a class="mp_dd_i <?=($menu_name=='order_product'?'mp_dd_i_act':'')?>" href="/dashboard/order_product.php?<?=htmlspecialchars($an_q)?>"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span></a>
 										<a class="mp_dd_i <?=($menu_name=='abc'?'mp_dd_i_act':'')?>" href="/abc/<?=htmlspecialchars($an_sq)?>"><i class="fal fa-sort-amount-down"></i><span><?=t::w('ABC analysis', 'ABC анализ')?></span></a>
 										<div class="mp_dd_sep"></div>
 										<a class="mp_dd_i <?=(strpos((string)$menu_name, 'client') === 0?'mp_dd_i_act':'')?>" href="/clients/"><i class="fal fa-users"></i><span><?=t::w('Clients', 'Клиенттер')?></span></a>
@@ -104,22 +104,21 @@
 									<a class="mp_topi mp_dd_m <?=($menu_name=='opiu'?'mp_topi_act':'')?>" href="/opiu/"><i class="fal fa-table"></i><span><?=t::w('PnL report', 'ОПиУ')?></span></a>
 									<a class="mp_topi mp_dd_m <?=($menu_name=='kassa_app'?'mp_topi_act':'')?>" href="/kassa/app/"><i class="fal fa-desktop"></i><span><?=t::w('Cash desk app', 'Касса программасы')?></span></a>
 								</div>
-								<!-- Тағамдар: компьютерде бір батырма, ішінен бөлімдері ашылады (Аналитика сияқты) -->
+								<!-- Тауарлар: компьютерде бір батырма, ішінен бөлімдері ашылады (Аналитика сияқты) -->
 								<? $pm = @$pod_menu_name; ?>
 								<div class="mp_dd <?=($menu_name=='products'?'mp_dd_act':'')?>">
-									<a class="mp_dd_t" href="javascript:;" tabindex="0"><i class="fal fa-utensils"></i><span><?=t::w('Dishes', 'Тағамдар')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
+									<a class="mp_dd_t" href="/products/" tabindex="0"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
 									<div class="mp_dd_c">
-										<a class="mp_dd_i <?=($menu_name=='products' && ($pm=='main' || $pm=='item')?'mp_dd_i_act':'')?>" href="/products/"><i class="fal fa-list-ul"></i><span><?=t::w('Menu: sets and items', 'Мәзір')?></span></a>
+										<a class="mp_dd_i <?=($menu_name=='products' && ($pm=='main' || $pm=='item')?'mp_dd_i_act':'')?>" href="/products/"><i class="fal fa-list-ul"></i><span><?=t::w('Goods list', 'Тауарлар тізімі')?></span></a>
 										<a class="mp_dd_i <?=($menu_name=='products' && $pm=='catalog'?'mp_dd_i_act':'')?>" href="/products/catalog/"><i class="fal fa-folder"></i><span><?=t::w('Catalog', 'Каталог')?></span></a>
 									</div>
 									<!-- телефондағы төменгі мәзір үшін -->
-									<a class="mp_topi mp_dd_m <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/"><i class="fal fa-utensils"></i><span><?=t::w('Dishes', 'Тағамдар')?></span></a>
+									<a class="mp_topi mp_dd_m <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span></a>
 								</div>
 								<!-- Склад (Duken, 2026-12-08): тауар қалдығы, приемка, ауыстыру, списание, түгендеу -->
 								<a class="mp_topi <?=($menu_name=='stock'?'mp_topi_act':'')?>" href="/stock/"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span></a>
 								<!-- <a class="mp_topi <?=($menu_name=='opiu'?'mp_topi_act':'')?>" href="/opiu/?time=<?=$time_sort?>">Есеп</a> -->
-								<!-- <a class="mp_topi <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/?time=<?=$time_sort?>">Тағамдар</a> -->
-								<!-- Клиенттер компьютерде Аналитика ішінде; бұл жасырын сілтеме тек телефонның «Тағы» бөлімі үшін -->
+																<!-- Клиенттер компьютерде Аналитика ішінде; бұл жасырын сілтеме тек телефонның «Тағы» бөлімі үшін -->
 								<a class="mp_topi mp_dd_m <?=(strpos((string)$menu_name, 'client') === 0?'mp_topi_act':'')?>" href="/clients/"><i class="fal fa-users"></i><span><?=t::w('Clients', 'Клиенттер')?></span></a>
 								<!-- <a class="mp_topi <?=($menu_name=='staff'?'mp_topi_act':'')?>" href="/staff/?time=<?=$time_sort?>">Жұмысшылар</a> -->
 							<? endif ?>
