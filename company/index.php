@@ -39,7 +39,6 @@
 
 	// Бизнес түрі (config/biz_types.php): шаблон таңдалса баптаулар соған сай қойылады
 	require_once __DIR__.'/../config/biz_types.php';
-	require_once __DIR__.'/../config/tables.php';
 	$bt_on = $has('biz_type');
 	// Бет түрге сай (bt::order_types, bt::page): biz_type NULL болса — бәрі бұрынғыдай
 	$bt_t = $bt_on ? bt::load($cmp) : null;
@@ -97,7 +96,6 @@
 				if ($ot_bid && (!bt::ot_ok() || !isset(bt::branches($cmp)[$ot_bid]))) $ot_bid = 0;
 				$on = [];
 				foreach ($types as $tid => $t) if ($has($t[0])) { $v = $ot_use($tid) ? $sw($t[0]) : 0; /* түрде жоқ әрі өшік тұрғаны қосылмайды; қосулы тұрғаны өзгермейді өзі */ $set[] = "`$t[0]` = '$v'"; if ($v) $on[] = $tid; }
-				if ($has('table_mode') && ($ot_use(4) || (int)@$c0['table_mode'])) $set[] = "table_mode = '".$sw('table_mode')."'"; // өзі 0-ге түспейді
 				if (!$on) { $err = $w('cs:At least one type'); $set = []; }
 				elseif ($has('type_def')) { $td = (int)@$_POST['type_def']; if (!in_array($td, $on)) $td = $on[0]; $set[] = "type_def = '$td'"; }
 				if (!$err && !$ot_bid && bt::ot_ok() && count(bt::branches($cmp)) < 2) // бір точка: тапсырыс түрлері компанияда
@@ -368,37 +366,34 @@
 		$ot = $btp ? bt::order_types($btp) : [];
 		$ot_name = function ($tid, $def) use ($ot, $w) { return $ot && !empty($ot[$tid]['w']) ? bt::w($ot[$tid]['w']) : $w($def); };
 		$ot_rare = function ($tid) use ($ot) { return $ot && !empty($ot[$tid]['rare']); }; ?>
-		<?=($bid ? '<form class="cmp_brs" id="ty'.$bid.'" method="post" autocomplete="off" data-ajx=".cmp_page" data-ajx-msg=".cmp_msg"><input type="hidden" name="csrf" value="'.$h($_SESSION['csrf']).'"><input type="hidden" name="sec" value="types"><input type="hidden" name="bid" value="'.$bid.'">' : $form('types'))?>
-			<div class="<?=($bid ? 'cmp_sh' : 'cl_box_h')?>"><div><i class="fal fa-list-ul"></i> <?=$w('cs:Order types')?></div></div>
-			<div class="lc_body cmp_types">
-				<? foreach ($types as $tid => $t): if (!$has($t[0])) continue; $tu = $ot_use($tid);
-					$tl = '<i class="far '.$t[2].' cmp_ti"></i>'.$h($ot_name($tid, $t[1])).($tu && !empty($ot[$tid]['fit']) ? ' <span class="bt_fit">'.bt::w('bt:Fits type').'</span>' : ''); ?>
-					<?=$swh($t[0], (int)$cv[$t[0]], $tl, $ot_rare($tid) ? bt::w('bt:Rare') : '', 't'.$tid, !$tu)?>
+		<?=($bid ? '<form class="cmp_brs" id="ty'.$bid.'" method="post" autocomplete="off" data-ajx=".cmp_page" data-ajx-msg=".cmp_msg"><input type="hidden" name="csrf" value="'.$h($_SESSION['csrf']).'"><input type="hidden" name="sec" value="types"><input type="hidden" name="bid" value="'.$bid.'">' : $form('types'))?>
+			<div class="<?=($bid ? 'cmp_sh' : 'cl_box_h')?>"><div><i class="fal fa-list-ul"></i> <?=$w('cs:Order types')?></div></div>
+			<div class="lc_body cmp_types">
+				<? foreach ($types as $tid => $t): if (!$has($t[0])) continue; $tu = $ot_use($tid);
+					$tl = '<i class="far '.$t[2].' cmp_ti"></i>'.$h($ot_name($tid, $t[1])).($tu && !empty($ot[$tid]['fit']) ? ' <span class="bt_fit">'.bt::w('bt:Fits type').'</span>' : ''); ?>
+					<?=$swh($t[0], (int)$cv[$t[0]], $tl, $ot_rare($tid) ? bt::w('bt:Rare') : '', 't'.$tid, !$tu)?>
 					<? if ($tid == 4): // Залда ішкі баптаулары: Залда өшік болса жасырын ?><div class="cmp_hall_sub" data-hall="t4"<?=(!(int)@$cv['coffee'] ? ' hidden' : '')?>><? endif ?>
-					<? if ($tid == 4 && $tu && $has('table_mode')): // Залда: үстел нөмірімен (iiko сияқты) не нөмірсіз ?>
-					<div class="cmp_sub"><?=$swh('table_mode', (int)$cv['table_mode'], '<i class="far fa-chair cmp_ti"></i>'.$h(bt::w('bt:Table mode')), $h(tbl::w('tb:mode_note')).(tbl::ok() ? ' <a href="/tables/">'.$h(tbl::w('tb:Manage')).' ›</a>' : ''))?></div>
-					<? endif ?>
 					<? if ($tid == 4 && $tu && $has('service_pct')): // ресторан сервис % ?>
 					<div class="cmp_sub" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><label class="cl_lbl"><i class="far fa-concierge-bell cmp_ti"></i><?=$h(t::w('Service charge % (dine-in)', 'Сервис % (залда)'))?></label>
 						<input type="number" name="service_pct" class="cl_inp" min="0" max="30" value="<?=(int)@$c['service_pct']?>" style="width:80px"></div>
 					<? endif ?>
 					<? if ($tid == 4): ?></div><? endif ?>
-				<? endforeach ?>
-				<? if ($has('type_def')): // кассадағыдай: стандарт түр өшік болса — бірінші қосулысы
-					$tdc = (int)$cv['type_def']; $t_on = []; foreach ($types as $tid => $t) if ($has($t[0]) && (int)$cv[$t[0]] && $ot_use($tid)) $t_on[] = $tid;
-					if (!in_array($tdc, $t_on) && $t_on) $tdc = $t_on[0]; ?>
-				<div class="lc_row">
+				<? endforeach ?>
+				<? if ($has('type_def')): // кассадағыдай: стандарт түр өшік болса — бірінші қосулысы
+					$tdc = (int)$cv['type_def']; $t_on = []; foreach ($types as $tid => $t) if ($has($t[0]) && (int)$cv[$t[0]] && $ot_use($tid)) $t_on[] = $tid;
+					if (!in_array($tdc, $t_on) && $t_on) $tdc = $t_on[0]; ?>
+				<div class="lc_row">
 					<label class="cl_lbl"><?=$w('cs:Default type2')?></label>
-					<select name="type_def" class="cl_inp cmp_inp cmp_tdef" data-off="<?=$h(t::w('Off: turn it on above', 'өшік, жоғарыда қосыңыз'))?>">
-						<? foreach ($types as $tid => $t): if (!$has($t[0]) || !$ot_use($tid)) continue; ?>
-							<option value="<?=$tid?>" data-n="<?=$h($ot_name($tid, $t[1]))?>"<?=($tdc == $tid ? ' selected' : '')?><?=(!(int)$cv[$t[0]] ? ' disabled' : '')?>><?=$h($ot_name($tid, $t[1])).(!(int)$cv[$t[0]] ? ' — '.$h(t::w('Off: turn it on above', 'өшік, жоғарыда қосыңыз')) : '')?></option>
-						<? endforeach ?>
-					</select>
-					<div class="cl_small"><?=$w('cs:types_note')?></div>
-				</div>
-				<? endif ?>
-			</div>
-			<?=$save?>
+					<select name="type_def" class="cl_inp cmp_inp cmp_tdef" data-off="<?=$h(t::w('Off: turn it on above', 'өшік, жоғарыда қосыңыз'))?>">
+						<? foreach ($types as $tid => $t): if (!$has($t[0]) || !$ot_use($tid)) continue; ?>
+							<option value="<?=$tid?>" data-n="<?=$h($ot_name($tid, $t[1]))?>"<?=($tdc == $tid ? ' selected' : '')?><?=(!(int)$cv[$t[0]] ? ' disabled' : '')?>><?=$h($ot_name($tid, $t[1])).(!(int)$cv[$t[0]] ? ' — '.$h(t::w('Off: turn it on above', 'өшік, жоғарыда қосыңыз')) : '')?></option>
+						<? endforeach ?>
+					</select>
+					<div class="cl_small"><?=$w('cs:types_note')?></div>
+				</div>
+				<? endif ?>
+			</div>
+			<?=$save?>
 		</form>
 	<? };
 	// Бизнес түрі (2026-12-07): әр точканың өз түрі. $bid = 0 — точкасыз компания (company.biz_type)
@@ -842,7 +837,6 @@
 		<a href="/clients/gift.php"><i class="fal fa-gift"></i><span><?=$w('cs:Gift')?></span><i class="far fa-angle-right"></i></a>
 		<a href="/promo/"><i class="fal fa-tags"></i><span><?=$w('cs:Promotions')?></span><i class="far fa-angle-right"></i></a>
 		<a href="/receipt/"><i class="fal fa-print"></i><span><?=$w('cs:Receipt')?></span><i class="far fa-angle-right"></i></a>
-		<? if ($pg['tables'] && tbl::ok()): ?><a href="/tables/"><i class="fal fa-chair"></i><span><?=$h(tbl::w('tb:Tables'))?></span><i class="far fa-angle-right"></i></a><? endif ?>
 		<? if ($pg['qr']): ?><a href="/qr/"><i class="fal fa-qrcode"></i><span><?=$w('cs:QR menu')?></span><i class="far fa-angle-right"></i></a><? endif ?>
 		<? if ((!$bt_t || !empty(bt::feats($bt_t)['pickup'])) && $bt_t != 12): // Дүкенде жоқ (2026-12-08). Шақыру экраны: залдағы теледидарда «Дайын — алыңыз» нөмірлері ?><a href="/call/" target="_blank" rel="noopener"><i class="fal fa-tv"></i><span><?=t::w('Call screen (TV)', 'Шақыру экраны (ТВ)')?></span><i class="far fa-angle-right"></i></a><? endif ?>
 		<a href="/kaspi/"><i class="fal fa-credit-card"></i><span><?=t::w('xp:Payments', 'Онлайн төлемдер')?></span><i class="far fa-angle-right"></i></a>
