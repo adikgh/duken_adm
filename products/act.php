@@ -134,7 +134,7 @@
 		} elseif ($op === 'arh') {
 			stk::q("update product set arh = 1 where company_id = ? and id in ($in)", [$cmp]);
 		} else out(false, ['msg' => 'Әрекетті таңдаңыз']);
-		out(true, ['n' => (int)mysqli_affected_rows(db::$connect)]);
+		out(true, ['n' => count($ids)]);
 	}
 
 	out(false, ['msg' => 'Белгісіз сұраныс']);

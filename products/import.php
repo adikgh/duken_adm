@@ -295,7 +295,7 @@
 			<input type="hidden" name="act" value="preview">
 			<div class="wb_box_h">Excel не CSV файлдан тауар жүктеу</div>
 			<ol class="pli_steps">
-				<li><a href="/products/import.php?tpl" class="pli_tpl"><i class="fal fa-download"></i> Үлгіні жүктеп алыңыз</a> (CSV, Excel ашады) не өз файлыңызды дайындаңыз.</li>
+				<li><a href="/products/import.php?tpl" class="pli_tpl" download><i class="fal fa-download"></i> Үлгіні жүктеп алыңыз</a> (CSV, Excel ашады) не өз файлыңызды дайындаңыз.</li>
 				<li>Бағандар: <b><?=pl::h(implode(', ', $cols))?></b>. Бірінші жол — баған атаулары. Бірнеше штрихкодты үтірмен жазыңыз.</li>
 				<li>Бар тауар алдымен штрихкод, сосын артикул бойынша (екеуі де жоқ болса — дәл атауы бойынша) табылып, жаңарады. Бос ұяшық бұрынғы мәнді өзгертпейді.</li>
 				<li><b>Саны</b> — складқа кіріс: бір «Оприходование» құжаты жасалады.</li>
