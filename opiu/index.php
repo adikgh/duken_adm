@@ -40,17 +40,17 @@
 		where company_id = '$company' and number is not null and ins_dt >= '$p_start' and ins_dt < '$p_to'$br_o
 		group by d, t");
 	while ($q && $r = mysqli_fetch_assoc($q)) {
-		$d = $r['d']; $t = intval($r['t']);
-		if (!isset($val[$d]) || !in_array($t, $types)) continue;
-		$val[$d]['s_t'.$t] = intval($r['sm']);
-		$val[$d]['c_t'.$t] = intval($r['cnt']);
+		$d = $r['d'];
+		if (!isset($val[$d])) continue;
+		$val[$d]['s_t2'] = intval(@$val[$d]['s_t2']) + intval($r['sm']); // дүкен: барлық түр бір арнаға
+		$val[$d]['c_t2'] = intval(@$val[$d]['c_t2']) + intval($r['cnt']);
 	}
 	// Қайтарулар (retail_return, config/ret_report.php): өз күнінде арна сатылымынан шегеріледі, «Қайтарулар» жолында көрсетіледі
 	require_once __DIR__.'/../config/ret_report.php';
 	foreach (rrep::by($company, $p_start, $p_to, $fb, "CONCAT($b_ord, '|', IFNULL(o.order_type, 0))") as $k => $x) {
 		[$d, $t] = explode('|', $k) + [1 => 0]; $t = intval($t);
-		if (!isset($val[$d]) || !in_array($t, $types)) continue;
-		$val[$d]['s_t'.$t] = intval(@$val[$d]['s_t'.$t]) - $x['total'];
+		if (!isset($val[$d])) continue;
+		$val[$d]['s_t2'] = intval(@$val[$d]['s_t2']) - $x['total'];
 		$val[$d]['ret_a'] = intval(@$val[$d]['ret_a']) + $x['total'];
 	}
 
