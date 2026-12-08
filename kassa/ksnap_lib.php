@@ -17,7 +17,8 @@
 		private static $first = [];
 
 		// Формат кестесінің жолдары (kassa/index.php-дегідей)
-		public static $f_keys = ['all', 'yo', 'dl', 'cf', 'sv', 'otk'];
+		// ret = қайтарулар (retail_return): өз күнінде 'all' және тапсырыс түрі жолдарынан шегеріледі, бұл жолда көрсетіледі (number = құжат саны)
+		public static $f_keys = ['all', 'yo', 'dl', 'cf', 'sv', 'otk', 'ret'];
 		// сақталатын сандар
 		public static $nums = ['number', 'total', 'kept', 'refused', 'pay_cash', 'pay_qr', 'pay_transfer', 'pay_prepay', 'pay_red', 'pay_delivery', 'c_cash', 'c_kaspi', 'c_none', 'expenses', 'cash', 'kaspi',
 			'pp_cash', 'pp_qr', 'pp_tr', 'pp_red', 'dp_cash', 'dp_qr', 'dp_tr', 'dp_red'];
@@ -179,6 +180,27 @@
 					unset($r);
 				}
 
+			}
+
+			// Қайтарулар: өз күнімен (retail_return.ins_dt), тапсырыс түрі бойынша. Түсім мен төлем түрлерінен шегеріледі (config/ret_report.php)
+			require_once dirname(__DIR__).'/config/ret_report.php';
+			if (rrep::ok()) {
+				$tk = [2 => 'yo', 1 => 'dl', 4 => 'cf', 3 => 'sv'];
+				foreach (rrep::by($cmp, $start, $end, $br, "CONCAT(DATE(DATE_SUB(ins_dt, INTERVAL 6 HOUR)), '|', IFNULL(o.order_type, 0))") as $k => $x) {
+					[$day, $tp] = explode('|', $k) + [1 => 0];
+					if (!isset($out[$day])) $out[$day] = self::empty_day();
+					$keys = ['all']; if (isset($tk[(int)$tp])) $keys[] = $tk[(int)$tp];
+					foreach ($keys as $kk) {
+						$r = &$out[$day]['f'][$kk];
+						$r['total'] -= $x['total']; $r['pay_cash'] -= $x['cash']; $r['pay_qr'] -= $x['qr']; $r['pay_transfer'] -= $x['transfer'];
+						$r['dp_cash'] -= $x['cash']; $r['dp_qr'] -= $x['qr']; $r['dp_tr'] -= $x['transfer'];
+						unset($r);
+					}
+					$r = &$out[$day]['f']['ret'];
+					$r['number'] += $x['n']; $r['total'] += $x['total']; $r['pay_cash'] += $x['cash']; $r['pay_qr'] += $x['qr']; $r['pay_transfer'] += $x['transfer'];
+					$r['dp_cash'] += $x['cash']; $r['dp_qr'] += $x['qr']; $r['dp_tr'] += $x['transfer'];
+					unset($r);
+				}
 			}
 
 			return $out;
@@ -391,6 +413,7 @@
 			foreach (['pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Аударым', 'pay_red' => 'RED', 'pay_prepay' => 'Предоплата', 'pay_delivery' => 'Жеткізу ақысы'] as $k => $nm)
 				if ((int)$a[$k]) $pay .= "  • $nm: " . tgr_money($a[$k]) . "\n";
 			if ($pay !== '') $s .= "\n<b>Төлем түрлері:</b>\n" . $pay;
+			if (!empty($rows['ret']) && (int)$rows['ret']['number'] > 0) $s .= "\n<b>Қайтару:</b> " . (int)$rows['ret']['number'] . ' · −' . tgr_money($rows['ret']['total']) . " (түсімнен шегерілген)\n";
 			if (!empty($rows['otk']) && (int)$rows['otk']['number'] > 0) {
 				$o = $rows['otk'];
 				$s .= "\n<b>Отказ:</b> " . (int)$o['number'] . ' · ' . tgr_money($o['refused']) . ((int)$o['kept'] ? ' (бізде қалды: ' . tgr_money($o['kept']) . ')' : '') . "\n";

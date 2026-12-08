@@ -39,6 +39,7 @@
 		'dl'   => ['name' => t::w('type:Жеткізу', 'Жеткізу'),  'cond' => "order_type = 1 and order_status in (1, 8, 2, 11, 3, 9, 4, 6, 10)"],
 		'cf'   => ['name' => t::w('Cafe', 'Кафе'),     'cond' => "order_type = 4 and order_status in (1, 8, 2, 11, 3, 9, 4, 6, 10)"],
 		'sv'   => ['name' => t::w('type:Сервис', 'Сервис'),   'cond' => "order_type = 3 and order_status in (1, 8, 2, 11, 3, 9, 4, 6, 10)"],
+		'ret'  => ['name' => t::w('Returns (deducted)', 'Қайтару (шегерілген)'), 'cond' => ''], // retail_return құжаттары: жоғарыдағы жолдардан шегерілген, мұнда сомасы (ksnap::calc)
 		'otk'  => ['name' => t::w('st:Отказ', 'Отказ'),    'cond' => "order_status in (5, 6, 10)"],
 	];
 	// Формат кестесі (2026-11-26): Предоплата мен Доплата — Нал / QR / Аударым / RED бойынша (ksnap::split), соңында курьер жалақысы
@@ -99,7 +100,7 @@
 	foreach ($k_rows as $key => $row) {
 		$r = $k_d['f'][$key];
 		if ($key == 'otk') $r['total'] = intval($r['refused']); // отказ: тапсырыстардың толық сомасы (түсімге кірмейді)
-		$r['srd'] = $r['number'] ? intval($r['total'] / $r['number']) : 0;
+		$r['srd'] = ($r['number'] && $key != 'ret') ? intval($r['total'] / $r['number']) : 0;
 		$k_sum[$key] = $r;
 	}
 
@@ -183,7 +184,7 @@
                             <? foreach ($k_grp as $kg => $kp): foreach ($kp as $pk): ?><td class="<?=($pk == 'cash' ? 'kf_s' : '')?>"><?=$k_pay[$pk]?></td><? endforeach; endforeach ?>
                         </tr>
                         <? foreach ($k_rows as $key => $row): $r = $k_sum[$key]; ?>
-                        <tr class="<?=($key=='all'?'k_row_all':'')?> <?=($key=='otk'?'k_row_otk':'')?> <?=(!$r['number']?'k_row_zero':'')?>">
+                        <tr class="<?=($key=='all'?'k_row_all':'')?> <?=($key=='otk' || $key=='ret'?'k_row_otk':'')?> <?=(!$r['number']?'k_row_zero':'')?>">
                             <td><?=$row['name']?></td>
                             <td><?=$r['number']?></td>
                             <td class="fr_price"><?=$r['srd']?></td>

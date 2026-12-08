@@ -45,6 +45,14 @@
 		$val[$d]['s_t'.$t] = intval($r['sm']);
 		$val[$d]['c_t'.$t] = intval($r['cnt']);
 	}
+	// Қайтарулар (retail_return, config/ret_report.php): өз күнінде арна сатылымынан шегеріледі, «Қайтарулар» жолында көрсетіледі
+	require_once __DIR__.'/../config/ret_report.php';
+	foreach (rrep::by($company, $p_start, $p_to, $fb, "CONCAT($b_ord, '|', IFNULL(o.order_type, 0))") as $k => $x) {
+		[$d, $t] = explode('|', $k) + [1 => 0]; $t = intval($t);
+		if (!isset($val[$d]) || !in_array($t, $types)) continue;
+		$val[$d]['s_t'.$t] = intval(@$val[$d]['s_t'.$t]) - $x['total'];
+		$val[$d]['ret_a'] = intval(@$val[$d]['ret_a']) + $x['total'];
+	}
 
 	// ---------- Қолмен енгізілгендер ----------
 	// Барлығы: ортақ + барлық точканыкі; точкада: өзінікі + ортақтың үлесі

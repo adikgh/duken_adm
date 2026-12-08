@@ -124,6 +124,13 @@
 			$items[(int)$r['product_id']] = ['id' => (int)$r['product_id'], 'name' => ($nm !== '' ? $nm : '#'.$r['product_id']).$bs, 'nh' => fun::name_html($r['name_kz'] ?: $r['name_ru']).($bs !== '' ? ' <small>'.htmlspecialchars($bs).'</small>' : ''), 'qty' => (float)$r['qty'], 'rev' => (float)$r['rev'], 'cost' => null, 'mrg' => null, 'zero' => false];
 		}
 	}
+	// Қайтарулар (retail_return, config/ret_report.php): қайтарылған саны мен сомасы шегеріледі, толық қайтарылған тағам сатылмаған болып саналады
+	require_once __DIR__.'/../config/ret_report.php';
+	$ret_sum = 0;
+	if ($items && !$is_future) foreach (rrep::items($company, $p_start, $p_to, $f_branch) as $r_pid => $r_x) if (isset($items[$r_pid])) {
+		$items[$r_pid]['qty'] -= $r_x['qty']; $items[$r_pid]['rev'] -= $r_x['gross']; $ret_sum += $r_x['gross'];
+		if ($items[$r_pid]['qty'] <= 0 && $items[$r_pid]['rev'] <= 0) unset($items[$r_pid]);
+	}
 	$sold_cnt = count($items);
 
 	// ---------- Мүлдем өтпейтін тағамдар (тек Ай / Жыл): архивте емес, кезеңде бірде-бір рет сатылмаған — бөлек «0» тобы ----------
@@ -256,7 +263,7 @@
 			<div class="st_kpi st_kpi_main">
 				<div class="st_kpi_h"><i class="fal fa-wallet"></i><?=abc_h('Revenue')?></div>
 				<div class="st_kpi_v"><?=abc_money($tot['rev'])?></div>
-				<div class="st_kpi_s"><?=abc_h('at menu prices, without discounts')?></div>
+				<div class="st_kpi_s"><?=abc_h('at menu prices, without discounts')?><?=$ret_sum ? ' · Қайтару шегерілді: '.abc_money($ret_sum) : ''?></div>
 			</div>
 			<div class="st_kpi">
 				<div class="st_kpi_h"><i class="fal fa-calculator"></i><?=abc_h('Food cost')?></div>

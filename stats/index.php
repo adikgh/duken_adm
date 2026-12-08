@@ -121,6 +121,7 @@
 
 	// ---------- Өткен күндер — 06:00-де сақталған касса есебінен (kassa/ksnap_lib.php), бүгін — тапсырыстардан ----------
 	include_once "../kassa/ksnap_lib.php";
+	require_once __DIR__.'/../config/ret_report.php'; // қайтарулар (retail_return) түсімнен шегеріледі, өз күнімен
 	$ks_on = class_exists('ksnap', false) && ksnap::ready();
 	$ks_to = min($p_end_d, $today_bd); // сақталған бөлік: [p_start_d, ks_to)
 	$ks_days = ($ks_on && $p_start_d < $ks_to) ? ksnap::agg($company, $f_branch, $p_start_d, $ks_to, 'day') : [];
@@ -151,6 +152,11 @@
 	$cur['cnt'] = intval(@$cur['cnt']) + $ks['f']['all']['number'];
 	$cur['total'] = intval(@$cur['total']) + $ks['f']['all']['total'] - $ks['f']['all']['kept'];
 	foreach (['pay_qr', 'pay_cash', 'pay_transfer', 'pay_red', 'pay_prepay', 'pay_delivery'] as $pk) $cur[$pk] = intval(@$cur[$pk]) + $ks['f']['all'][$pk];
+	// қайтарулар: бүгінгі (тірі) бөлік тапсырыс сұранысынан тыс шегеріледі, сақталған күндерде (ksnap) шегерілген
+	$ret = rrep::sum($company, $live_start, $p_to, $f_branch);
+	$cur['total'] -= $ret['total']; $cur['pay_cash'] -= $ret['cash']; $cur['pay_qr'] -= $ret['qr']; $cur['pay_transfer'] -= $ret['transfer'];
+	$ret['n'] += $ks['f']['ret']['number']; $ret['total'] += $ks['f']['ret']['total'];
+	if (!$ks_prv) $prv['total'] = intval(@$prv['total']) - rrep::sum($company, $c_start, $c_to, $f_branch)['total'];
 	$otk['cnt'] = intval(@$otk['cnt']) + $ks['f']['otk']['number'];
 	$otk['total'] = intval(@$otk['total']) + $ks['f']['otk']['refused'];
 	$otk['kept'] = intval(@$otk['kept']) + $ks['f']['otk']['kept'];
@@ -199,6 +205,9 @@
 	while ($g_q && $g_d = mysqli_fetch_assoc($g_q)) {
 		if (isset($series[$g_d['k']])) { $series[$g_d['k']]['cnt'] = intval($g_d['cnt']); $series[$g_d['k']]['total'] = intval($g_d['total']); $series[$g_d['k']]['otk'] = intval($g_d['otk']); }
 	}
+	// қайтарулар өз сағатында/күнінде/айында шегеріледі
+	$g_ex = $mode == 'd' ? "HOUR(ins_dt)" : ($mode == 'y' ? "DATE_FORMAT($bd, '%Y-%m')" : $bd);
+	foreach (rrep::by($company, $mode == 'd' ? $p_start : $live_start, $p_to, $f_branch, $g_ex) as $g_k => $g_x) if (isset($series[$g_k])) $series[$g_k]['total'] -= $g_x['total'];
 	// сақталған өткен күндер (сағат графигі — тапсырыстардан)
 	if ($mode != 'd') foreach ($ks_days as $kd => $ks_d) {
 		$k = $mode == 'y' ? substr($kd, 0, 7) : $kd;
@@ -265,6 +274,7 @@
 		$k = isset($types[$t_d['order_type']]) ? $t_d['order_type'] : 1;
 		$types[$k]['cnt'] += $t_d['cnt']; $types[$k]['total'] += $t_d['total'];
 	}
+	foreach (rrep::by($company, $live_start, $p_to, $f_branch, 'o.order_type') as $t_k => $t_x) $types[isset($types[$t_k]) ? $t_k : 1]['total'] -= $t_x['total'];
 	foreach ([1 => 'dl', 2 => 'yo', 4 => 'cf', 3 => 'sv'] as $k => $fk) {
 		$types[$k]['cnt'] += $ks['f'][$fk]['number'];
 		$types[$k]['total'] += $ks['f'][$fk]['total'] - $ks['f'][$fk]['kept'];
@@ -280,6 +290,7 @@
 		while ($b_q && $b_d = mysqli_fetch_assoc($b_q)) {
 			if (isset($by_branch[$b_d['branch_id']])) { $by_branch[$b_d['branch_id']]['cnt'] = $b_d['cnt']; $by_branch[$b_d['branch_id']]['total'] = $b_d['total']; }
 		}
+		foreach (rrep::by($company, $live_start, $p_to, 0, 'r.branch_id') as $b_k => $b_x) if (isset($by_branch[$b_k])) $by_branch[$b_k]['total'] -= $b_x['total'];
 		if ($ks_on && $p_start_d < $ks_to) foreach ($by_branch as $id => $b) {
 			$kb = ksnap::agg($company, $id, $p_start_d, $ks_to, 'all');
 			if (!isset($kb['all'])) continue;
@@ -302,6 +313,7 @@
 		$w_q = db::query("select WEEKDAY($bd) + 1 as w, COUNT(DISTINCT $bd) as days, COALESCE(SUM(total), 0) as total from retail_orders
 			where $base and $ok_st and ins_dt >= '$live_start' and ins_dt < '$p_to' group by w");
 		while ($w_q && $w_d = mysqli_fetch_assoc($w_q)) { $wdays[$w_d['w']]['total'] += $w_d['total']; $wdays[$w_d['w']]['days'] += $w_d['days']; }
+		foreach (rrep::by($company, $live_start, $p_to, $f_branch, "WEEKDAY($bd) + 1") as $w_k => $w_x) if (isset($wdays[$w_k])) $wdays[$w_k]['total'] -= $w_x['total'];
 		foreach ($ks_days as $kd => $ks_d) {
 			if (!$ks_d['f']['all']['number']) continue;
 			$w = date('N', strtotime($kd));
@@ -324,8 +336,14 @@
 		left join product p on p.id = op.product_id
 		where o.company_id = '$company' and o.number is not null and o.order_status in (1, 8, 2, 11, 3, 9, 4) ".($f_branch ? " and o.branch_id = '$f_branch'" : "")."
 			and o.ins_dt >= '$p_start' and o.ins_dt < '$p_to'
-		group by op.product_id order by total desc limit 10");
+		group by op.product_id order by total desc");
 	while ($tp_q && $tp_d = mysqli_fetch_assoc($tp_q)) $top[] = $tp_d;
+	// қайтарылған тауар саны мен сомасы шегеріледі, содан кейін ең көп сатылған 10
+	$tp_r = rrep::items($company, $p_start, $p_to, $f_branch);
+	foreach ($top as $tp_i => $tp_d) { $tp_x = @$tp_r[(int)$tp_d['product_id']]; if ($tp_x) { $top[$tp_i]['qty'] -= $tp_x['qty']; $top[$tp_i]['total'] -= $tp_x['gross']; } }
+	$top = array_values(array_filter($top, function ($t) { return $t['qty'] > 0 || $t['total'] > 0; }));
+	usort($top, function ($a, $b) { return $b['total'] <=> $a['total']; });
+	$top = array_slice($top, 0, 10);
 	$top_max = $top ? max(1, intval($top[0]['total'])) : 1;
 
 
@@ -449,6 +467,13 @@
 						<div class="st_li_p"></div>
 						<div class="st_li_v"><?=st_money(@$cur['pay_delivery'])?></div>
 					</div>
+					<? if ($ret['total']): ?>
+					<div class="st_li st_li_sub">
+						<div class="st_li_n"><i class="fal fa-undo"></i>Қайтарулар (шегерілген)</div>
+						<div class="st_li_p"><?=st_num($ret['n'])?> шт</div>
+						<div class="st_li_v">−<?=st_money($ret['total'])?></div>
+					</div>
+					<? endif ?>
 				</div>
 			</div>
 

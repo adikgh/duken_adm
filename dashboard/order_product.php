@@ -38,10 +38,20 @@
     $obq = db::query("select id, name from company_branch where company_id = '$company' order by number asc");
     while ($ob = mysqli_fetch_assoc($obq)) $o_branches[] = $ob;
 
+    // қайтарулар (retail_return) өз күнімен шегеріледі: config/ret_report.php
+    require_once __DIR__.'/../config/ret_report.php';
+    $r_to = date('Y-m-d H:i:s', strtotime($end_cdate)); // BETWEEN шегі қоса, қайтаруда [start, end)
+    $r_items = rrep::items($company, $start_cdate, $r_to, $f_branch);
+
     // тағам бойынша: саны (quantity қосындысы) және сомасы
     $cashboxp = db::query("select p.product_id, max(p.price) price, SUM(p.quantity) AS quantity, SUM(p.quantity * p.price) AS total
         from retail_orders_products p inner join retail_orders o on o.id = p.order_id
         where $sale_cond GROUP BY p.product_id order by quantity desc");
+    $cashboxp = mysqli_fetch_all($cashboxp, MYSQLI_ASSOC);
+    foreach ($cashboxp as $i => $r) if (isset($r_items[(int)$r['product_id']])) { $cashboxp[$i]['quantity'] -= $r_items[(int)$r['product_id']]['qty']; $cashboxp[$i]['total'] -= $r_items[(int)$r['product_id']]['gross']; }
+    $cashboxp = array_values(array_filter($cashboxp, function ($r) { return $r['quantity'] > 0 || $r['total'] > 0; }));
+    usort($cashboxp, function ($a, $b) { return $b['quantity'] <=> $a['quantity']; });
+    $ret_qn = array_sum(array_column($r_items, 'qty')); $ret_total = array_sum(array_column($r_items, 'gross'));
 
     // каталог бойынша
     $cat_sum = [];
@@ -49,6 +59,7 @@
         from retail_orders_products p inner join retail_orders o on o.id = p.order_id inner join product pr on pr.id = p.product_id
         where $sale_cond GROUP BY pr.catalog_id");
     while ($r = mysqli_fetch_assoc($cq)) $cat_sum[$r['catalog_id']] = $r;
+    foreach ($r_items as $ri) if (isset($cat_sum[$ri['catalog_id']])) { $cat_sum[$ri['catalog_id']]['quantity'] -= $ri['qty']; $cat_sum[$ri['catalog_id']]['total'] -= $ri['gross']; }
     $all_qn = 0; $all_total = 0;
     foreach ($cat_sum as $r) { $all_qn += $r['quantity']; $all_total += $r['total']; }
 
@@ -62,6 +73,8 @@
         while ($bq && $r = mysqli_fetch_assoc($bq)) if (isset($br_sale[(int)$r['branch_id']])) { $br_sale[(int)$r['branch_id']]['cnt'] = (int)$r['cnt']; $br_sale[(int)$r['branch_id']]['total'] = (int)$r['total']; }
         $bq = db::query("select o.branch_id, sum(p.quantity) qn from retail_orders_products p inner join retail_orders o on o.id = p.order_id where $br_cond group by o.branch_id");
         while ($bq && $r = mysqli_fetch_assoc($bq)) if (isset($br_sale[(int)$r['branch_id']])) $br_sale[(int)$r['branch_id']]['qn'] = (int)$r['qn'];
+        foreach (rrep::by($company, $start_cdate, $r_to, 0, 'r.branch_id') as $k => $x) if (isset($br_sale[(int)$k])) $br_sale[(int)$k]['total'] -= $x['total'];
+        foreach (rrep::qty_by($company, $start_cdate, $r_to, 0, 'r.branch_id') as $k => $q) if (isset($br_sale[(int)$k])) $br_sale[(int)$k]['qn'] -= $q;
     }
     $bs_cnt = array_sum(array_column($br_sale, 'cnt')); $bs_qn = array_sum(array_column($br_sale, 'qn')); $bs_total = array_sum(array_column($br_sale, 'total'));
     $number = 0;
@@ -176,6 +189,18 @@
                             <div class="uc_uin_other">100%</div>
                         </div>
                     </div>
+                    <? if ($ret_qn): ?>
+                    <div class="uc_ui">
+                        <div class="uc_uil">
+                            <div class="uc_ui_number"></div>
+                            <div class="uc_uiln"><div class="uc_uinu"><div class="uc_ui_name">Қайтару (жоғарыдағыдан шегерілген)</div></div></div>
+                            <div class="uc_uin_other"></div>
+                            <div class="uc_uin_other"><b><?=$ret_qn?></b> шт</div>
+                            <div class="uc_uin_other fr_price"><?=$ret_total?></div>
+                            <div class="uc_uin_other"></div>
+                        </div>
+                    </div>
+                    <? endif ?>
 
                 </div>
             </div>
@@ -198,7 +223,7 @@
                     </div>
                 </div>
                 <div class="uc_uc">
-                    <? while ($cashboxp_d = mysqli_fetch_assoc($cashboxp)): ?>
+                    <? while ($cashboxp_d = array_shift($cashboxp)): ?>
                         <? $product_d = product::product($cashboxp_d['product_id']) ?>
                         <? $catalog_d = product::pr_catalog($product_d['catalog_id']) ?>
                         <? if ($product_d): ?>

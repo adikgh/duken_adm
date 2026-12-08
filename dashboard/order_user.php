@@ -15,6 +15,9 @@
     // 
 	$oprs = db::query("select user_id, COUNT(*) AS paid from retail_orders where ins_dt BETWEEN '$start_cdate' and '$end_cdate' and company_id = '$company' GROUP BY user_id order by paid desc");
     $number_p1 = 0;
+    // қайтару құжаттары кассир бойынша (config/ret_report.php): сатылым санынан шегерілмейді, жеке бағанда
+    require_once __DIR__.'/../config/ret_report.php';
+    $r_user = rrep::by($company, $start_cdate, date('Y-m-d H:i:s', strtotime($end_cdate)), 0, 'IFNULL(r.user_id, 0)');
 
 
 	// site setting
@@ -43,6 +46,7 @@
                         <div class="uc_uh_name">Оператор</div>
                         <!-- <div class="uc_uh_other">Точка</div> -->
                         <div class="uc_uh_other">Продажа</div>
+                        <div class="uc_uh_other">Қайтару</div>
                     </div>
                 </div>
                 <div class="uc_uc">
@@ -61,6 +65,7 @@
                                 </div>
                                 <!-- <div class="uc_uin_other"><?=$catalog_d['name_ru']?></div> -->
                                 <div class="uc_uin_other "><?=$cashboxp_d['paid']?></div>
+                                <div class="uc_uin_other fr_price"><?=intval(@$r_user[(string)intval($cashboxp_d['user_id'])]['total'])?></div>
                             </div>
                         </div>
                     <? endwhile ?>
