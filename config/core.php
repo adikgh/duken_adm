@@ -92,9 +92,9 @@
       }
    } elseif (!$company && $my_companies) $company = (int)key($my_companies);
 
-   // Раздача / Кухня хосты: тек сол лауазымдар мен беттер, тариф модулі (config/alias.php)
-   require_once __DIR__.'/alias.php';
-   alias_gate();
+   // Поставщик рөлі: тек /supply/ (config/roles.php)
+   require_once __DIR__.'/roles.php';
+   role_gate();
 
    // тариф: модульдер, лимиттер, жазылым мерзімі (config/plan.php). Жолақ, ал жабу қосулы болса — жабу.
    require_once __DIR__.'/plan.php';
@@ -104,21 +104,6 @@
    // бизнес түрі (config/biz_types.php): bt_has('kitchen') т.б. Түрі таңдалмаса бәрі қосулы (бұрынғыдай)
    require_once __DIR__.'/biz_types.php';
    bt::load($company, (int)@$user_right['branch_id']); // 2026-12-07: точкасы бекітулі адам — точканың түрі
-   // Раздача / Кухня хосты: бизнес түрінде өшірулі болса кірмейді
-   if (!empty($alias) && $user_id && !bt_has('dist')) {
-      $bt_self = basename((string)@$_SERVER['SCRIPT_NAME']);
-      if (!in_array('/'.ltrim(str_replace('\\', '/', (string)@$_SERVER['SCRIPT_NAME']), '/'), ['/exit.php', '/pay/index.php', '/acc/index.php', '/acc/get.php'], true)) {
-         if (!empty($_POST) || preg_match('~(^|_)get\.php$~', $bt_self)) { http_response_code(403); exit('none'); }
-         http_response_code(403);
-         exit('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.htmlspecialchars(bt::w('bt:Off for type'), ENT_QUOTES).'</title></head>'
-            .'<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f7f8f6;font-family:Nunito,system-ui,sans-serif;color:#1c1f1d">'
-            .'<div style="max-width:420px;margin:16px;padding:28px;background:#fff;border:1px solid #e6e8e4;border-radius:16px;text-align:center">'
-            .'<div style="font-size:18px;font-weight:700;margin-bottom:8px">'.htmlspecialchars(bt::w('bt:Off for type'), ENT_QUOTES).'</div>'
-            .'<div style="font-size:14px;color:#767c78;margin-bottom:18px">'.htmlspecialchars(bt::name(bt::$type).' · '.bt::w('bt:Change type'), ENT_QUOTES).'</div>'
-            .'<a href="/exit.php" style="color:#08794b;font-weight:600">'.htmlspecialchars(t::w('Sign out', 'Шығу'), ENT_QUOTES).'</a></div></body></html>');
-      }
-   }
-
 
    // 2026-12-08 (Duken): «Дүкен» түрінде ресторан бөлімдері (bt_path_feat: кухня, раздача, жеткізу, QR, зал, граммовка, стоп-лист т.б.) ашылмайды
    if (!empty($user_id) && bt::$type == 12 && ($bt_pf = bt_path_feat(@$_SERVER['SCRIPT_NAME'])) && !bt_has($bt_pf)) bt_off_page();

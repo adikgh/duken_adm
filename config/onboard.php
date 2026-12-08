@@ -74,8 +74,6 @@ class onboard {
 			if (self::col('company', 'biz_type')) $done = ['biz' => isset($c['biz_type']) && $c['biz_type'] !== null && (int)$c['biz_type'] > 0] + $done;
 			// QR мәзір бизнес түрінде өшірулі болса (мысалы Опт) — QR қадамы жоқ
 			if (class_exists('bt', false) && !bt_has('qr')) unset($done['qr']);
-			// жеткізу қосулы болса ғана аймақ қадамы шығады
-			if (!empty($c['delivery'])) $done['zones'] = self::tb('company_delivery_zone') && self::any("select id from company_delivery_zone where company_id = '$cmp' limit 1");
 			$_SESSION[$ck] = ['t' => time(), 'd' => $done];
 		}
 
@@ -85,7 +83,6 @@ class onboard {
 			['catalog', '/products/catalog/', 'fa-folder'],
 			['products', '/products/', 'fa-utensils'],
 			['grammovka', '/products/cost2/', 'fa-calculator'],
-			['zones', '/delivery/', 'fa-map-marked-alt'],
 			['team', '/team/', 'fa-user-headset'],
 			['receipt', '/receipt/', 'fa-print'],
 			['qr', '/qr/', 'fa-qrcode'],

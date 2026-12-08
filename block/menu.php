@@ -41,22 +41,7 @@
 					<div class="mp_top">
 						<div class="mp_topc">
 
-							<? if (!empty($dist)): // Раздача хосты (config/alias.php): тапсырыс түрлері + Касса. Телефонда алғашқы 3-еуі төменде, қалғаны «Тағы» ішінде ?>
-								<? $dm_cd = fun::company($company);
-									$dm_types = [
-										'delivery' => ['new', 'car', 'fa-car', 'Delivery', 'Жеткізу'],
-										'yourself' => ['myself', 'user', 'fa-walking', 'Pickup', 'Өзімен'],
-										'service' => ['service', 'service', 'fa-backpack', 'Service', 'Сервис'],
-										'coffee' => ['coffee', 'coffee', 'fa-utensils', 'Cafe', 'Кафе'],
-									];
-									$dm_q = db::query("select nms from retail_orders_type order by number asc");
-									while ($dm_t = mysqli_fetch_assoc($dm_q)): $dm = @$dm_types[$dm_t['nms']]; if (!$dm || empty($dm_cd[$dm_t['nms']])) continue; ?>
-									<a class="mp_topi <?=(@$dist_menu == $dm[1] ? 'mp_topi_act' : '')?>" href="/orders/dist/?sort=<?=$dm[0]?>"><i class="fal <?=$dm[2]?>"></i><span><?=t::w($dm[3], $dm[4])?></span></a>
-								<? endwhile ?>
-								<a class="mp_topi <?=($menu_name=='kassa'?'mp_topi_act':'')?>" href="/kassa/?time=<?=$time_sort?>"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span></a>
-								<a class="mp_topi <?=(@$dist_menu == 'none' ? 'mp_topi_act' : '')?>" href="/orders/dist/?sort=none"><i class="fal fa-ban"></i><span><?=t::w('Refusals', 'Бас тарту')?></span></a>
-								<a class="mp_topi <?=(@$dist_menu == 'acc' ? 'mp_topi_act' : '')?>" href="/orders/dist/acc.php"><i class="fal fa-user"></i><span><?=t::w('Account', 'Аккаунт')?></span></a>
-							<? elseif ($user_right['positions_id'] == 3): ?>
+							<? if ($user_right['positions_id'] == 3): ?>
 								<a class="mp_topi <?=($menu_name=='kassa'?'mp_topi_act':'')?>" href="/kassa/?time=<?=$time_sort?>"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span></a>
 							<? else: ?>
 								<? // Аналитика беттері арасында ауысқанда таңдалған күн мен кезең (Күн/Апта/Ай/Жыл) сақталады
@@ -190,12 +175,6 @@
 								</div>
 							</div>
 							<div class="acc_list">
-								<? if (!empty($alias)): // Раздача / Кухня хосты: тек Оплата, Аккаунт, Шығу (басқа беттер config/alias.php-да жабық) ?>
-									<a class="menu_ci" href="/pay/">
-										<div class="menu_cin"><i class="fal fa-wallet"></i></div>
-										<div class="menu_cih"><?=t::w('Plan payment', 'Оплата')?></div>
-									</a>
-								<? else: ?>
 								<? if (@$user_right['positions_id'] != 3): // Компания баптаулары: company/index.php ?>
 									<a class="menu_ci" href="/start/"><? // «Жұмысты бастау»: виджет X-пен жабылса осы жерден ашылады ?>
 										<div class="menu_cin"><i class="fal fa-rocket"></i></div>
@@ -211,12 +190,6 @@
 									<div class="menu_cih"><?=t::w('Staff', 'Жұмысшылар')?></div>
 								</a>
 								<? if (@$user_right['positions_id'] != 3): // бизнес түрінде өшірулі бөлімдер жасырылады (config/biz_types.php) ?>
-									<? if (!function_exists('bt_has') || bt_has('delivery')): ?>
-									<a class="menu_ci" href="/delivery/">
-										<div class="menu_cin"><i class="fal fa-map-marked-alt"></i></div>
-										<div class="menu_cih"><?=t::w('Delivery zones', 'Жеткізу аймақтары')?></div>
-									</a>
-									<? endif ?>
 									<? if (!function_exists('bt_has') || bt_has('qr')): ?>
 									<a class="menu_ci" href="/qr/">
 										<div class="menu_cin"><i class="fal fa-qrcode"></i></div>
@@ -236,13 +209,10 @@
 										<div class="menu_cih"><?=t::w('Plan payment', 'Оплата')?></div>
 									</a>
 								<? endif ?>
-								<? endif // Раздача / Кухня хосты ?>
-								<? if (empty($dist)): // Раздачада «Аккаунт» мәзірдің өзінде (orders/dist/acc.php) ?>
 								<a class="menu_ci ac_open" href="/acc/">
 									<div class="menu_cin"><i class="fal fa-user"></i></div>
 									<div class="menu_cih"><?=t::w('Account', 'Аккаунт')?></div>
 								</a>
-								<? endif ?>
 								<a class="menu_ci acc_exit" href="/exit.php">
 									<div class="menu_cin"><i class="fal fa-sign-out"></i></div>
 									<div class="menu_cih"><?=t::w('Log out', 'Шығу')?></div>
