@@ -4,7 +4,7 @@
 
 	// Тағам фотосы (product.img): жүктеу (?up), Drive (?drive) және өшіру (?del). Жауап: JSON.
 	// Google Drive қосулы болса: браузер фотоны Drive-қа өзі жүктейді, мұнда тек сілтемесі product.img-ге жазылады (?drive).
-	// Drive қосылмаса (?up): файл adm.berik.c/assets/uploads/products/ ішіне p{id}_{уақыт}.jpg болып сақталады (800px-ке дейін кішірейтіледі).
+	// Drive қосылмаса (?up): файл adm.duken.c/assets/uploads/products/ ішіне p{id}_{уақыт}.jpg болып сақталады (800px-ке дейін кішірейтіледі).
 	header('Content-Type: application/json; charset=utf-8');
 	$out = function ($a) { echo json_encode($a, JSON_UNESCAPED_UNICODE); exit(); };
 

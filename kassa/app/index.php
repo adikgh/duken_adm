@@ -20,7 +20,7 @@
 	$h = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES); };
 
 	// касса адресі мен компания коды (block/menu.php «Кассаға кіру» сияқты)
-	$pos_base = preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']) ? 'https://posb.gprog.kz' : 'http://pos.berik.c';
+	$pos_base = preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']) ? 'https://kasd.gprog.kz' : 'http://pos.duken.c';
 	$pos_code = ltrim((string)(@$my_companies[$company]['code'] ?: @mysqli_fetch_row(db::query("select code from company where id = '".(int)@$company."'"))[0]), '#');
 	$pos_link = $pos_base.'/'.($pos_code !== '' ? '?code='.rawurlencode($pos_code) : '');
 	$pos_host = preg_replace('~^https?://~', '', $pos_base);

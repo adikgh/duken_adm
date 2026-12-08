@@ -1,7 +1,7 @@
 <?
 // Компанияның ашық сілтеме атауы (company.slug): QR меню мен жеке кабинет сілтемесі ?c=yaki.
 // company.code — құпия, тек касса мен админге кіру үшін; клиентке көрсетілмейді.
-// Дәл осы ереже my.berik.c/config/shop.php-те (slug_of, slug_from_name) — өзгертсеңіз екеуін бірге.
+// Дәл осы ереже my.duken.c/config/shop.php-те (slug_of, slug_from_name) — өзгертсеңіз екеуін бірге.
 
 function slug_col() {
 	static $on = null;

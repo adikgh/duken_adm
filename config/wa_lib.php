@@ -1,13 +1,13 @@
 <?php
-// WhatsApp арқылы растау коды. Бұл файл admin, delivery, dist, ktch сайттарында бірдей (my.berik.c да осыны қолданады).
-// Баптаулар бір жерде: базада sys_setting.wa_conf (dev ▸ WhatsApp), ескі запас: adm.berik.c/config/wa_conf.php (админде «WhatsApp» бетінен өзгертіледі).
+// WhatsApp арқылы растау коды. Бұл файл admin, delivery, dist, ktch сайттарында бірдей (my.duken.c да осыны қолданады).
+// Баптаулар бір жерде: базада sys_setting.wa_conf (dev ▸ WhatsApp), ескі запас: adm.duken.c/config/wa_conf.php (админде «WhatsApp» бетінен өзгертіледі).
 // Арналар: off - өшірулі, test - ештеңе жіберілмейді, код экранда шығады (тек локалда),
 //          green - Green-API (кәдімгі WhatsApp нөмірі), meta - Meta WhatsApp Cloud API (ресми, шаблонмен).
 
 if (!function_exists('wa_conf')) {
 
 function wa_conf_path() {
-	$main = __DIR__ . '/../../adm.berik.c/config/wa_conf.php';
+	$main = __DIR__ . '/../../adm.duken.c/config/wa_conf.php';
 	return is_file($main) ? $main : __DIR__ . '/wa_conf.php';
 }
 

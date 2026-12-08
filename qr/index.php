@@ -25,8 +25,8 @@
 
 	// Мәзір ашылатын сайттар: QR меню (qr.* алиасы) және жеке кабинет
 	$live = preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']);
-	$qr_base = $live ? 'https://qrb.gprog.kz' : 'http://qr.berik.c';
-	$my_base = $live ? 'https://myb.gprog.kz' : 'http://my.berik.c';
+	$qr_base = $live ? 'https://qrb.gprog.kz' : 'http://qr.duken.c';
+	$my_base = $live ? 'https://myb.gprog.kz' : 'http://my.duken.c';
 	// Клиентке ашық сілтеме компания атауымен (?c=yaki). company.code — құпия, тек касса мен админге.
 	$slug = slug_of($cmp);
 	$code = $slug;

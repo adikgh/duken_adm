@@ -46,9 +46,9 @@ class onboard {
 		try { $q = db::query($sql); return $q && mysqli_num_rows($q) > 0; } catch (Throwable $e) { return false; }
 	}
 
-	// кассаның адресі: live (*.gprog.kz) → posb.gprog.kz, локал → pos.berik.c
+	// кассаның адресі: live (*.gprog.kz) → kasd.gprog.kz, локал → pos.duken.c
 	public static function pos_url() {
-		return preg_match('~gprog\.kz$~i', (string)($_SERVER['HTTP_HOST'] ?? '')) ? 'https://posb.gprog.kz' : 'http://pos.berik.c';
+		return preg_match('~gprog\.kz$~i', (string)($_SERVER['HTTP_HOST'] ?? '')) ? 'https://kasd.gprog.kz' : 'http://pos.duken.c';
 	}
 
 	// қадамдар: [key, title, desc, url, icon, done]

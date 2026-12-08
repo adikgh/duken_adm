@@ -4,7 +4,7 @@
 	if (!$user_id) { header('location: /'); exit; }
 	if (@$user_right['positions_id'] == 3) { header('location: /kassa/'); exit; }
 
-	// Чек редакторы: кассадағы чектің (pos.berik.c/orders/order_print.php) көрінісі, әр компанияға бөлек
+	// Чек редакторы: кассадағы чектің (pos.duken.c/orders/order_print.php) көрінісі, әр компанияға бөлек
 	$cmp = (int)$company;
 	if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 	// 2026-12-07: 2+ точкада әр точканың өз чегі (?b=id). b жоқ — барлық точкаға ортақ чек

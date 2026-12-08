@@ -1,6 +1,6 @@
 <?php
-// QR мәзір шаблондары (2026-12-05). Бұл файл my.berik.c және adm.berik.c сайттарының config/ ішінде БІРДЕЙ.
-// Шаблон = my.berik.c/assets/css/menu-tN.css (0 = Негізгі, CSS-сіз). Таңдау company_menu.look JSON-да `tpl`.
+// QR мәзір шаблондары (2026-12-05). Бұл файл my.duken.c және adm.duken.c сайттарының config/ ішінде БІРДЕЙ.
+// Шаблон = my.duken.c/assets/css/menu-tN.css (0 = Негізгі, CSS-сіз). Таңдау company_menu.look JSON-да `tpl`.
 // Деңгейлер: std (Стандарт), vip (Вип), own (Арнайы: тек `slug` тізіміндегі компанияға көрінеді және іске қосылады).
 // Бизнес түріне (company.biz_type, bt::types) сай: mtpl_for($bt) — әр түрге 10 Стандарт + 5 Вип, сол түрге арналғаны бірінші.
 // Жаңа шаблон: menu-tN.css жасап, осында mtpl_all()-ға қосу, adm assets/css/qr.css-ке .qr_tpl_N алдын ала көрінісін, adm assets/js/qr.js def-ке түсін.

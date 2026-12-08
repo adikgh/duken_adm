@@ -5,7 +5,7 @@
 	if (!$user_id) { header('location: /'); exit; }
 	if (@$user_right['positions_id'] == 3) { header('location: /kassa/'); exit; }
 
-	// Акциялар: % жеңілдік, касса тапсырысқа таңдайды (pos.berik.c cashbox, promo.js)
+	// Акциялар: % жеңілдік, касса тапсырысқа таңдайды (pos.duken.c cashbox, promo.js)
 	$cmp = (int)$company;
 	if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 	mysqli_report(MYSQLI_REPORT_OFF);
