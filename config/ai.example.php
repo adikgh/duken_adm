@@ -13,4 +13,4 @@ const GDRIVE_CLIENT_ID = '';
 const GDRIVE_CLIENT_SECRET = '';
 const GDRIVE_REDIRECT = 'http://localhost';
 // Drive-тағы негізгі папка аты (сайт өзі жасайды)
-const GDRIVE_ROOT = 'Berik POS';
+const GDRIVE_ROOT = 'Berik Duken';

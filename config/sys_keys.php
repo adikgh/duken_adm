@@ -12,13 +12,13 @@ if (!function_exists('sys_keys_ai')) {
 			define('GDRIVE_CLIENT_ID', sys_set('gdrive_client_id'));
 			define('GDRIVE_CLIENT_SECRET', sys_set('gdrive_client_secret'));
 			define('GDRIVE_REDIRECT', sys_set('gdrive_redirect', 'http://localhost'));
-			define('GDRIVE_ROOT', sys_set('gdrive_root', 'Berik POS'));
+			define('GDRIVE_ROOT', sys_set('gdrive_root', 'Berik Duken'));
 			define('APIFY_TOKEN', sys_set('apify_token'));
 		} else {
 			foreach ([__DIR__.'/ai.php', dirname(__DIR__, 2).'/adm.duken.c/config/ai.php'] as $f) if (is_file($f)) { require_once $f; break; }
 		}
 		$def = ['ANTHROPIC_API_KEY' => '', 'CLAUDE_MODEL' => 'auto', 'GDRIVE_CLIENT_ID' => '', 'GDRIVE_CLIENT_SECRET' => '',
-			'GDRIVE_REDIRECT' => 'http://localhost', 'GDRIVE_ROOT' => 'Berik POS', 'APIFY_TOKEN' => ''];
+			'GDRIVE_REDIRECT' => 'http://localhost', 'GDRIVE_ROOT' => 'Berik Duken', 'APIFY_TOKEN' => ''];
 		foreach ($def as $k => $v) if (!defined($k)) define($k, $v);
 	}
 }

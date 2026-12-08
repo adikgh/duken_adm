@@ -21,7 +21,7 @@
 			<!-- Сол жақ: бренд (телефонда жоғарғы жасыл жолақ) -->
 			<div class="lg_side">
 				<div class="lg_brand">
-					<span class="lg_logo"><img src="/assets/img/logo/berik-icon.svg" alt="BERIK POS" width="44" height="44"></span>
+					<span class="lg_logo"><img src="/assets/img/logo/berik-icon.svg" alt="Berik Duken" width="44" height="44"></span>
 					<span class="lg_name"><span>BERIK <b>POS</b></span><small><?=$alias_cfg ? t::w($alias_cfg['name'][0], $alias_cfg['name'][1]) : 'Admin'?></small></span>
 				</div>
 				<div class="lg_side_t">
@@ -32,7 +32,7 @@
 						<li><i class="fal fa-receipt"></i><span>Тапсырыстар мен тағамдар</span></li>
 					</ul>
 				</div>
-				<div class="lg_side_f">© Berik POS, <?=date('Y')?></div>
+				<div class="lg_side_f">© Berik Duken, <?=date('Y')?></div>
 			</div>
 
 			<!-- Оң жақ: кіру формасы -->

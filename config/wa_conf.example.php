@@ -12,5 +12,5 @@ return [
 	'meta_button' => 1,            // шаблонда «Кодты көшіру» батырмасы бар
 	'login' => ['admin' => 1, 'delivery' => 0, 'dist' => 0, 'ktch' => 0],
 	'trust_days' => 365,
-	'text' => 'BERIK POS: растау коды %s. Ешкімге айтпаңыз.',
+	'text' => 'Berik Duken: растау коды %s. Ешкімге айтпаңыз.',
 ];
