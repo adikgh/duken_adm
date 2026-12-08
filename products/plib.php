@@ -99,7 +99,10 @@
 			$r = stk::row("select id from product_catalog where company_id = ? and ifnull(arh, 0) = 0 and (name_kz = ? or name_ru = ?) order by id limit 1", [(int)$cmp, $name, $name]);
 			if ($r) return (int)$r['id'];
 			if (!$create) return 0;
-			stk::q("insert into product_catalog (company_id, name_kz, name_ru, color) values (?, ?, ?, '#b3bac7')", [(int)$cmp, $name, $name]);
+			// касса тек type = 'main' санаттарын көрсетеді; түс — санат палитрасынан кезекпен (011_category_color.sql-дағыдай)
+			$pal = ['#698cc8', '#E3B505', '#e7707d', '#a2d246', '#7d6dad', '#6ac0f3', '#0EA768', '#1f75a8'];
+			$n = (int)stk::row("select count(*) n from product_catalog where company_id = ?", [(int)$cmp])['n'];
+			stk::q("insert into product_catalog (company_id, name_kz, name_ru, type, color, level, number) values (?, ?, ?, 'main', ?, 1, ?)", [(int)$cmp, $name, $name, $pal[$n % count($pal)], $n + 1]);
 			return stk::id();
 		}
 	}
