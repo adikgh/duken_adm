@@ -16,3 +16,6 @@
 !/assets/uploads/users/Sample_User_Icon.png
 _bak_*/
 /config/client_link_secret.php
+
+# Duken миграциялары (2026-12-08): репода сақталады
+!/sql/duken/*.sql
