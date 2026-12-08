@@ -1,4 +1,5 @@
 <? include "../config/core.php";
+	require_once "../config/roles.php"; // лауазымдардың тұрақты рұқсаттары (бір жолдық түсіндірме)
 
 	// жұмысшылар: тек кірген адам, басшылық (1 құрушы, 2 директор)
 	if (!$user_id) { header('location: /'); exit(); }
@@ -40,16 +41,6 @@
 	}
 
 
-	// Windows кассадағы рұқсаттар (company_staff_perm, 007): лауазым бойынша, жол жоқ болса — бәрі рұқсат
-	$pm_keys = ['discount' => 'Жеңілдік', 'price' => 'Бағаны өзгерту', 'delete' => 'Өшіру', 'return' => 'Қайтару', 'cash_out' => 'Ақша алу', 'z_report' => 'Z-есеп'];
-	$pm_on = $can_edit && mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_staff_perm'")) > 0;
-	$tm_perm = [];
-	if ($pm_on) {
-		$q = db::query("select * from company_staff_perm where company_id = '".(int)$company."'");
-		while ($r = mysqli_fetch_assoc($q)) $tm_perm[(int)$r['position_id']] = $r;
-		if (empty($_SESSION['tm_csrf'])) $_SESSION['tm_csrf'] = bin2hex(random_bytes(16));
-	}
-
 	// site setting
 	$menu_name = 'team';
 	$page_name = 'Жұмысшылар';
@@ -79,6 +70,7 @@
 			<? foreach ($groups as $pid => $list): if (!$list) continue; ?>
 				<div class="tm_grp">
 					<div class="tm_grp_h"><i class="fal <?=($pos_icon[$pid] ?? 'fa-user')?>"></i><span><?=($pos_kz[$pid] ?? $positions[$pid]['name_ru'])?></span><b><?=count($list)?></b></div>
+					<p class="tm_role"><?=htmlspecialchars(roles::summary($pid))?></p>
 					<div class="tm_list">
 						<? foreach ($list as $r): ?>
 							<div class="tm_i" data-id="<?=$r['staff_id']?>">
@@ -105,28 +97,6 @@
 				</div>
 			<? endforeach ?>
 		</div>
-
-		<? if ($pm_on): ?>
-			<div class="tm_pm" data-csrf="<?=htmlspecialchars($_SESSION['tm_csrf'])?>">
-				<div class="tm_grp_h"><i class="fal fa-shield-check"></i><span>Кассадағы рұқсаттар</span></div>
-				<p class="tm_pm_note">Windows касса программасы үшін: лауазым бойынша кассир не істей алады. Өзгеріс кассаға келесі синхронда түседі.</p>
-				<div class="tm_pm_wrap">
-					<table class="tm_pm_t">
-						<thead><tr><th>Лауазым</th><? foreach ($pm_keys as $k => $nm): ?><th><?=$nm?></th><? endforeach ?></tr></thead>
-						<tbody>
-							<? foreach ($positions as $pid => $p): ?>
-								<tr data-pos="<?=$pid?>">
-									<td><i class="fal <?=($pos_icon[$pid] ?? 'fa-user')?>"></i> <?=htmlspecialchars($pos_kz[$pid] ?? $p['name_ru'])?></td>
-									<? foreach ($pm_keys as $k => $nm): ?>
-										<td data-label="<?=$nm?>"><label class="tm_sw"><input type="checkbox" class="tm_pm_in" data-key="<?=$k?>"<?=(!isset($tm_perm[$pid]) || (int)$tm_perm[$pid][$k] ? ' checked' : '')?>><i></i></label></td>
-									<? endforeach ?>
-								</tr>
-							<? endforeach ?>
-						</tbody>
-					</table>
-				</div>
-			</div>
-		<? endif ?>
 
 	</div>
 

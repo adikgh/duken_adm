@@ -24,20 +24,6 @@
 	}
 
 
-	// Windows кассадағы рұқсат (company_staff_perm): бір лауазымның бір жалаушасы. POST + CSRF (team/index.php data-csrf)
-	if (isset($_GET['perm'])) {
-		header('Content-Type: application/json; charset=utf-8');
-		$keys = ['discount', 'price', 'delete', 'return', 'cash_out', 'z_report'];
-		$key = (string)@$_POST['key']; $pid = (int)@$_POST['pos']; $val = (int)@$_POST['val'] ? 1 : 0;
-		if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['tm_csrf']) || !hash_equals($_SESSION['tm_csrf'], (string)@$_POST['csrf'])) exit(json_encode(['ok' => false, 'msg' => 'Бетті жаңартып, қайта көріңіз'], JSON_UNESCAPED_UNICODE));
-		if (!in_array($key, $keys, true) || $pid <= 1 || !mysqli_num_rows(db::query("select id from company_staff_positions where id = '$pid'"))
-			|| !mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_staff_perm'"))) exit(json_encode(['ok' => false, 'msg' => 'Қате']));
-		$st = mysqli_prepare(db::$connect, "insert into company_staff_perm (company_id, position_id, `$key`) values (?, ?, ?) on duplicate key update `$key` = values(`$key`)");
-		$cmp = (int)$company;
-		mysqli_stmt_bind_param($st, 'iii', $cmp, $pid, $val);
-		exit(json_encode(['ok' => (bool)mysqli_stmt_execute($st), 'val' => $val]));
-	}
-
 	// нөмір бойынша базадағы адамды табу (қосу формасы үшін)
 	if (isset($_GET['find'])) {
 		header('Content-Type: application/json; charset=utf-8');
