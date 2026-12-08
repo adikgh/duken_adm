@@ -37,7 +37,7 @@ class bt {
 	// Сайттардағы мүмкіндіктер. Тізімде жоқ мүмкіндік — қосулы.
 	public static function feats($id) {
 		$all = ['delivery', 'pickup', 'tables', 'kitchen', 'dist', 'qr', 'qr_order', 'order_number_call', 'preorder_date', 'guests', 'weight_kg', 'debt', 'prepay', 'multi_cart',
-			'recipes', 'stop_list', 'menu_ai', 'rnp']; // 2026-12-08: техкарта/шикізат, стоп-лист, AI мәзір импорты, РНП — тек Дүкенде өшік
+			'stop_list', 'rnp']; // 2026-12-08: стоп-лист, РНП — тек Дүкенде өшік
 		$on = [
 			1 => ['delivery', 'pickup', 'kitchen', 'dist', 'qr', 'qr_order', 'prepay'],
 			2 => ['delivery', 'pickup', 'tables', 'kitchen', 'qr', 'qr_order', 'multi_cart'],
@@ -52,7 +52,7 @@ class bt {
 			11 => ['delivery', 'pickup', 'dist', 'weight_kg', 'debt'],
 			12 => ['pickup', 'weight_kg', 'debt', 'multi_cart'],
 		];
-		$rest = ['recipes', 'stop_list', 'menu_ai', 'rnp']; // 1..11 түрлерде бұрынғыдай қосулы
+		$rest = ['stop_list', 'rnp']; // 1..11 түрлерде бұрынғыдай қосулы
 		if ($id != 12 && isset($on[$id])) $on[$id] = array_merge($on[$id], $rest);
 		$r = array_fill_keys($all, false);
 		foreach (isset($on[$id]) ? $on[$id] : $all as $f) $r[$f] = true;
@@ -535,7 +535,7 @@ function bt_has($f) { return bt::has($f); }
 function bt_path_feat($path) {
 	$map = ['/orders/kitchen/' => 'kitchen', '/orders/dist/' => 'dist', '/delivery/' => 'delivery', '/qr/' => 'qr', '/tables/' => 'tables', '/hall/' => 'tables',
 		'/call/' => 'order_number_call',
-		'/products/stop/' => 'stop_list', '/products/import/' => 'menu_ai', '/rnp/' => 'rnp'];
+		'/products/stop/' => 'stop_list', '/rnp/' => 'rnp'];
 	$path = '/'.ltrim(str_replace('\\', '/', (string)$path), '/');
 	foreach ($map as $p => $f) if (strpos($path, $p) === 0) return $f;
 	return '';

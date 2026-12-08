@@ -32,7 +32,6 @@ class plan {
 	// Бөлім → модуль (adm хосты). Ұзынырақ жол бірінші тексеріледі.
 	public static $pages = [
 		'/waybill/ai.php' => 'ai',
-		'/products/import/' => 'ai',
 		'/waybill/' => 'stock',
 		'/opiu/' => 'fin',
 		'/rnp/' => 'fin',
