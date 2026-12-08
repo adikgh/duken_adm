@@ -149,7 +149,7 @@
 					<!-- PIN кассаға кіретіндерге: Менеджер (4) мен Кассир (5) -->
 					<div class="form_im tm_code_box">
 						<div class="form_span">Кассаға кіру PIN (4 сан):</div>
-						<input type="tel" class="form_txt fr_code tm_in_code" maxlength="4" placeholder="Өзгертпесеңіз бос қалдырыңыз">
+						<input type="tel" inputmode="numeric" pattern="[0-9]{4}" class="form_txt fr_code tm_in_code" maxlength="4" autocomplete="off" placeholder="4 сан · өзгертпесеңіз бос қалдырыңыз">
 						<i class="fal fa-key form_icon"></i>
 					</div>
 					<div class="form_im tm_pass_box">

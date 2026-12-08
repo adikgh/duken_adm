@@ -137,3 +137,6 @@ $(document).ready(function() {
 	});
 
 });
+
+// PIN: тек 4 сан
+$(document).on('input', '.tm_in_code', function () { var v = this.value.replace(/\D/g, '').slice(0, 4); if (v !== this.value) this.value = v })
