@@ -72,7 +72,7 @@
 					<div class="tm_list">
 						<? foreach ($list as $r): ?>
 							<div class="tm_i" data-id="<?=$r['staff_id']?>">
-								<div class="tm_av lazy_img" data-src="/assets/uploads/users/<?=htmlspecialchars($r['img'])?>"><? if (!$r['img']): ?><?=mb_strtoupper(mb_substr($r['name'], 0, 1))?><? endif ?></div>
+								<div class="tm_av<?=($r['img'] ? ' lazy_img" data-src="/assets/uploads/users/'.htmlspecialchars((string)$r['img']) : '')?>"><? if (!$r['img']): ?><?=mb_strtoupper(mb_substr($r['name'], 0, 1))?><? endif ?></div>
 								<div class="tm_info">
 									<div class="tm_name"><?=htmlspecialchars($r['name'].' '.$r['surname'])?></div>
 									<div class="tm_meta">
@@ -83,7 +83,7 @@
 								<? if ($can_edit): ?>
 									<div class="tm_btns">
 										<div class="ctg_b tm_edit" title="Өзгерту"
-											data-name="<?=htmlspecialchars($r['name'])?>" data-surname="<?=htmlspecialchars($r['surname'])?>"
+											data-name="<?=htmlspecialchars((string)$r['name'])?>" data-surname="<?=htmlspecialchars((string)$r['surname'])?>"
 											data-phone="<?=htmlspecialchars($r['phone'])?>" data-pos="<?=$r['positions_id']?>" data-branch="<?=intval($r['branch_id'])?>"
 											data-lock="<?=(tm_name_lock($r, $user_right, $user_id) ? 1 : 0)?>"><i class="fal fa-pen"></i></div>
 										<div class="ctg_b ctg_b_red tm_del" title="Тізімнен шығару"><i class="fal fa-user-minus"></i></div>

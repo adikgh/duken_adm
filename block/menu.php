@@ -130,7 +130,7 @@
 <?
 								// аватар: файл бар болса сурет, жоқ болса аты-жөнінің бас әріптері
 								$ava_url = (@$user['img'] && is_file($_SERVER['DOCUMENT_ROOT'].'/assets/uploads/users/'.basename($user['img']))) ? '/assets/uploads/users/'.rawurlencode(basename($user['img'])) : '';
-								$ava_ini = htmlspecialchars(mb_strtoupper(mb_substr(trim(@$user['name']), 0, 1).mb_substr(trim(@$user['surname']), 0, 1)));
+								$ava_ini = htmlspecialchars(mb_strtoupper(mb_substr(trim((string)@$user['name']), 0, 1).mb_substr(trim((string)@$user['surname']), 0, 1)));
 								if ($ava_ini === '') $ava_ini = '<i class="fal fa-user"></i>';
 								$ava_html = $ava_url ? '<img src="'.$ava_url.'" alt="">' : $ava_ini;
 							?>
