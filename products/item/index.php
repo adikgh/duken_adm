@@ -91,7 +91,7 @@
 						<span class="pcard_l"><?=t::w('Price', 'Бағасы')?>, тг</span>
 						<input type="text" class="pcard_in pc_price" inputmode="numeric" value="<?=(int)$product_d['price']?>">
 					</label>
-					<? if (bt::$type && bt_has('weight_kg') && fun::has_col('product', 'unit')): // Опт: кг-мен сату — баға 1 кг үшін, кассада салмағы жазылады ?>
+					<? if (fun::has_col('product', 'unit')): // кг-мен сату — баға 1 кг үшін, кассада салмағы жазылады ?>
 						<label class="pcard_f">
 							<span class="pcard_l"><?=t::w('Sold by', 'Қалай сатылады')?></span>
 							<select class="pcard_in pc_unit">

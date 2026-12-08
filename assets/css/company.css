@@ -13,7 +13,6 @@
 .cmp_opt .lc_sw{flex:none}
 .cmp_opt .lc_sw_t{min-width:62px}
 .cmp_ti{width:22px;margin-right:8px;text-align:center;color:var(--mut);opacity:1 !important}
-.cmp_types{gap:16px}
 .cmp_sub{width:100%}
 .cmp_sub .cmp_sub_b{margin-top:12px;padding-top:0;border-top:0}
 .cmp_info{display:flex;flex-wrap:wrap;gap:10px 28px}

@@ -28,8 +28,6 @@ return [
 	'ob:team d' => ['kz' => 'Кассир, сатушы, менеджер: әрқайсысына өз рөлі мен PIN.', 'ru' => 'Кассир, продавец, менеджер: каждому своя роль и PIN.', 'en' => 'Cashier, seller, manager: each gets a role and PIN.', 'uz' => 'Kassir, sotuvchi, menejer: har biriga o‘z roli va PIN.', 'ky' => 'Кассир, сатуучу, менеджер: ар бирине өз ролу жана PIN.'],
 	'ob:receipt' => ['kz' => 'Чекті баптаңыз', 'ru' => 'Настройте чек', 'en' => 'Set up the receipt', 'uz' => 'Chekni sozlang', 'ky' => 'Чекти жөндөңүз'],
 	'ob:receipt d' => ['kz' => 'Логотип, тақырып, байланыс деректері.', 'ru' => 'Логотип, заголовок, контакты.', 'en' => 'Logo, title, contact details.', 'uz' => 'Logotip, sarlavha, aloqa ma’lumotlari.', 'ky' => 'Логотип, аталыш, байланыш маалыматы.'],
-	'ob:qr' => ['kz' => 'QR мәзірді қосыңыз', 'ru' => 'Включите QR-меню', 'en' => 'Turn on the QR menu', 'uz' => 'QR menyuni yoqing', 'ky' => 'QR менюну күйгүзүңүз'],
-	'ob:qr d' => ['kz' => 'Клиенттер мәзірді телефоннан көріп, тапсырыс береді.', 'ru' => 'Клиенты смотрят меню с телефона и делают заказ.', 'en' => 'Guests open the menu on their phone and order.', 'uz' => 'Mijozlar menyuni telefondan ko‘rib, buyurtma beradi.', 'ky' => 'Кардарлар менюну телефондон көрүп, буйрутма беришет.'],
 	'ob:sale' => ['kz' => 'Алғашқы сатылымды рәсімдеңіз', 'ru' => 'Оформите первую продажу', 'en' => 'Make your first sale', 'uz' => 'Birinchi sotuvni rasmiylashtiring', 'ky' => 'Биринчи сатууну тариздеңиз'],
 	'ob:sale d' => ['kz' => 'Кассаны ашып, бірінші тапсырысты жазыңыз.', 'ru' => 'Откройте кассу и оформите первый заказ.', 'en' => 'Open the cashbox and place the first order.', 'uz' => 'Kassani ochib, birinchi buyurtmani yozing.', 'ky' => 'Кассаны ачып, биринчи буйрутманы жазыңыз.'],
 ];

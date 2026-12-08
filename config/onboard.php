@@ -59,7 +59,6 @@ class onboard {
 		$ck = 'ob_'.$cmp;
 		if (!$fresh && isset($_SESSION[$ck]) && $_SESSION[$ck]['t'] > time() - 60) $done = $_SESSION[$ck]['d'];
 		else {
-			$c = []; try { $c = mysqli_fetch_assoc(db::query("select * from company where id = '$cmp'")) ?: []; } catch (Throwable $e) {}
 			$done = [
 				'company' => self::col('company_branch', 'address') && self::any("select id from company_branch where company_id = '$cmp' and trim(coalesce(address, '')) <> '' limit 1"),
 				'catalog' => self::tb('product_catalog') && self::any("select id from product_catalog where company_id = '$cmp' and (arh is null or arh = 0) limit 1"),
@@ -68,13 +67,10 @@ class onboard {
 				'receipt' => self::tb('company_receipt') && self::any("select company_id from company_receipt where company_id = '$cmp' limit 1"),
 				'sale' => self::tb('retail_orders') && self::any("select id from retail_orders where company_id = '$cmp' and number is not null limit 1"),
 			];
-			// бизнес түрі таңдалса — бірінші қадам орындалды (company.biz_type бағаны бар болса ғана)
-			if (self::col('company', 'biz_type')) $done = ['biz' => isset($c['biz_type']) && $c['biz_type'] !== null && (int)$c['biz_type'] > 0] + $done;
 			$_SESSION[$ck] = ['t' => time(), 'd' => $done];
 		}
 
 		$list = [
-			['biz', '/company/#c_biz', 'fa-store-alt'],
 			['company', '/company/', 'fa-store'],
 			['catalog', '/products/catalog/', 'fa-folder'],
 			['products', '/products/', 'fa-utensils'],
@@ -85,8 +81,7 @@ class onboard {
 		$r = [];
 		foreach ($list as $s) {
 			if (!array_key_exists($s[0], $done)) continue;
-			$bz = $s[0] == 'biz' && class_exists('bt', false);
-			$r[] = ['key' => $s[0], 'title' => $bz ? bt::w('bt:Choose type') : self::w('ob:'.$s[0]), 'desc' => $bz ? bt::w('bt:ob d') : self::w('ob:'.$s[0].' d'), 'url' => $s[1], 'icon' => $s[2], 'done' => (bool)$done[$s[0]], 'ext' => strpos($s[1], 'http') === 0];
+			$r[] = ['key' => $s[0], 'title' => self::w('ob:'.$s[0]), 'desc' => self::w('ob:'.$s[0].' d'), 'url' => $s[1], 'icon' => $s[2], 'done' => (bool)$done[$s[0]], 'ext' => strpos($s[1], 'http') === 0];
 		}
 		return $r;
 	}

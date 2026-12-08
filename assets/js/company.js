@@ -3,18 +3,6 @@
 	if (window.cmp_js) return; window.cmp_js = 1
 	var bw = function (k, d) { return (window.bw && window.bw[k]) || d }
 
-	// Тапсырыс түрлері: өшірілген түр «алдымен таңдалатын» тізімде таңдалмайды
-	var tdef_sync = function (form) {
-		var sel = form.querySelector('.cmp_tdef'); if (!sel) return
-		var first = null
-		form.querySelectorAll('input[type=checkbox][data-tg]').forEach(function (c) {
-			var o = sel.querySelector('option[value="' + c.dataset.tg.slice(1) + '"]'); if (!o) return
-			o.disabled = !c.checked
-			if (c.checked && first === null) first = o
-		})
-		var cur = sel.options[sel.selectedIndex]
-		if ((!cur || cur.disabled) && first) first.selected = true
-	}
 	// Точка: белгіленбеген төлем түрі «алдымен таңдалатын» тізімде жоқ
 	var pdef_sync = function (form) {
 		var sel = form.querySelector('.cmp_pdef'); if (!sel) return
@@ -30,7 +18,6 @@
 		if (t.closest('.lc_sw') && t.type == 'checkbox') {
 			var tx = t.closest('.lc_sw').querySelector('.lc_sw_t'); if (tx) tx.textContent = t.checked ? bw('cs:On', 'Қосулы') : bw('cs:Off', 'Өшірулі')
 			var box = t.closest('.lc_tg'); if (box && box.querySelector('.lc_sw input[type=checkbox]') == t) box.classList.toggle('lc_off', !t.checked)
-			if (t.dataset.tg) tdef_sync(t.form)
 			return
 		}
 		if (t.name == 'pay_types[]') pdef_sync(t.form)

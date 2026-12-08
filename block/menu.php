@@ -172,7 +172,7 @@
 									<div class="menu_cin"><i class="fal fa-user-headset"></i></div>
 									<div class="menu_cih"><?=t::w('Staff', 'Жұмысшылар')?></div>
 								</a>
-								<? if (@$user_right['positions_id'] != 3): // бизнес түрінде өшірулі бөлімдер жасырылады (config/biz_types.php) ?>
+								<? if (@$user_right['positions_id'] != 3): ?>
 									<a class="menu_ci" href="/receipt/">
 										<div class="menu_cin"><i class="fal fa-print"></i></div>
 										<div class="menu_cih"><?=t::w('Receipt', 'Чек')?></div>
