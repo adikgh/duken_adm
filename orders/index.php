@@ -6,8 +6,7 @@
 
 
 	// сүзгілер (бәрі бір WHERE-ге жиналады)
-	$f_status = intval(@$_GET['status']);
-	$f_type = intval(@$_GET['type']);
+	$f_status = in_array(intval(@$_GET['status']), [4, 5], true) ? intval($_GET['status']) : 0; // 1 — техникалық күй (төленбеген себет), сүзгіде жоқ
 	// Сату тізімі (2026-12-09): кезең d1..d2 (бір күндік ?time орнына), кассир, төлем түрі, сату күйі, чек нөмірі / телефон бойынша іздеу
 	$dre = '/^\d{4}-\d{2}-\d{2}$/';
 	$f_d1 = preg_match($dre, (string)@$_GET['d1']) ? $_GET['d1'] : '';
@@ -24,7 +23,6 @@
 
 	$where = "ins_dt BETWEEN '$start_cdate' and '$end_cdate' and company_id = '$company'";
 	if ($f_status) $where .= " and order_status = '$f_status'";
-	if ($f_type) $where .= " and order_type = '$f_type'";
 	if (@$_GET['by_ubd']) $where .= " and ubd = 1";
 	$f_branch = intval(@$_GET['branch']);
 	if ($f_branch) $where .= " and branch_id = '$f_branch'";
@@ -40,11 +38,12 @@
 	// Сату тізімі сүзгілері (мәндер жоғарыда тексерілген: сан не тізімнен)
 	$rr_on = (bool)mysqli_num_rows(db::query("SHOW TABLES LIKE 'retail_return'"));
 	$rr_sum = "(select ifnull(sum(rr.total), 0) from retail_return rr where rr.order_id = retail_orders.id)";
+	$rr_open = "exists (select 1 from retail_orders_products op where op.order_id = retail_orders.id and op.quantity - ifnull((select sum(ri.qty) from retail_return_item ri where ri.order_product_id = op.id), 0) > 0.0001)"; // қайтарылмаған жол бар (саны бөлшек болуы мүмкін)
 	if ($f_cashier) $where .= " and user_id = '$f_cashier'";
 	if ($f_pm) $where .= " and payment_method = '$f_pm'";
 	if ($f_ss == 'debt') $where .= " and debt_sum > 0";
-	elseif ($f_ss == 'returned') $where .= " and (order_status = 5".($rr_on ? " or ($rr_sum > 0 and $rr_sum >= total)" : '').")";
-	elseif ($f_ss == 'partial') $where .= $rr_on ? " and $rr_sum > 0 and $rr_sum < total" : " and 0";
+	elseif ($f_ss == 'returned') $where .= $rr_on ? " and $rr_sum > 0 and ($rr_sum >= total or not $rr_open)" : " and 0";
+	elseif ($f_ss == 'partial') $where .= $rr_on ? " and $rr_sum > 0 and $rr_sum < total and $rr_open" : " and 0";
 	elseif ($f_ss == 'paid') $where .= " and paid = 1 and number is not null and debt_sum = 0 and (order_status is null or order_status not in (5, 6, 10))".($rr_on ? " and $rr_sum = 0" : '');
 	if ($f_q !== '') {
 		$qd = preg_replace('/\D+/', '', $f_q);
@@ -59,6 +58,9 @@
 	// Тізімдегі заказдардың қайтарулары (бір сұраныспен)
 	$o_ret = [];
 	if ($rr_on) { $rq = db::query("select order_id, sum(total) t, sum(refund_sum) rf from retail_return where order_id in (select id from retail_orders where $where) group by order_id"); while ($rq && $rw = mysqli_fetch_assoc($rq)) $o_ret[(int)$rw['order_id']] = $rw; }
+	// Толық қайтарылғанын анықтау: қайтарылмаған жолы бар заказдар
+	$o_open = [];
+	if ($o_ret) { $oq = db::query("select op.order_id, 1 from retail_orders_products op left join (select order_product_id, sum(qty) q from retail_return_item group by order_product_id) rq on rq.order_product_id = op.id where op.order_id in (".implode(',', array_keys($o_ret)).") and op.quantity - ifnull(rq.q, 0) > 0.0001 group by op.order_id"); while ($oq && $ow = mysqli_fetch_row($oq)) $o_open[(int)$ow[0]] = true; }
 
 	// ұрылмаған (нөмірі жоқ) заказдар ең басында тұрады
 	$orders = db::query("select * from retail_orders where $where order by (number is null) desc, number desc, id desc");
@@ -71,36 +73,23 @@
 	while ($cq && $cw = mysqli_fetch_assoc($cq)) $o_cnt[(int)$cw['order_id']] = (float)$cw['c'];
 
 
-	// заказ түрлері (кассадағыдай кодтар)
-	$types = [
-		1 => ['name' => 'Жеткізу', 'key' => 'Жеткізу', 'icon' => 'fa-car'],
-		2 => ['name' => 'Өзімен',  'key' => 'Собой',   'icon' => 'fa-shopping-bag'],
-		3 => ['name' => 'Сервис',  'key' => 'Сервис',  'icon' => 'fa-motorcycle'],
-		4 => ['name' => 'Кафе',    'key' => 'Кофе',    'icon' => 'fa-utensils'],
-	];
-
 	// статус түстері (кассадағыдай), тізімде жоқ болса базадағы түс
 	if (!isset($st_colors_db)) { $st_colors_db = []; $stc_q = db::query("select name_ru, clr from retail_orders_status"); while ($stc = mysqli_fetch_assoc($stc_q)) $st_colors_db[trim($stc["name_ru"])] = $stc["clr"]; } $st_colors = $st_colors_db; // түстер базадан: retail_orders_status.clr
 
 	// төлем түрлерінің аттары
-	$pay_names = ['qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'transfer' => 'Аударым', 'red' => 'RED', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'unpaid' => t::w('Unpaid', 'Төленбеген'), 'debt' => t::w('Debt', 'Қарыз')];
+	$pay_names = ['qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'transfer' => 'Карта / аударым', 'red' => 'RED', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'unpaid' => 'Төленбеген', 'debt' => 'Қарыз'];
 
-	// карточка үшін (кассадағыдай): түрлер, статустар, курьерлер, тарих кестесі
-	$cmp = mysqli_fetch_assoc(db::query("select * from company where id = '".(int)$company."'"));
-	$t_ico = [1 => 'fa-car', 2 => 'fa-walking', 3 => 'fa-backpack', 4 => 'fa-utensils'];
-	$o_types = []; $otq = db::query("select * from retail_orders_type order by number asc");
-	while ($o_t = mysqli_fetch_assoc($otq)) { $o_t['on'] = !$cmp || !isset($cmp[$o_t['nms']]) || $cmp[$o_t['nms']] == 1; $o_types[] = $o_t; }
-	$st_all = []; $q_st = db::query("select * from retail_orders_status order by number asc"); while ($r_st = mysqli_fetch_assoc($q_st)) $st_all[] = $r_st;
+	$st_all = []; $q_st = db::query("select * from retail_orders_status where id in (4, 5) order by number asc"); while ($r_st = mysqli_fetch_assoc($q_st)) $st_all[] = $r_st; // 013: тек Сатылды, Бас тарту
 
-	$allorder = ['count' => 0, 'total' => 0, 'pay_qr' => 0, 'pay_cash' => 0, 'pay_transfer' => 0, 'pay_delivery' => 0, 'pay_red' => 0, 'pay_prepay' => 0, 'promo' => 0, 'ret' => 0, 'debt' => 0];
+	$allorder = ['count' => 0, 'total' => 0, 'pay_qr' => 0, 'pay_cash' => 0, 'pay_transfer' => 0, 'pay_red' => 0, 'promo' => 0, 'ret' => 0, 'debt' => 0];
 	require_once "../config/promo.php";
 	if (!class_exists('onboard')) require_once "../config/onboard.php";
 	$pos_url = onboard::pos_url();
+	require_once __DIR__.'/tot.php';
 	foreach ($o_rows as $buy_d) {
-		// «Отказ» (5) есепке кірмейді; 6, 10 — тек бізде қалған ақша
+		// «Бас тарту» (5) есепке кірмейді
 		$is_draft = ($buy_d['number'] === null || $buy_d['number'] === '');
-		if (!$is_draft && in_array((int)$buy_d['order_status'], [6, 10])) $allorder['total'] += (int)$buy_d['kept_sum'];
-		elseif (!$is_draft && $buy_d['order_status'] != 5) {
+		if (!$is_draft && $buy_d['order_status'] != 5) {
 			$pr_p = promo::on() ? promo::of($buy_d) : null;
 			$allorder['count']++;
 			$allorder['total'] += $buy_d['total'];
@@ -135,155 +124,93 @@
 				<? if ($o_rows && $o_view == 'list'): include __DIR__.'/list.php'; elseif ($o_rows): ?>
 					<? foreach ($o_rows as $buy_d): ?>
 						<?
+							$oid = (int)$buy_d['id'];
 							$order_sts = fun::order_sts($buy_d['order_status']);
 							$st_name = trim(@$order_sts['name_ru']);
 							$st_clr = $st_colors[$st_name] ?? ($st_colors[trim(@$order_sts['name_kz'])] ?? @$order_sts['clr']);
-							$ot = (int)$buy_d['order_type']; // 1 Жеткізу, 2 Өзімен, 3 Сервис, 4 Кафе
-
 							$pay_red = intval($buy_d['pay_red'] ?? 0);
-							$pay_transfer = intval($buy_d['pay_transfer'] ?? 0);
-							$pay_prepay = intval($buy_d['pay_prepay'] ?? 0);
 							$pr_p = promo::on() ? promo::of($buy_d) : null; // акция жеңілдігі
-							$service = $buy_d['service'] ?? '';
-							$pm = $buy_d['payment_method'];
 							$is_draft = ($buy_d['number'] === null || $buy_d['number'] === '');
-							$is_closed = in_array((int)$buy_d['order_status'], [4, 5, 6, 10]);
+							$is_open = $is_draft || !(int)$buy_d['paid']; // ашық (төленбеген) себет: статус таңдалмайды
+							$o_rt = (int)@$o_ret[$oid]['t']; $o_db = (int)@$buy_d['debt_sum']; // қайтару, қарыз белгілері
+							$o_rs = or_ret_state($o_rt, $buy_d['total'], isset($o_open[$oid]));
 						?>
 
-						<div class="uc_ui or_card or_t<?=$ot?><?=($is_draft?' or_draft':'')?><?=($pm == 'unpaid' ? ' or_unpaid_c' : '')?>" data-oid="<?=$buy_d['id']?>" style="--st:<?=$st_clr?>;">
+						<div class="uc_ui or_card<?=($is_draft?' or_draft':'')?>" data-oid="<?=$oid?>" style="--st:<?=$st_clr?>;">
 							<div class="uc_uil2">
 								<div class="uc_uil2_top">
 									<? if ($is_draft): ?>
-										<div class="uc_uil2_nmb or_draft_nmb" title="<?=t::w('Not saved', 'Сақталмаған')?>"><i class="fal fa-pen"></i></div>
+										<div class="uc_uil2_nmb or_draft_nmb" title="Сақталмаған"><i class="fal fa-pen"></i></div>
 									<? else: ?>
-										<div class="uc_uil2_nmb"><?=htmlspecialchars((string)@$o_br_code[$buy_d['branch_id']])?><?=$buy_d['number']?><? if (trim((string)@$buy_d['table_name']) !== ''): ?> <span class="or_tbl" style="display:inline-block;margin-left:6px;padding:1px 8px;border-radius:8px;background:#eef6f1;color:#1f7a4d;font-size:12px;font-weight:600;vertical-align:middle"><i class="fal fa-chair"></i> <?=htmlspecialchars($buy_d['table_name'])?></span><? endif ?></div>
+										<div class="uc_uil2_nmb"><?=htmlspecialchars((string)@$o_br_code[$buy_d['branch_id']])?><?=$buy_d['number']?></div>
 									<? endif ?>
 									<div class="uc_uil2_topc">
 										<div class="uc_uil2_date or_meta">
-											<? // Предзаказ: негізгі уақыт — қабылданған уақыт (тарихтағы «Жасалды»), жанында таймер + предзаказ уақыты
-												$or_acc = $buy_d['ins_dt']; $or_pre = (string)@$buy_d['preorder_dt']; $or_acc_ok = false;
-												if ($or_pre !== '' && $or_lg_on) { $or_lg = mysqli_fetch_assoc(db::query("select ins_dt from retail_orders_log where order_id = '".(int)$buy_d['id']."' and field = 'created' order by id asc limit 1")); if ($or_lg) { $or_acc = $or_lg['ins_dt']; $or_acc_ok = true; } }
-												$or_pre_ts = $or_pre !== '' ? strtotime($or_pre) : 0; ?>
-											<div class="or_dt<?=($or_pre !== '' && !$or_acc_ok ? ' or_dt_pre' : '')?>"<?=($or_pre !== '' ? ' title="'.t::w('Preorder', 'Предзаказ').'"' : '')?>><div class="or_tm_r"><b class="or_time"><?=date("H:i", strtotime($or_acc))?></b><? if ($or_acc_ok): ?><span class="or_pre_tm" title="<?=t::w('Preorder', 'Предзаказ')?>"><i class="far fa-stopwatch"></i><?=date("H:i", $or_pre_ts)?><? if (date('Y-m-d', $or_pre_ts) != date('Y-m-d', strtotime($or_acc))): ?><small><?=date("d.m", $or_pre_ts)?></small><? endif ?></span><? endif ?></div><span class="or_date"><?=date("d-m-Y", strtotime($or_acc))?></span></div>
-											<span class="or_meta_r"><? if (!$is_draft): ?><i class="far fa-receipt or_rcpt" data-id="<?=$buy_d['id']?>" title="<?=t::w('Receipt', 'Чек')?>"></i> <? endif ?><i class="far fa-history or_hist" data-id="<?=$buy_d['id']?>" title="<?=t::w('Status history', 'Статус тарихы')?>"></i></span>
+											<div class="or_dt"><div class="or_tm_r"><b class="or_time"><?=date("H:i", strtotime($buy_d['ins_dt']))?></b></div><span class="or_date"><?=date("d-m-Y", strtotime($buy_d['ins_dt']))?></span></div>
+											<span class="or_meta_r"><? if (!$is_draft): ?><i class="far fa-receipt or_rcpt" data-id="<?=$oid?>" title="Чек"></i> <? endif ?><i class="far fa-history or_hist" data-id="<?=$oid?>" title="Статус тарихы"></i></span>
 										</div>
 									</div>
 								</div>
 								<div class="uc_uil2_topc1 or_sel">
-										<div class="or_status" style="background-color:<?=$st_clr?>;">
-										<? if ($is_draft): ?>
-											<select class="on_status" disabled><option><?=t::w('Not saved', 'Сақталмаған')?></option></select>
-										<? else: // Admin: кез келген статусты қоя алады (аяқталған, жолдағы да) ?>
-										<select class="on_status" data-order-id="<?=$buy_d['id']?>" title="<?=t::w('Change status (admin)', 'Статусты өзгерту (admin)')?>">
-											<? foreach ($st_all as $s_o): $s_id = (int)$s_o['id']; $s_cur = $s_id == (int)$buy_d['order_status']; if (!$s_cur && ($s_id == 7 || !in_array((string)$ot, explode(',', (string)$s_o['types'])))) continue; $s_clr = $st_colors[trim($s_o['name_ru'])] ?? $s_o['clr']; ?>
-												<option data-id="<?=$s_id?>" data-clr="<?=htmlspecialchars((string)$s_clr)?>" <?=(in_array($s_id, [5, 6, 10]) ? 'data-refuse="1"' : '')?> <?=($s_id == 10 ? 'data-kept="'.(int)($pay_prepay > 0 ? $pay_prepay : $buy_d['pay_qr']).'"' : '')?> <?=($s_cur ? 'selected' : '')?> value=""><?=htmlspecialchars(t::w('st:'.trim($s_o['name_ru']), $s_o['name_kz'] ?: $s_o['name_ru']))?></option>
+									<div class="or_status" style="background-color:<?=$st_clr?>;">
+										<? if ($is_open): ?>
+											<select class="on_status" disabled><option><?=($is_draft ? 'Сақталмаған' : 'Қалдырылған')?></option></select>
+										<? else: // Admin: тек «Сатылды» мен «Бас тарту» (013) ?>
+										<select class="on_status" data-order-id="<?=$oid?>" title="Статусты өзгерту (admin)">
+											<? foreach ($st_all as $s_o): $s_id = (int)$s_o['id']; $s_clr = $st_colors[trim($s_o['name_ru'])] ?? $s_o['clr']; ?>
+												<option data-id="<?=$s_id?>" data-clr="<?=htmlspecialchars((string)$s_clr)?>" <?=($s_id == 5 ? 'data-refuse="1"' : '')?> <?=($s_id == (int)$buy_d['order_status'] ? 'selected' : '')?> value=""><?=htmlspecialchars($s_o['name_kz'])?></option>
 											<? endforeach ?>
 										</select>
 										<? endif ?>
 									</div>
+									<? if ($o_rs): ?><div class="or_rbd"><span class="or_bdg <?=($o_rs == 2 ? 'or_bdg_r' : 'or_bdg_p')?>"><i class="far fa-undo"></i> <?=or_ret_name($o_rs)?></span></div><? endif ?>
 								</div>
-								<? if ($ot == 3 && $service): ?>
-								<div class="uc_uil2_raz">
-									<div class="uc_uil2_mi">
-										<div class="uc_uil2_mi1"><?=t::w('Service:', 'Сервис:')?></div>
-										<div class="uc_uil2_mi2"><?=htmlspecialchars($service)?></div>
-									</div>
-								</div>
-								<? endif ?>
 								<div class="uc_uil2_raz or_items">
 									<div class="uc_uil2_trt">
-										<div class="uc_uil2_trt1"><?=t::w('Name', 'Атауы')?></div>
-										<div class="uc_uil2_trt2"><?=t::w('Qty', 'Саны')?></div>
-										<div class="uc_uil2_trt3"><?=t::w('Price', 'Бағасы')?></div>
+										<div class="uc_uil2_trt1">Атауы</div>
+										<div class="uc_uil2_trt2">Саны</div>
+										<div class="uc_uil2_trt3">Бағасы</div>
 									</div>
 									<div class="uc_uil2_trc">
 										<?
-											$cashbox_id = $buy_d['id'];
-											$cashboxp = db::query("select * from retail_orders_products where order_id = '$cashbox_id' order by ins_dt asc");
-											$number = 0; $it_cnt = mysqli_num_rows($cashboxp); $it_fold = $it_cnt > 3 && $ot != 4; // 3-еуге дейін бәрі көрінеді
+											$cashboxp = db::query("select * from retail_orders_products where order_id = '$oid' order by ins_dt asc");
+											$number = 0; $items_sum = 0; $it_cnt = mysqli_num_rows($cashboxp); $it_fold = $it_cnt > 3; // 3-еуге дейін бәрі көрінеді
 										?>
 										<? while ($sel_d = mysqli_fetch_assoc($cashboxp)): ?>
-											<? $number++; $product_d = product::product($sel_d['product_id']); ?>
+											<? $number++; $product_d = product::product($sel_d['product_id']); $items_sum += $sel_d['quantity'] * $sel_d['price']; ?>
 											<div class="uc_uil2_trt<?=($it_fold && $number > 2 ? ' or_more_i' : '')?>">
-												<div class="uc_uil2_trt1"><?=$number?>. <?=$product_d['name_ru']?></div>
-												<div class="uc_uil2_trt2"><?=$sel_d['quantity']?> шт</div>
-												<div class="uc_uil2_trt3 fr_price"><?=$sel_d['quantity'] * $sel_d['price']?></div>
+												<div class="uc_uil2_trt1"><?=$number?>. <?=htmlspecialchars((string)$product_d['name_ru'])?></div>
+												<div class="uc_uil2_trt2"><?=$sel_d['quantity']?> дана</div>
+												<div class="uc_uil2_trt3"><?=or_money($sel_d['quantity'] * $sel_d['price'])?></div>
 											</div>
 										<? endwhile ?>
 										<? if ($it_fold): ?>
-										<div class="or_more" data-more="+<?=$number - 2?> <?=t::w('more', 'тағы')?>" data-less="<?=t::w('Hide', 'Жасыру')?>"><span>+<?=$number - 2?> <?=t::w('more', 'тағы')?></span><i class="far fa-chevron-down"></i></div>
-										<? endif ?>
-										<? if ($pr_p): ?>
-										<div class="uc_uil2_trt">
-											<div class="uc_uil2_trt1"><i class="far fa-tags" style="color:#e9a23b"></i> <?=htmlspecialchars($pr_p['label'])?></div>
-											<div class="uc_uil2_trt2">-</div>
-											<div class="uc_uil2_trt3 fr_price"><?=$pr_p['sum']?></div>
-										</div>
-										<? endif ?>
-										<? if ($pay_red): ?>
-										<div class="uc_uil2_trt">
-											<div class="uc_uil2_trt1">RED</div>
-											<div class="uc_uil2_trt3 fr_price"><?=$pay_red?></div>
-										</div>
+										<div class="or_more" data-more="+<?=$number - 2?> тағы" data-less="Жасыру"><span>+<?=$number - 2?> тағы</span><i class="far fa-chevron-down"></i></div>
 										<? endif ?>
 									</div>
-									<? $o_rt = (int)@$o_ret[(int)$buy_d['id']]['t']; $o_db = (int)@$buy_d['debt_sum']; // қайтару, қарыз белгілері
-									if ($o_rt || $o_db): ?>
+									<? if ($o_db): ?>
 									<div class="or_badges">
-										<? if ($o_rt): ?><span class="or_bdg or_bdg_r"><i class="far fa-undo"></i> <?=($o_rt >= (int)$buy_d['total'] ? t::w('Returned', 'Қайтарылды') : t::w('Partial return', 'Жартылай қайтару'))?> −<?=number_format($o_rt, 0, '', ' ')?> ₸</span><? endif ?>
-										<? if ($o_db): ?><span class="or_bdg or_bdg_d"><i class="far fa-hand-holding-usd"></i> <?=t::w('Debt', 'Қарыз')?> <?=number_format($o_db, 0, '', ' ')?> ₸</span><? endif ?>
+										<span class="or_bdg or_bdg_d"><i class="far fa-hand-holding-usd"></i> Қарыз <?=or_money($o_db)?></span>
 									</div>
 									<? endif ?>
 									<div class="or_paybox">
-										<div class="uc_uil2_trb">
-											<div class="uc_uil2_trt1"><?=t::w('Total', 'Жалпы')?></div>
-											<div class="uc_uil2_trt2"></div>
-											<div class="uc_uil2_trt3 fr_price"><?=$buy_d['total']?></div>
-										</div>
-										<div class="uc_uil2_trc">
-											<? if ($ot == 3): ?>
-												<div class="uc_uil2_trt">
-													<div class="uc_uil2_trt1"><?=t::w('Payment', 'Төлем')?></div>
-													<div class="uc_uil2_trt2"></div>
-													<div class="uc_uil2_trt3"><?=($service ? htmlspecialchars($service) : t::w('Service', 'Сервис'))?></div>
-												</div>
-											<? else: ?>
-												<? if ($pay_transfer): ?>
-												<div class="uc_uil2_trt">
-													<div class="uc_uil2_trt1"><?=t::w('Transfer', 'Аударым')?></div>
-													<div class="uc_uil2_trt2"></div>
-													<div class="uc_uil2_trt3 fr_price"><?=$pay_transfer?></div>
-												</div>
-												<? endif ?>
-												<? if ($pm): ?>
-												<div class="uc_uil2_trt">
-													<div class="uc_uil2_trt1"><?=t::w('Payment', 'Төлем')?></div>
-													<div class="uc_uil2_trt2"></div>
-													<div class="uc_uil2_trt3"><?=($pay_names[$pm] ?? htmlspecialchars($pm))?></div>
-												</div>
-												<? endif ?>
-											<? endif ?>
-										</div>
+										<?=or_tot_html(or_tot($buy_d, $items_sum, $o_rt))?>
 									</div>
-									<? $rf_r = trim((string)@$buy_d['refuse_reason']); $rf_k = (int)@$buy_d['kept_sum'];
-									if (in_array((int)$buy_d['order_status'], [5, 6, 10]) && ($rf_r !== '' || $rf_k > 0)): // Отказ: себебі және бізде қалған сома ?>
+									<? $rf_r = trim((string)@$buy_d['refuse_reason']);
+									if ((int)$buy_d['order_status'] == 5 && $rf_r !== ''): // Бас тарту себебі ?>
 									<div class="or_refuse">
 										<span class="or_rf_ic"><i class="far fa-ban"></i></span>
 										<div class="or_rf_tx">
-											<small><?=t::w('Refusal reason', 'Отказ себебі')?></small>
-											<b><?=($rf_r !== '' ? htmlspecialchars($rf_r) : '—')?></b>
-											<? if ($rf_k > 0): ?><span class="or_rf_k"><i class="far fa-wallet"></i><?=t::w('Kept by us', 'Бізде қалды')?>: <b><?=number_format($rf_k, 0, '', ' ')?> тг</b></span><? endif ?>
+											<small>Бас тарту себебі</small>
+											<b><?=htmlspecialchars($rf_r)?></b>
 										</div>
 									</div>
 									<? endif ?>
 								</div>
-								<? $show_addr = $ot == 1 && trim((string)$buy_d['address']) !== ''; $show_ph = trim((string)$buy_d['phone']) !== ''; $show_add = trim((string)$buy_d['additional']) !== ''; ?>
-								<? if ($show_addr || $show_ph || $show_add): ?>
+								<? $show_ph = trim((string)$buy_d['phone']) !== ''; $show_add = trim((string)$buy_d['additional']) !== ''; ?>
+								<? if ($show_ph || $show_add): ?>
 								<div class="uc_uil2_raz or_addr">
 									<div class="oa_box">
-										<? if ($show_addr): $fa = trim((string)@$buy_d['floor_apt']); ?>
-										<div class="oa_ad"><i class="far fa-map-marker-alt oa_ic"></i><div class="oa_txt"><b><?=htmlspecialchars($buy_d['address'])?></b><? if ($fa !== ''): ?><small><?=htmlspecialchars(str_replace(', ', ' · ', $fa))?></small><? endif ?></div></div>
-										<? endif ?>
 										<? if ($show_ph): ?>
 										<div class="oa_ph"><i class="far fa-phone-alt oa_ic"></i><b class="fr_phone"><?=htmlspecialchars($buy_d['phone'])?></b></div>
 										<? endif ?>
@@ -322,7 +249,7 @@
 						<select name="pm"><option value=""><?=t::w('All payments', 'Барлық төлем')?></option><? foreach (['cash' => $pay_names['cash'], 'qr' => 'Kaspi QR', 'transfer' => t::w('Card / transfer', 'Карта / аударым'), 'mixed' => $pay_names['mixed'], 'debt' => $pay_names['debt']] as $pk => $pn): ?><option value="<?=$pk?>" <?=($f_pm == $pk ? 'selected' : '')?>><?=htmlspecialchars($pn)?></option><? endforeach ?></select>
 					</div>
 					<div class="sl_row">
-						<select name="ss"><option value=""><?=t::w('Any state', 'Барлық күй')?></option><? foreach (['paid' => t::w('Paid', 'Төленген'), 'returned' => t::w('Returned', 'Қайтарылған'), 'partial' => t::w('Partial return', 'Жартылай қайтару'), 'debt' => t::w('Debt', 'Қарыз')] as $sk => $sn): ?><option value="<?=$sk?>" <?=($f_ss == $sk ? 'selected' : '')?>><?=$sn?></option><? endforeach ?></select>
+						<select name="ss"><option value=""><?=t::w('Any state', 'Барлық күй')?></option><? foreach (['paid' => t::w('Paid', 'Төленген'), 'returned' => 'Қайтарылды', 'partial' => 'Жартылай қайтарылды', 'debt' => t::w('Debt', 'Қарыз')] as $sk => $sn): ?><option value="<?=$sk?>" <?=($f_ss == $sk ? 'selected' : '')?>><?=$sn?></option><? endforeach ?></select>
 						<input type="search" name="q" value="<?=htmlspecialchars($f_q)?>" placeholder="<?=t::w('Receipt № or phone', 'Чек № не телефон')?>">
 					</div>
 					<div class="sl_row">
@@ -346,23 +273,22 @@
 						<option data-id="" value=""><?=t::w('Status: all', 'Барлық статус')?></option>
 						<? $orders_status = db::query("select * from retail_orders_status where id in (4, 5) order by number asc"); // дүкен (013): Сатылды, Бас тарту ?>
 						<? while ($orders_status_d = mysqli_fetch_assoc($orders_status)): ?>
-							<? if (trim($orders_status_d['name_ru']) == 'Вопрос' && $f_status != $orders_status_d['id']) continue; // базада қалады, тізімде шықпайды ?>
-							<option data-id="<?=$orders_status_d['id']?>" data-clr="<?=htmlspecialchars((string)($st_colors[trim($orders_status_d['name_ru'])] ?? $orders_status_d['clr']))?>" <?=($f_status == $orders_status_d['id']?'selected':'')?> value="" ><?=t::w('st:'.trim($orders_status_d['name_ru']), $orders_status_d['name_kz'] ?: $orders_status_d['name_ru'])?></option>
+							<option data-id="<?=$orders_status_d['id']?>" data-clr="<?=htmlspecialchars((string)($st_colors[trim($orders_status_d['name_ru'])] ?? $orders_status_d['clr']))?>" <?=($f_status == $orders_status_d['id']?'selected':'')?> value="" ><?=htmlspecialchars($orders_status_d['name_kz'])?></option>
 						<? endwhile ?>
 					</select>
 				</div>
 			</div>
 
 			<div class="or_sum">
-				<div class="or_sum_i or_sum_main"><span><?=t::w('Total', 'Жалпы')?> (<?=$allorder['count']?>)</span><b class="fr_price"><?=$allorder['total']?></b></div>
-				<div class="or_sum_i"><span>Kaspi QR</span><b class="fr_price"><?=$allorder['pay_qr']?></b></div>
-				<div class="or_sum_i"><span><?=t::w('Cash', 'Қолма-қол')?></span><b class="fr_price"><?=$allorder['pay_cash']?></b></div>
-				<? if ($allorder['pay_transfer']): ?><div class="or_sum_i"><span><?=t::w('Transfer', 'Аударым')?></span><b class="fr_price"><?=$allorder['pay_transfer']?></b></div><? endif ?>
-				<? if ($allorder['pay_red']): ?><div class="or_sum_i"><span>RED</span><b class="fr_price"><?=$allorder['pay_red']?></b></div><? endif ?>
-				<? if ($allorder['promo']): ?><div class="or_sum_i"><span><?=t::w('Promotions', 'Акция жеңілдігі')?></span><b class="fr_price"><?=$allorder['promo']?></b></div><? endif ?>
-				<? if ($allorder['debt']): ?><div class="or_sum_i"><span><?=t::w('Debt', 'Қарыз')?></span><b class="fr_price"><?=$allorder['debt']?></b></div><? endif ?>
-				<? if ($allorder['ret']): ?><div class="or_sum_i"><span><?=t::w('Returns', 'Қайтарулар')?></span><b>−<?=number_format($allorder['ret'], 0, '', ' ')?> ₸</b></div>
-				<div class="or_sum_i or_sum_main"><span><?=t::w('Net', 'Таза түсім')?></span><b class="fr_price"><?=$allorder['total'] - $allorder['ret']?></b></div><? endif ?>
+				<div class="or_sum_i or_sum_main"><span><?=t::w('Total', 'Жалпы')?> (<?=$allorder['count']?>)</span><b><?=or_money($allorder['total'])?></b></div>
+				<div class="or_sum_i"><span>Kaspi QR</span><b><?=or_money($allorder['pay_qr'])?></b></div>
+				<div class="or_sum_i"><span><?=t::w('Cash', 'Қолма-қол')?></span><b><?=or_money($allorder['pay_cash'])?></b></div>
+				<? if ($allorder['pay_transfer']): ?><div class="or_sum_i"><span><?=t::w('Transfer', 'Аударым')?></span><b><?=or_money($allorder['pay_transfer'])?></b></div><? endif ?>
+				<? if ($allorder['pay_red']): ?><div class="or_sum_i"><span>RED</span><b><?=or_money($allorder['pay_red'])?></b></div><? endif ?>
+				<? if ($allorder['promo']): ?><div class="or_sum_i"><span><?=t::w('Promotions', 'Акция жеңілдігі')?></span><b><?=or_money($allorder['promo'])?></b></div><? endif ?>
+				<? if ($allorder['debt']): ?><div class="or_sum_i"><span><?=t::w('Debt', 'Қарыз')?></span><b><?=or_money($allorder['debt'])?></b></div><? endif ?>
+				<? if ($allorder['ret']): ?><div class="or_sum_i"><span><?=t::w('Returns', 'Қайтарулар')?></span><b>−<?=or_money($allorder['ret'])?></b></div>
+				<div class="or_sum_i or_sum_main"><span><?=t::w('Net', 'Таза түсім')?></span><b><?=or_money($allorder['total'] - $allorder['ret'])?></b></div><? endif ?>
 			</div>
 
 		</div>
@@ -412,6 +338,12 @@
 		.or_bdg { padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; }
 		.or_bdg_r { background: #fdecea; color: #b42318; }
 		.or_bdg_d { background: #fff4e5; color: #b45309; }
+		.or_bdg_p { background: #fff1e6; color: #c2410c; }
+		.or_card .or_sel > .or_rbd { flex: 0 0 auto; display: flex; align-items: center; }
+		.or_rbd .or_bdg, .sl_st .sl_b { white-space: nowrap; }
+		.sl_st { display: flex; flex-wrap: wrap; gap: 4px; }
+		.or_sub .uc_uil2_trt1 { padding-left: 12px; font-size: 13px; }
+		.or_sub .uc_uil2_trt3 { font-size: 13px; }
 		.rv_pop { position: fixed; inset: 0; z-index: 10050; background: rgba(15, 20, 18, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
 		.rv_pop.dsp_n { display: none; }
 		.rv_box { background: #fff; border-radius: 16px; width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.2); }

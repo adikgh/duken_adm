@@ -26,121 +26,70 @@
     .tr_head td {padding:3px 0; border-bottom:1px dashed #000;}
     .tr_border td {border-bottom:1px solid #000;}
     .tr_sep td {padding:0; border-bottom:1px solid #000;}
-    .tr_promo td {padding:20px 10px;}
 
 </style>
 
 
+<? require_once __DIR__.'/tot.php';
+   $cmp_n = mysqli_fetch_assoc(db::query("select name from company where id = '".(int)$cashbox_d['company_id']."'"));
+   $br_n = $cashbox_d['branch_id'] ? mysqli_fetch_assoc(db::query("select name from company_branch where id = '".(int)$cashbox_d['branch_id']."'")) : null;
+   $rt_p = (int)mysqli_fetch_row(db::query("select ifnull(sum(total), 0) from retail_return where order_id = '".(int)$cashbox_d['id']."'"))[0];
+   $items_p = 0; ?>
 <table width="100%" border="0" cellpadding="0" cellspacing="0">
     <tbody>
         <tr class="tr_title">
-            <td colspan="3"><?=($cashbox_d['branch_id']==2?'SUSHIMASTER':'BANZAI')?></td>
+            <td colspan="3"><?=htmlspecialchars((string)@$cmp_n['name'])?></td>
         </tr>
-        <tr class="tr_head">
-            <td colspan="3" align="center"></td>
-        </tr>
-        <? if ($cashbox_d['preorder_dt']): ?>
-            <tr class="tr_title">
-                <td colspan="3">ПРЕДЗАКАЗ</td>
-            </tr>
-            <tr class="tr">
-                <td align="left" сolspan="3"><?=$cashbox_d['preorder_dt']?></td>
-            </tr>
-            <tr class="tr_head">
-                <td colspan="3" align="center"></td>
-            </tr>
-        <? endif ?>
-        <? if ($cashbox_d['order_type'] == 2): ?>
-            <tr class="tr_title">
-                <td colspan="3">СОБОЙ</td>
-            </tr>
-        <? endif ?>
+        <? if ($br_n): ?><tr class="tr"><td colspan="3" align="center"><?=htmlspecialchars($br_n['name'])?></td></tr><? endif ?>
         <tr class="tr">
             <td colspan="3">
-                <br><?=$cashbox_d['upd_dt']?>
+                <br><?=$cashbox_d['upd_dt'] ?: $cashbox_d['ins_dt']?>
             </td>
         </tr>
         <tr class="tr">
-            <td colspan="3"><b>Номер заказ: <?=$cashbox_d['number']?></b></td>
+            <td colspan="3"><b>Чек №: <?=htmlspecialchars(fun::onum_pfx($cashbox_d['branch_id']).$cashbox_d['number'])?></b></td>
         </tr>
-        <? if ($cashbox_d['additional']): ?>
-            <tr class="tr">
-                <td align="left" сolspan="3"><?=$cashbox_d['additional']?></td>
-            </tr>
-        <? endif ?>
-        <tr class="tr">
-            <td colspan="3"></td>
+        <tr class="tr_border">
+            <td><br><b>Атауы</b></td>
+            <td width="40" align="center"><b>Саны</b></td>
+            <td width="50" align="right"><b>Сома</b></td>
         </tr>
 
-        <tr class="tr_border">
-            <td><br><b>Наименование</b></td>
-            <td width="40" align="center"><b>Кол.</b></td>
-            <td width="50" align="right"><b>Сумма</b></td>
-        </tr>
-        
         <? $cashboxp = db::query("select * from retail_orders_products where order_id = '$orderID' order by ins_dt asc"); ?>
         <? while ($sel_d = mysqli_fetch_assoc($cashboxp)): ?>
-            <? $product = product::product($sel_d['product_id'])?>
+            <? $product = product::product($sel_d['product_id']); $items_p += $sel_d['quantity'] * $sel_d['price']; ?>
             <tr class="tr" valign="top">
-                <td align="left"><?=$number?>. <?=$product['name_ru']?></td>
+                <td align="left"><?=$number?>. <?=htmlspecialchars((string)$product['name_ru'])?></td>
                 <td align="center"><?=$sel_d['quantity']?></td>
-                <td align="right"><?=($sel_d['quantity'] * $sel_d['price'])?></td>
+                <td align="right"><?=or_money($sel_d['quantity'] * $sel_d['price'])?></td>
             </tr>
             <? $number++ ?>
         <? endwhile ?>
-            <tr class="tr" valign="top">
-                <td align="left"><?=$number?>. Доставка</td>
-                <td align="center"></td>
-                <td align="right"><?=$cashbox_d['pay_delivery']?></td>
-            </tr>
-            <? require_once "../config/promo.php"; $pr_p = promo::on() ? promo::of($cashbox_d) : null; if ($pr_p): // Акция ?>
-            <tr class="tr" valign="top">
-                <td align="left" colspan="2">Акция: <?=htmlspecialchars($pr_p['label'])?></td>
-                <td align="right">- <?=$pr_p['sum']?></td>
-            </tr>
-            <? endif ?>
-            <? // Төлем бөліктері (дүкен: предоплата жоқ) ?>
-            <? foreach (['pay_cash' => 'Наличные', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / перевод'] as $pk => $pl): if ((int)@$cashbox_d[$pk] > 0): ?>
-            <tr class="tr" valign="top">
-                <td align="left"><?=$pl?></td>
-                <td align="center"></td>
-                <td align="right"><?=(int)$cashbox_d[$pk]?></td>
-            </tr>
-            <? endif; endforeach ?>
-
         <tr class="tr_sep">
             <td colspan="3"></td>
         </tr>
+        <? $tp = or_tot($cashbox_d, $items_p, $rt_p); ?>
+        <tr class="tr"><td align="left" colspan="2">Сома</td><td align="right"><?=or_money($tp['sum'])?></td></tr>
+        <? if ($tp['disc'] > 0): ?><tr class="tr"><td align="left" colspan="2">Жеңілдік</td><td align="right">−<?=or_money($tp['disc'])?></td></tr><? endif ?>
+        <? foreach ($tp['pay'] as $pn => $pv): ?>
+        <tr class="tr" valign="top">
+            <td align="left" colspan="2"><?=htmlspecialchars($pn)?></td>
+            <td align="right"><?=or_money($pv)?></td>
+        </tr>
+        <? endforeach ?>
+        <? if ($tp['ret'] > 0): ?><tr class="tr"><td align="left" colspan="2">Қайтарылды</td><td align="right">−<?=or_money($tp['ret'])?></td></tr><? endif ?>
         <tr class="tr_sep">
             <td colspan="3"></td>
         </tr>
         <tr class="tr">
-            <td align="left"><b>ИТОГО</b></td>
-            <td></td>
-            <td align="right"><b><?=(int)$cashbox_d['total']?></b></td>
+            <td align="left" colspan="2"><b>Таза</b></td>
+            <td align="right"><b><?=or_money($tp['net'])?></b></td>
         </tr>
-
-        <tr class="tr_border">
-            <td><br><b>Клиент</b></td>
-        </tr>
+        <? if (trim((string)$cashbox_d['phone']) !== ''): ?>
         <tr class="tr">
-            <td align="left" сolspan="3">Номер: 8<?=$cashbox_d['phone']?></td>
+            <td align="left" colspan="3">Телефон: 8<?=htmlspecialchars($cashbox_d['phone'])?></td>
         </tr>
-        <tr class="tr">
-            <td align="left" сolspan="3">Адрес: <?=$cashbox_d['address']?></td>
-        </tr>
-        <!-- <tr class="tr">
-            <td align="left" сolspan="3">Способ оплаты: </td>
-        </tr> -->
-        <tr class="tr_promo" valign="middle">
-            <td align="center" colspan="3"></td>
-        </tr>
-        <tr class="tr">
-            <td colspan="3"></td>
-        </tr>
-        <tr>
-            <td colspan="3"></td>
-        </tr>
+        <? endif ?>
     </tbody>
 </table>
 

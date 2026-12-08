@@ -50,7 +50,7 @@
 
 	<div class="rv_sec"><?=t::w('Payment', 'Төлем')?>: <b><?=$h($pm_n[$o['payment_method']] ?? ($o['payment_method'] ?: '—'))?></b></div>
 	<div class="rv_pay">
-		<? foreach (['pay_cash' => t::w('Cash', 'Қолма-қол'), 'pay_qr' => 'Kaspi QR', 'pay_transfer' => t::w('Card / transfer', 'Карта / аударым'), 'pay_received' => t::w('Received', 'Алынды'), 'pay_change' => t::w('Change', 'Сдача'), 'debt_sum' => t::w('Debt', 'Қарыз'), 'cashback_sum' => t::w('Cashback earned', 'Түскен кэшбэк')] as $k => $nm): if ((int)@$o[$k] <= 0 || ($k == 'pay_received' && (int)$o['pay_received'] == (int)$o['pay_cash'])) continue; ?>
+		<? foreach (['pay_cash' => t::w('Cash', 'Қолма-қол'), 'pay_qr' => 'Kaspi QR', 'pay_transfer' => t::w('Card / transfer', 'Карта / аударым'), 'pay_received' => t::w('Received', 'Алынды'), 'pay_change' => t::w('Change', 'Қайтарым'), 'debt_sum' => t::w('Debt', 'Қарыз'), 'cashback_sum' => t::w('Cashback earned', 'Түскен кэшбэк')] as $k => $nm): if ((int)@$o[$k] <= 0 || ($k == 'pay_received' && (int)$o['pay_received'] == (int)$o['pay_cash'])) continue; ?>
 			<span><?=$nm?> <b><?=$m($o[$k])?></b></span>
 		<? endforeach ?>
 	</div>
