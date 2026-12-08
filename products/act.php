@@ -1,0 +1,140 @@
+<? include "plib.php";
+
+	// Тауар базасының сұраныстары (JSON). Өзгертетіннің бәрі POST + CSRF.
+	header('Content-Type: application/json; charset=utf-8');
+	function out($ok, $d = []) { exit(json_encode(array_merge(['ok' => $ok], $d), JSON_UNESCAPED_UNICODE)); }
+	if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($pl_csrf, (string)@$_POST['csrf'])) out(false, ['msg' => 'Бетті жаңартып, қайта көріңіз']);
+	foreach (array_merge($_GET, $_POST) as $v) if (is_string($v) && !mb_check_encoding($v, 'UTF-8')) out(false, ['msg' => 'Мәтін қате (UTF-8 емес)']);
+	$own = function ($id) use ($cmp) { return $id > 0 ? stk::row("select * from product where id = ? and company_id = ?", [(int)$id, $cmp]) : null; };
+
+	// Тізім: келесі бет не жаңа сүзгі
+	if (isset($_GET['list'])) {
+		$q = (string)@$_GET['q']; $cat = (string)@$_GET['cat']; $arh = (int)@$_GET['arh']; $off = max(0, (int)@$_GET['off']);
+		$rows = pl::rows($cmp, $q, $cat, $arh, $off);
+		$html = ''; foreach ($rows as $r) $html .= pl::row_html($r, $pl_opt);
+		$tot = pl::count($cmp, $q, $cat, $arh);
+		out(true, ['html' => $html, 'total' => $tot, 'next' => $off + count($rows), 'more' => $off + count($rows) < $tot]);
+	}
+
+	// Формаға бір тауар
+	if (isset($_GET['one'])) {
+		$p = $own((int)@$_GET['id']);
+		if (!$p) out(false, ['msg' => 'Тауар табылмады']);
+		out(true, ['p' => ['id' => (int)$p['id'], 'name' => pl::name($p), 'cat' => (int)$p['catalog_id'], 'kg' => pl::is_kg($p['unit']) ? 1 : 0,
+			'cost' => (float)$p['cost_price'], 'price' => (int)$p['price'], 'opt' => $pl_opt && $p['opt_price'] !== null ? (int)$p['opt_price'] : '',
+			'article' => (string)$p['article'], 'min' => (float)$p['stock_min'], 'img' => pl::img($p),
+			'bcs' => array_column(bc::codes($cmp, $p['id']), 'barcode')]]);
+	}
+
+	// Штрихкод бос па (формада қосқанда бірден): басқа тауарда болса, сол тауардың аты
+	if (isset($_GET['bc_chk'])) {
+		$c = bc::clean(@$_GET['code']);
+		if ($c === '') out(false, ['msg' => 'Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба']);
+		$o = bc::owner($cmp, $c);
+		if ($o && $o['product_id'] != (int)@$_GET['id']) out(false, ['msg' => 'Штрихкод '.$c.' «'.$o['name'].'» тауарында бар']);
+		out(true);
+	}
+
+	// Ішкі EAN-13 (2xx): формаға ғана, сақтағанда тексеріледі
+	if (isset($_GET['gen'])) {
+		$c = bc::gen($cmp);
+		$c === '' ? out(false, ['msg' => 'Штрихкод жасалмады, қайта көріңіз']) : out(true, ['code' => $c]);
+	}
+
+	// Сақтау: жаңа (id = 0) не бар тауар
+	if (isset($_GET['save'])) {
+		$id = (int)@$_POST['id'];
+		$p = $id ? $own($id) : null;
+		if ($id && !$p) out(false, ['msg' => 'Тауар табылмады']);
+		$name = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)@$_POST['name']))), 0, 250);
+		if ($name === '') out(false, ['msg' => 'Атауын жазыңыз', 'f' => 'name']);
+		$num = function ($k, $lbl) { $v = pl::num(@$_POST[$k]); if ($v === false || ($v !== null && $v < 0)) out(false, ['msg' => $lbl.' қате: тек оң сан', 'f' => $k]); return $v; };
+		$cost = $num('cost', 'Сатып алу бағасы'); $price = $num('price', 'Сату бағасы'); $min = $num('min', 'Ең аз қалдық');
+		$opt = $pl_opt ? $num('opt', 'Көтерме баға') : null;
+		$art = bc::art(@$_POST['article']);
+		$kg = (int)@$_POST['kg'] ? 'kg' : null;
+		// санат: бар id не жаңа атау
+		$cat = (string)@$_POST['cat'];
+		if ($cat === 'new') { $cid = pl::cat_get($cmp, @$_POST['cat_new']); if (!$cid) out(false, ['msg' => 'Жаңа санаттың атын жазыңыз', 'f' => 'cat_new']); }
+		else { $cid = (int)$cat; if ($cid && !stk::row("select id from product_catalog where id = ? and company_id = ?", [$cid, $cmp])) $cid = 0; }
+		// штрихкодтар: тазалау, қайталанбау, басқа тауарда жоқ болуы
+		$bcs = [];
+		foreach ((array)json_decode((string)@$_POST['bcs'], true) as $b) {
+			$b = trim((string)$b); if ($b === '') continue;
+			$c = bc::clean($b);
+			if ($c === '') out(false, ['msg' => 'Штрихкод «'.$b.'» дұрыс емес: тек әріп пен сан, ең көбі 64 таңба', 'f' => 'bc']);
+			if (in_array($c, $bcs, true)) continue;
+			$o = bc::owner($cmp, $c);
+			if ($o && $o['product_id'] != $id) out(false, ['msg' => 'Штрихкод '.$c.' «'.$o['name'].'» тауарында бар', 'f' => 'bc', 'code' => $c]);
+			$bcs[] = $c;
+		}
+		if ($bcs && !bc::ok()) out(false, ['msg' => 'Штрихкод кестесі жоқ']);
+		if ($art !== '' && ($a = stk::row("select id, name_kz, name_ru from product where company_id = ? and article = ? and id <> ? and ifnull(arh, 0) = 0 limit 1", [$cmp, $art, $id])))
+			out(false, ['msg' => 'Артикул «'.$art.'» «'.pl::name($a).'» тауарында бар', 'f' => 'article']);
+		if (!$id && class_exists('plan', false) && plan::lim_full('dish', (int)stk::row("select count(*) n from product where company_id = ? and ifnull(arh, 0) = 0", [$cmp])['n']))
+			out(false, ['msg' => 'Тариф лимиті: '.plan::lim('dish').' тауар. Тарифті ауыстырыңыз']);
+
+		mysqli_begin_transaction(db::$connect);
+		try {
+			if (!$id) {
+				stk::q("insert into product (company_id, name_kz, name_ru, branch_id) values (?, ?, ?, ?)", [$cmp, $name, $name, null]);
+				$id = stk::id();
+			} elseif (pl::name($p) !== $name) { // атауы өзгерсе ғана (ескі белгілеу сақталады)
+				$same = fun::name_text((string)$p['name_ru']) === fun::name_text((string)$p['name_kz']) || trim((string)$p['name_ru']) === '';
+				stk::q("update product set name_kz = ?".($same ? ", name_ru = ?" : "")." where id = ?", $same ? [$name, $name, $id] : [$name, $id]);
+			}
+			stk::q("update product set catalog_id = ?, unit = ?, cost_price = ?, price = ?, article = ?, stock_min = ?, upd_dt = now() where id = ? and company_id = ?",
+				[$cid ?: null, $kg, round((float)$cost, 2), (string)(int)round((float)$price), $art !== '' ? $art : null, round((float)$min, 3), $id, $cmp]);
+			if ($pl_opt) stk::q("update product set opt_price = ? where id = ?", [$opt === null ? null : (int)round($opt), $id]);
+			if (bc::ok()) {
+				$have = array_column(bc::codes($cmp, $id), 'barcode', 'id');
+				foreach ($have as $bid => $c) if (!in_array($c, $bcs, true)) stk::q("delete from product_barcode where id = ? and company_id = ?", [(int)$bid, $cmp]);
+				foreach ($bcs as $c) if (!in_array($c, $have, true)) stk::q("insert into product_barcode (company_id, product_id, barcode) values (?, ?, ?)", [$cmp, $id, $c]);
+			}
+			mysqli_commit(db::$connect);
+		} catch (Throwable $e) { mysqli_rollback(db::$connect); error_log('products save: '.$e->getMessage()); out(false, ['msg' => 'Сақталмады (штрихкод бір мезгілде қосылған болуы мүмкін), қайта көріңіз']); }
+		out(true, ['id' => $id, 'cat' => $cid]);
+	}
+
+	// Архив: v = 1 жіберу, 0 қайтару
+	if (isset($_GET['arh'])) {
+		$p = $own((int)@$_POST['id']);
+		if (!$p) out(false, ['msg' => 'Тауар табылмады']);
+		stk::q("update product set arh = ? where id = ? and company_id = ?", [(int)@$_POST['v'] ? 1 : 0, (int)$p['id'], $cmp]);
+		out(true);
+	}
+
+	// Топтап өзгерту: санат, баға орнату, баға % не сомаға
+	if (isset($_GET['bulk'])) {
+		$ids = array_values(array_unique(array_filter(array_map('intval', (array)json_decode((string)@$_POST['ids'], true)))));
+		if (!$ids) out(false, ['msg' => 'Тауар таңдаңыз']);
+		if (count($ids) > 5000) out(false, ['msg' => 'Тым көп тауар (5000-ға дейін)']);
+		$in = implode(',', $ids); $op = (string)@$_POST['op'];
+		$fields = ['price' => 'price', 'cost' => 'cost_price'] + ($pl_opt ? ['opt' => 'opt_price'] : []);
+		if ($op === 'cat') {
+			$cat = (string)@$_POST['cat'];
+			$cid = $cat === 'new' ? pl::cat_get($cmp, @$_POST['cat_new']) : (int)$cat;
+			if ($cat === 'new' && !$cid) out(false, ['msg' => 'Жаңа санаттың атын жазыңыз']);
+			if ($cid && !stk::row("select id from product_catalog where id = ? and company_id = ?", [$cid, $cmp])) out(false, ['msg' => 'Санат табылмады']);
+			stk::q("update product set catalog_id = ? where company_id = ? and id in ($in)", [$cid ?: null, $cmp]);
+		} elseif (in_array($op, ['set', 'pct', 'amt'], true)) {
+			$f = $fields[(string)@$_POST['field']] ?? '';
+			if ($f === '') out(false, ['msg' => 'Қай бағаны өзгертетінін таңдаңыз']);
+			$v = pl::num(@$_POST['v']);
+			if ($v === null || $v === false) out(false, ['msg' => 'Мәнін сан етіп жазыңыз']);
+			if ($op === 'set' && $v < 0) out(false, ['msg' => 'Баға теріс болмайды']);
+			if ($op === 'pct' && $v <= -100) out(false, ['msg' => 'Пайыз −100-ден үлкен болуы керек']);
+			$dec = $f === 'cost_price' ? 2 : 0;
+			$cur = "ifnull(cast($f as decimal(14,2)), 0)";
+			$expr = $op === 'set' ? '?' : ($op === 'pct' ? "greatest(0, round($cur * (1 + ? / 100), $dec))" : "greatest(0, round($cur + ?, $dec))");
+			$val = $op === 'set' ? round($v, $dec) : (float)$v;
+			// көтерме бағасы жоқ тауарға % / сома қолданылмайды
+			$skip = $f === 'opt_price' && $op !== 'set' ? " and opt_price is not null" : '';
+			stk::q("update product set $f = $expr where company_id = ? and id in ($in)$skip", [$val, $cmp]);
+		} elseif ($op === 'arh') {
+			stk::q("update product set arh = 1 where company_id = ? and id in ($in)", [$cmp]);
+		} else out(false, ['msg' => 'Әрекетті таңдаңыз']);
+		out(true, ['n' => (int)mysqli_affected_rows(db::$connect)]);
+	}
+
+	out(false, ['msg' => 'Белгісіз сұраныс']);

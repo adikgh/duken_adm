@@ -1,0 +1,99 @@
+/* Тауар базасы (products/index.php): склад бөлімінің .wb_* стильдеріне қосымша */
+.pl_tbl .wb_tr{ gap: 10px; padding: 10px 16px; }
+.pl_tbl .wb_th{ padding-top: 12px; padding-bottom: 12px; }
+.pl_tbl .wb_th .pl_img{ height: auto; }
+.pl_ck{ flex: 0 0 22px; display: flex; align-items: center; margin: 0; cursor: pointer; }
+.pl_ck input{ -webkit-appearance: checkbox; appearance: auto; flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; border: 0; accent-color: var(--g); cursor: pointer; }
+.pl_img{ flex: 0 0 40px; height: 40px; border-radius: 10px; background: #eef0ec; color: #9aa19c; font-size: 14px; }
+.wb_th .pl_img{ background: none; }
+.pl_cat{ flex: 1.1; color: #4a504c; }
+.pl_unit{ flex: 0 0 52px; }
+.pl_num{ flex: 0 0 86px; text-align: right; white-space: nowrap; }
+.pl_bc{ flex: 1.3; padding-left: 10px; }
+.pl_bct{ display: block; font-size: 12px; font-weight: 600; color: #4a504c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl_act{ flex: 0 0 82px; display: flex; justify-content: flex-end; gap: 4px; }
+.pl_act .wb_ic{ border: 0; background: none; font: inherit; }
+.pl_tbl .wb_name{ white-space: normal; }
+.pl_tbl .wb_name:hover{ color: var(--g); }
+.pr_row[hidden]{ display: none; }
+.pl_more_w{ display: flex; justify-content: center; padding: 14px; border-top: 1px solid #f1f3f0; }
+.pl_more_w[hidden], .pl_none[hidden]{ display: none; }
+.pl_tc{ font-size: 12px; opacity: .6; }
+.pl_tabs .wb_tab i{ font-size: 13px; }
+
+/* топтап өзгерту жолағы */
+.pl_bulk{ position: sticky; bottom: 16px; z-index: 40; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 10px 14px; background: #1c1f1d; color: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); font-weight: 600; }
+.pl_bulk[hidden]{ display: none; }
+.pl_bulk .pl_bn{ font-size: 18px; }
+.pl_bulk .wb_btn{ height: 40px; padding: 0 14px; }
+.pl_bulk .pl_bop:first-of-type{ margin-left: 8px; }
+.pl_bulk .pl_bx{ margin-left: auto; color: #fff; border: 0; background: none; }
+.pl_bulk .pl_bx:hover{ background: rgba(255,255,255,.12); color: #fff; }
+
+/* форма (терезелер .wb_page сыртында: айнымалылар осында) */
+.pl_pop, .pl_bpop{ --g: var(--bp-green, #0EA768); --b: var(--bp-blue, #0c8f59); --line: var(--bp-line, #e6e8e4); --mut: var(--bp-muted, #767c78); --sh: var(--bp-shadow, 0 6px 20px rgba(0,0,0,.07)); }
+.pl_pop *, .pl_bpop *{ box-sizing: border-box; }
+.pl_pop .pop_bl_c, .pl_bpop .pop_bl_c{ max-width: 560px; }
+.pf{ display: flex; flex-direction: column; gap: 14px; }
+.pf_2, .pf_3{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pf_3{ grid-template-columns: 1fr 1fr 1fr; }
+.pf .wb_inp[hidden]{ display: none; }
+.pf .wb_fld > .wb_inp + .wb_inp{ margin-top: 6px; }
+.pf_bad{ border-color: #dc2626 !important; }
+.pf_err{ font-size: 13px; font-weight: 600; }
+.pf_err[hidden], .pf_bc_err[hidden]{ display: none; }
+.pf_bc_err{ color: #dc2626; }
+.pf_seg{ display: flex; gap: 4px; padding: 4px; background: #f1f3f0; border-radius: 12px; }
+.pf_seg label{ flex: 1; margin: 0; cursor: pointer; }
+.pf_seg input{ position: absolute; opacity: 0; pointer-events: none; }
+.pf_seg span{ height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-size: 14px; font-weight: 600; color: #5d6470; }
+.pf_seg input:checked + span{ background: #fff; color: var(--g, #0EA768); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.pf_seg input:focus-visible + span{ outline: 2px solid var(--g, #0EA768); }
+.pf_bcs{ display: flex; flex-wrap: wrap; gap: 6px; }
+.pf_bcs:empty{ display: none; }
+.pf_chip{ display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 4px 0 12px; border-radius: 9px; background: #eef4ff; color: #2f5bd3; font-size: 14px; }
+.pf_chip .bc_x{ width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: #2f5bd3; cursor: pointer; }
+.pf_chip .bc_x:hover{ background: #dfe8ff; }
+.pf_bcadd{ display: flex; gap: 6px; flex-wrap: wrap; }
+.pf_bcadd .wb_inp{ flex: 1 1 200px; width: auto; }
+.pf_img{ display: flex; align-items: center; gap: 12px; }
+.pf_img_v{ width: 64px; height: 64px; border-radius: 12px; background: #eef0ec; color: #9aa19c; display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden; }
+.pf_img_v img{ width: 100%; height: 100%; object-fit: cover; }
+.pf_img .wb_btn{ margin: 0; }
+.pf_card{ margin-left: auto; color: var(--b, #0c8f59); }
+.pf_card[hidden], .pl_b_cat[hidden], .pl_b_price[hidden], .pb_hint[hidden], .pf_more_b[hidden]{ display: none; }
+.pl_b_price{ display: flex; flex-direction: column; gap: 12px; }
+
+@media (max-width: 1100px){
+	.pl_bc, .wb_th .pl_bc{ display: none; }
+}
+@media (max-width: 768px){
+	.pl_tbl .wb_tr{ position: relative; padding-left: 44px; }
+	.pl_tbl .pl_ck{ position: absolute; left: 14px; top: 14px; }
+	.pl_tbl .pl_img{ display: none; }
+	.pl_tbl .pl_num{ flex: 1 1 28%; text-align: left; }
+	.pl_tbl .pl_cat, .pl_tbl .pl_unit{ flex: 1 1 40%; }
+	.pl_tbl .pl_act{ flex: 0 0 auto; margin-left: auto; }
+	.pl_bc{ display: block; flex: 1 1 100%; }
+	.pf_3{ grid-template-columns: 1fr 1fr; }
+	.pl_bulk .pl_bx{ margin-left: 0; }
+}
+
+/* импорт (products/import.php) */
+.pli_alert{ display: flex; align-items: center; gap: 10px; background: #fdecec; color: #b91c1c; font-weight: 600; box-shadow: none; }
+.pli_steps{ margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #3d423f; line-height: 1.45; }
+.pli_steps a{ font-weight: 600; color: var(--b); }
+.pli_chk{ display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pli_chk input{ -webkit-appearance: checkbox; appearance: auto; width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; accent-color: var(--g); }
+.pli_up .wb_actions{ margin-top: 16px; }
+.pli_file{ padding-top: 11px; }
+.pli_st_upd{ background: #eef4ff; color: #2f5bd3; }
+.pli_st_err{ background: #fdecec; color: #dc2626; }
+.pli_tbl .wb_tr, .pli_page .pli_row{ padding-top: 8px; padding-bottom: 8px; font-size: 13px; }
+.pli_err{ background: #fffafa; }
+.pli_msg{ margin-top: 2px; font-size: 12px; font-weight: 600; color: #dc2626; white-space: normal; }
+.pli_n{ flex: 0 0 40px; color: var(--mut); font-weight: 600; }
+.pli_s{ flex: 0 0 92px; }
+.pli_c{ flex: 0 0 80px; }
+.pli_tbl .wb_name{ white-space: normal; }
+@media (max-width: 768px){ .pli_n{ flex: 0 0 30px; } .pli_s{ flex: 1 1 60%; } }
