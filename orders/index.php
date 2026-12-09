@@ -47,7 +47,7 @@
 	$menu_name = 'orders';
 	$pod_menu_name = 'main';
 	$page_name = 'Сатылымдар';
-	$page_key = 'Orders';
+	$page_key = 'Sales list';
 	$site_set['view_dt'] = 1;
 	$css = ['orders', 'orcard', 'saleslist'];
 	$js = ['orders', 'orcard', 'saleslist'];
