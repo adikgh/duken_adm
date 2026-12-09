@@ -111,8 +111,8 @@
 		}, { ok: 'Жасау' });
 	}
 	$('.pl_gen').addEventListener('click', function () { genBc(false); });
-	// ценник / жапсырма басу беті
-	$('.pl_lbl').addEventListener('click', function () { var ids = Object.keys(sel); if (ids.length) location.href = '/products/labels.php?ids=' + ids.join(','); });
+	// ценник / жапсырма: терезе (label_pop.js: өлшем, сан, көрініс, басу); ол жоқ болса бөлек бет
+	$('.pl_lbl').addEventListener('click', function () { var ids = Object.keys(sel); if (!ids.length) return; if (window.lbPop) lbPop(ids); else location.href = '/products/labels.php?ids=' + ids.join(','); });
 	$('.pl_gen_all').addEventListener('click', function () { genBc(true); });
 	function bulk(d) {
 		if (busy) return; busy = true;

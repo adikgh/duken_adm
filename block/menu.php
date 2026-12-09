@@ -102,6 +102,7 @@
 										<a class="mp_dd_i" href="/products/import.php"><i class="fal fa-file-import"></i><span><?=t::w('Import', 'Импорт')?></span></a>
 										<a class="mp_dd_i" href="/products/export.php" download><i class="fal fa-file-export"></i><span><?=t::w('Export', 'Экспорт')?></span></a>
 										<a class="mp_dd_i" href="/products/labels.php"><i class="fal fa-tags"></i><span><?=t::w('Print labels', 'Жапсырма басу')?></span></a>
+										<a class="mp_dd_i <?=($menu_name=='products' && $pm=='printers'?'mp_dd_i_act':'')?>" href="/printers/"><i class="fal fa-barcode-alt"></i><span><?=t::w('Label printer', 'Жапсырма принтері')?></span></a>
 									</div>
 									<a class="mp_topi mp_dd_m <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span></a>
 									<a class="mp_topi mp_dd_m <?=($menu_name=='kassa'?'mp_topi_act':'')?>" href="/kassa/?time=<?=$time_sort?>"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span></a>
@@ -241,10 +242,6 @@
 									<a class="menu_ci" href="/receipt/">
 										<div class="menu_cin"><i class="fal fa-print"></i></div>
 										<div class="menu_cih"><?=t::w('Receipt', 'Чек')?></div>
-									</a>
-									<a class="menu_ci" href="/printers/"><? // Принтерлер (2026-12-09, иесі): чек және жапсырма принтері ?>
-										<div class="menu_cin"><i class="fal fa-barcode-alt"></i></div>
-										<div class="menu_cih"><?=t::w('Printers', 'Принтерлер')?></div>
 									</a>
 									<a class="menu_ci" href="/pay/">
 										<div class="menu_cin"><i class="fal fa-wallet"></i></div>

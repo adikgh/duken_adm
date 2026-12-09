@@ -63,6 +63,20 @@
 
 	list($W, $H) = lbl::dims($t);
 
+	// ?bare=1 — тек жапсырмалар (мәзірсіз): тауар ішіндегі «Жапсырма басу» терезесінің iframe-і (assets/js/products/label_pop.js).
+	// window.LB — терезеге қазіргі баптау мен сан. Басу: iframe.contentWindow.print() (@page осы құжаттан алынады)
+	if (!empty($R['bare'])) {
+		header('Cache-Control: no-store');
+		$ok = $total && $total <= LB_MAX;
+		$info = ['o' => $o, 'total' => $total, 'ok' => (bool)$ok, 'no_code' => count($no_code), 'opt' => (bool)$pl_opt, 'w' => $W, 'h' => $H,
+			'first' => $rows ? ['name' => $rows[0]['name'], 'code' => $rows[0]['code'], 'price' => pl::money($rows[0]['price']).' ₸'.($rows[0]['kg'] ? '/'.$rows[0]['ul'] : '')] : null, 'items' => count($rows)];
+		echo '<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Жапсырма</title><style>html,body{margin:0}body{background:#f1f3f0;padding:14px;min-height:100vh;box-sizing:border-box}'
+			.'.lb_print{justify-content:center}.lb_msg{font:14px/1.4 Arial,sans-serif;color:#6b716d;text-align:center;padding:30px 10px}'.lbl::css($t).'</style></head><body>'
+			.($ok ? lbl::sheet($rows, $o, $cname) : '<div class="lb_msg">'.($total > LB_MAX ? 'Бір рет '.LB_MAX.' жапсырмаға дейін басылады.' : 'Жапсырма жоқ: санын 1 не одан көп етіңіз.').'</div>')
+			.'<script>window.LB='.json_encode($info, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).'</script></body></html>';
+		exit;
+	}
+
 	$menu_name = 'products';
 	$pod_menu_name = 'main';
 	$page_name = 'Жапсырма / ценник';
@@ -95,26 +109,39 @@
 .lb_warn button{margin-left:8px}
 .lb_x{border:0;background:none;color:#9aa19b;cursor:pointer;font-size:16px;padding:6px 8px}
 .lb_x:hover{color:#c62828}
-.lb_prev{overflow:auto;padding:16px;background:#f1f3f0;border-radius:16px}
+.lb_grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.lb_grid.lb_wide{grid-template-columns:minmax(0,1fr)}
+.lb_grid .lb_form{margin:0}
+.lb_side{position:sticky;top:16px;background:#fff;border:1px solid #e6e8e4;border-radius:16px;padding:16px}
+.lb_side_h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.lb_side_h b{font-size:22px;font-variant-numeric:tabular-nums}
+.lb_side_h span{display:block;font-size:13px;color:#6b716d}
+.lb_prev{overflow:auto;max-height:62vh;padding:16px;background:#f1f3f0;border-radius:12px}
+.lb_grid:not(.lb_wide) .lb_print{justify-content:center}
+.lb_none{padding:40px 10px;text-align:center;color:#6b716d;font-size:14px}
+.lb_hint{font-size:13px;color:#6b716d;margin-top:10px;line-height:1.45}
+.lb_h3{font-size:13px;color:#6b716d;padding:0 0 6px}
+@media (max-width:1000px){.lb_grid{grid-template-columns:minmax(0,1fr)}.lb_side{position:static;order:-1}}
 <?=lbl::css($t)?>
 </style>
 
 <div class="bl_c wb_page lb_page" data-csrf="<?=pl::h($pl_csrf)?>">
 	<a class="wb_back" href="<?=pl::h($back)?>"><i class="fal fa-arrow-left"></i> <?=($doc ? 'Құжат № '.(int)$doc['number'] : 'Тауарлар')?></a>
 
+	<div class="lb_grid<?=($a4 ? ' lb_wide' : '')?>">
 	<form class="wb_box lb_form" method="post" action="/products/labels.php">
 		<input type="hidden" name="set" value="1">
 		<input type="hidden" name="t" value="<?=pl::h($t)?>">
 		<input type="hidden" name="ids" value="<?=pl::h(implode(',', array_filter(array_column($rows, 'id'))))?>">
 		<? if ($doc): ?><input type="hidden" name="doc" value="<?=(int)$doc['id']?>"><? endif ?>
-		<div class="wb_box_h lb_set">
+		<div class="lb_h3">Өлшемі, мм</div>
+		<div class="lb_row2">
 			<div class="lb_seg" role="group" aria-label="Жапсырма өлшемі">
 				<? foreach (LB_SIZES as $k => $s): ?><button type="submit" name="t" value="<?=$k?>" class="<?=($t === $k ? 'on' : '')?>"><?=$s[0]?>×<?=$s[1]?></button><? endforeach ?>
 				<button type="submit" name="t" value="a4" class="<?=($a4 ? 'on' : '')?>">A4 ценник 3×8</button>
 			</div>
-			<span class="wb_small"><b class="lb_total"><?=$total?></b> жапсырма</span>
-			<button type="button" class="wb_btn wb_btn_green lb_go" <?=($total && $total <= LB_MAX ? '' : 'disabled')?>><i class="fal fa-print"></i> Басып шығару</button>
 		</div>
+		<div class="lb_h3">Жапсырмада көрінеді</div>
 		<div class="lb_row2">
 			<?=$chk('shop', 'Дүкен атауы')?><?=$chk('art', 'Артикул')?><?=$chk('date', 'Күні')?><?=$chk('bc', 'Штрихкод')?><?=$chk('old', 'Ескі баға')?><?=($pl_opt ? $chk('opt', 'Көтерме бағасы') : '')?>
 		</div>
@@ -143,12 +170,17 @@
 		</div>
 	</form>
 
-	<? if ($total && $total <= LB_MAX): ?>
-	<div class="lb_prev">
-		<?=lbl::sheet($rows, $o, $cname)?>
+	<aside class="lb_side" aria-label="Алдын ала көрініс">
+		<div class="lb_side_h">
+			<div><b class="lb_total"><?=$total?></b> жапсырма<span><?=($a4 ? 'A4 парақ, 3×8' : $W.'×'.$H.' мм')?></span></div>
+			<button type="button" class="wb_btn wb_btn_green lb_go" <?=($total && $total <= LB_MAX ? '' : 'disabled')?>><i class="fal fa-print"></i> Басып шығару</button>
+		</div>
+		<? if ($total && $total <= LB_MAX): ?>
+		<div class="lb_prev"><?=lbl::sheet($rows, $o, $cname)?></div>
+		<div class="lb_hint">Басу терезесінде жапсырма принтерін таңдап, қағаз өлшемін <?=($a4 ? 'A4' : $W.'×'.$H.' мм')?>, «Жиектер: жоқ», «Масштаб: 100%» етіңіз. <a href="/printers/">Жапсырма принтері</a></div>
+		<? else: ?><div class="lb_prev lb_none">Тауар қосқанда жапсырма осы жерде көрінеді.</div><? endif ?>
+	</aside>
 	</div>
-	<div class="wb_small" style="padding:10px 4px">Термопринтерге басқанда: принтер баптауында қағаз өлшемін <?=($a4 ? 'A4' : $W.'×'.$H.' мм')?> етіп, «Жиектер: жоқ», «Масштаб: 100%» таңдаңыз.</div>
-	<? endif ?>
 </div>
 
 <script>

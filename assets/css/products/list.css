@@ -11,7 +11,7 @@
 .pl_num{ flex: 0 0 86px; text-align: right; white-space: nowrap; }
 .pl_bc{ flex: 1.3; padding-left: 10px; }
 .pl_bct{ display: block; font-size: 12px; font-weight: 600; color: #4a504c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl_act{ flex: 0 0 82px; display: flex; justify-content: flex-end; gap: 4px; }
+.pl_act{ flex: 0 0 118px; display: flex; justify-content: flex-end; gap: 4px; }
 .pl_act .wb_ic{ border: 0; background: none; font: inherit; }
 .pl_tbl .wb_name{ white-space: normal; }
 .pl_tbl .wb_name:hover{ color: var(--g); }

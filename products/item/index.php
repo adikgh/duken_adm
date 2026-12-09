@@ -36,7 +36,7 @@
 	$site_set['utop_type'] = 'item';
 	$site_set['utop_nm'] = $page_name;
 	$css = ['products/main', 'products/item', 'products/photo'];
-	$js = ['products/main', 'products/item', 'name_ed', 'products/photo'];
+	$js = ['products/main', 'products/item', 'name_ed', 'products/photo', 'products/label_pop'];
 ?>
 <? include "../../block/header.php"; ?>
 
@@ -134,6 +134,7 @@
 				</div>
 				<div class="pcard_btns">
 					<div class="btn pc_save"><i class="far fa-check"></i><span><?=t::w('Save', 'Сақтау')?></span></div>
+					<div class="btn btn_cl" role="button" tabindex="0" data-lbpop="<?=$product_id?>"><? // Жапсырма басу терезесі (assets/js/products/label_pop.js): өлшем, сан, көрініс, басу ?><i class="fal fa-tags"></i><span><?=t::w('Print labels', 'Жапсырма басу')?></span></div>
 					<? if (!$product_d['arh']): ?><div class="btn btn_cl pit_del pr_delete" data-id="<?=$product_id?>"><i class="fal fa-archive"></i><span><?=t::w('Send to archive', 'Архивке жіберу')?></span></div><? endif ?>
 				</div>
 			</div>

@@ -86,7 +86,7 @@
 				.'<div class="wb_td pl_bc" data-h="Штрихкод">'.(trim((string)$r['bcs']) !== '' ? '<span class="pl_bct">'.self::h($r['bcs']).'</span>' : '<span class="wb_small">—</span>').'</div>'
 				.'<div class="wb_td pl_act">'
 				.($arh ? '<button type="button" class="wb_ic pl_unarh" data-id="'.$id.'" title="Архивтен шығару"><i class="fal fa-box-open"></i></button>'
-					: '<button type="button" class="wb_ic pl_edit" data-id="'.$id.'" title="Өзгерту"><i class="fal fa-pen"></i></button><button type="button" class="wb_ic wb_x pl_arh" data-id="'.$id.'" title="Архивке жіберу"><i class="fal fa-archive"></i></button>')
+					: '<button type="button" class="wb_ic pl_lb1" data-lbpop="'.$id.'" title="Жапсырма басу" aria-label="Жапсырма басу"><i class="fal fa-tags"></i></button><button type="button" class="wb_ic pl_edit" data-id="'.$id.'" title="Өзгерту"><i class="fal fa-pen"></i></button><button type="button" class="wb_ic wb_x pl_arh" data-id="'.$id.'" title="Архивке жіберу"><i class="fal fa-archive"></i></button>')
 				.'</div></div>';
 			return $h;
 		}

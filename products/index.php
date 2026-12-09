@@ -14,7 +14,7 @@
 	$pod_menu_name = 'main';
 	$page_name = 'Тауарлар';
 	$css = ['stock', 'products/photo', 'products/list'];
-	$js = ['products/photo', 'products/list'];
+	$js = ['products/photo', 'products/list', 'products/label_pop'];
 ?>
 <? include "../block/header.php"; ?>
 
