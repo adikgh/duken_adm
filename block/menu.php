@@ -89,32 +89,30 @@
 									@media (min-width: 769px){ .an_tabs_m{ display: none; } }
 									@media (max-width: 1500px){ .mp_dd_t{ padding: 0 12px; gap: 8px; font-size: 15px; } }
 								</style>
-								<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?time=<?=$time_sort?>"><i class="fal fa-receipt"></i><span><?=t::w('Orders', 'Тапсырыстар')?></span></a>
-								<!-- Тауарлар мен Склад бір мәзірде (2026-12-09): жоғарыда тауар бөлімдері, сызықтан кейін склад құжаттары -->
-								<? $pm = @$pod_menu_name; $sk_self = strtok((string)@$_SERVER['SCRIPT_NAME'], '?'); $sk_t = (string)@$_GET['t'];
+								<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?time=<?=$time_sort?>"><i class="fal fa-receipt"></i><span><?=t::w('Sales list', 'Сатылымдар')?></span></a>
+																<? $pm = @$pod_menu_name; $sk_self = strtok((string)@$_SERVER['SCRIPT_NAME'], '?'); $sk_t = (string)@$_GET['t'];
 									$sk_cur = $menu_name != 'stock' ? '' : ($sk_self == '/stock/docs.php' ? $sk_t : ['/stock/index.php' => 'index', '/stock/moves.php' => 'moves', '/stock/suppliers.php' => 'sup', '/stock/warehouses.php' => 'wh'][$sk_self] ?? '');
 									$sk_items = ['index' => ['/stock/', 'fa-boxes-alt', 'Қалдықтар'], 'receive' => ['/stock/docs.php?t=receive', 'fa-truck-loading', 'Приемка'], 'writeoff' => ['/stock/docs.php?t=writeoff', 'fa-trash-alt', 'Есептен шығару'], 'count' => ['/stock/docs.php?t=count', 'fa-clipboard-list-check', 'Түгендеу'], 'transfer' => ['/stock/docs.php?t=transfer', 'fa-exchange', 'Ауыстыру'], 'oprih' => ['/stock/docs.php?t=oprih', 'fa-plus-square', 'Оприходование'], 'supplier_return' => ['/stock/docs.php?t=supplier_return', 'fa-undo', 'Жеткізушіге қайтару'], 'moves' => ['/stock/moves.php', 'fa-history', 'Журнал'], 'sup' => ['/stock/suppliers.php', 'fa-truck', 'Жеткізушілер'], 'wh' => ['/stock/warehouses.php', 'fa-warehouse', 'Складтар']]; ?>
-								<div class="mp_dd <?=(in_array($menu_name, ['products', 'stock'])?'mp_dd_act':'')?>">
+								<!-- Тауарлар мен Склад — бөлек мәзір (2026-12-09, иесінің шешімімен қайта бөлінді) -->
+								<div class="mp_dd <?=($menu_name=='products'?'mp_dd_act':'')?>">
 									<a class="mp_dd_t" href="/products/" tabindex="0"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
-									<div class="mp_dd_c mp_dd_c2">
-										<div class="mp_dd_col">
-											<div class="mp_dd_h"><?=t::w('Goods', 'Тауарлар')?></div>
-											<a class="mp_dd_i <?=($menu_name=='products' && ($pm=='main' || $pm=='item')?'mp_dd_i_act':'')?>" href="/products/"><i class="fal fa-list-ul"></i><span><?=t::w('Goods list', 'Тауарлар тізімі')?></span></a>
-											<a class="mp_dd_i <?=($menu_name=='products' && $pm=='catalog'?'mp_dd_i_act':'')?>" href="/products/catalog/"><i class="fal fa-folder"></i><span><?=t::w('Catalog', 'Каталог')?></span></a>
-											<a class="mp_dd_i" href="/products/import.php"><i class="fal fa-file-import"></i><span><?=t::w('Import', 'Импорт')?></span></a>
-											<a class="mp_dd_i" href="/products/export.php" download><i class="fal fa-file-export"></i><span><?=t::w('Export', 'Экспорт')?></span></a>
-											<a class="mp_dd_i" href="/products/labels.php"><i class="fal fa-tags"></i><span><?=t::w('Print labels', 'Жапсырма басу')?></span></a>
-										</div>
-										<div class="mp_dd_col">
-											<div class="mp_dd_h"><?=t::w('Stock', 'Склад')?></div>
-											<? foreach ($sk_items as $sk => $sx): ?><a class="mp_dd_i <?=($sk_cur === $sk ? 'mp_dd_i_act' : '')?>" href="<?=$sx[0]?>"><i class="fal <?=$sx[1]?>"></i><span><?=$sx[2]?></span></a><? endforeach ?>
-										</div>
+									<div class="mp_dd_c">
+										<a class="mp_dd_i <?=($menu_name=='products' && ($pm=='main' || $pm=='item')?'mp_dd_i_act':'')?>" href="/products/"><i class="fal fa-list-ul"></i><span><?=t::w('Goods list', 'Тауарлар тізімі')?></span></a>
+										<a class="mp_dd_i <?=($menu_name=='products' && $pm=='catalog'?'mp_dd_i_act':'')?>" href="/products/catalog/"><i class="fal fa-folder"></i><span><?=t::w('Catalog', 'Каталог')?></span></a>
+										<a class="mp_dd_i" href="/products/import.php"><i class="fal fa-file-import"></i><span><?=t::w('Import', 'Импорт')?></span></a>
+										<a class="mp_dd_i" href="/products/export.php" download><i class="fal fa-file-export"></i><span><?=t::w('Export', 'Экспорт')?></span></a>
+										<a class="mp_dd_i" href="/products/labels.php"><i class="fal fa-tags"></i><span><?=t::w('Print labels', 'Жапсырма басу')?></span></a>
 									</div>
-									<!-- телефондағы төменгі мәзір үшін -->
 									<a class="mp_topi mp_dd_m <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span></a>
-									<a class="mp_topi mp_dd_m <?=($menu_name=='stock'?'mp_topi_act':'')?>" href="/stock/"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span></a>
 									<a class="mp_topi mp_dd_m <?=($menu_name=='kassa'?'mp_topi_act':'')?>" href="/kassa/?time=<?=$time_sort?>"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span></a>
 									<a class="mp_topi mp_dd_m <?=($menu_name=='opiu'?'mp_topi_act':'')?>" href="/opiu/"><i class="fal fa-table"></i><span><?=t::w('PnL report', 'ОПиУ')?></span></a>
+								</div>
+								<div class="mp_dd <?=($menu_name=='stock'?'mp_dd_act':'')?>">
+									<a class="mp_dd_t" href="/stock/" tabindex="0"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
+									<div class="mp_dd_c">
+										<? foreach ($sk_items as $sk => $sx): ?><a class="mp_dd_i <?=($sk_cur === $sk ? 'mp_dd_i_act' : '')?>" href="<?=$sx[0]?>"><i class="fal <?=$sx[1]?>"></i><span><?=$sx[2]?></span></a><? endforeach ?>
+									</div>
+									<a class="mp_topi mp_dd_m <?=($menu_name=='stock'?'mp_topi_act':'')?>" href="/stock/"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span></a>
 								</div>
 								<style>
 									.mp_dd_c2{ flex-direction: row !important; gap: 8px; padding: 8px; }
@@ -131,16 +129,64 @@
 
 						</div>
 					</div>
-					<!-- Касса программасын жүктеу: мәзірден бөлек, көрініп тұратын белгі (Wipon-дағыдай). kassa/app/ — жүктеу беті -->
-					<a class="ah_app <?=(@$menu_name=='kassa_app'?'ah_app_act':'')?>" href="/kassa/app/" title="<?=t::w('Download cash desk app', 'Касса программасын жүктеу')?>" aria-label="<?=t::w('Download cash desk app', 'Касса программасын жүктеу')?>"><i class="fal fa-desktop"></i><span><?=t::w('Cash desk app', 'Касса программасы')?></span><i class="far fa-arrow-to-bottom ah_app_dl"></i></a>
+					<? // Касса программасы (2026-12-09): профильдің сол жағында кішкене дөңгелек белгі → карточка. Жаңа нұсқа шықса жасыл нүкте (браузер соңғы көрген нұсқаны есте сақтайды)
+						require_once __DIR__.'/../config/poswin.php'; $kpa = poswin::latest(); $kpa_v = $kpa ? (string)$kpa['ver'] : '';
+						$kpa_base = preg_match('~gprog\.kz$~i', (string)@$_SERVER['HTTP_HOST']) ? 'https://kasd.gprog.kz' : 'http://pos.duken.c';
+						$kpa_code = ltrim((string)@$my_companies[$company]['code'], '#'); $kpa_link = $kpa_base.'/'.($kpa_code !== '' ? '?code='.rawurlencode($kpa_code) : ''); ?>
+					<div class="kpa" data-v="<?=htmlspecialchars($kpa_v)?>">
+						<button type="button" class="kpa_b" aria-haspopup="true" aria-expanded="false" title="<?=t::w('Download cash desk app', 'Касса программасын жүктеу')?>"><i class="fal fa-desktop"></i><i class="fas fa-arrow-down kpa_ar"></i><span class="kpa_dot"></span></button>
+						<div class="kpa_c" role="dialog" aria-label="Berik Duken касса">
+							<div class="kpa_h"><span class="kpa_ic"><i class="fal fa-cash-register"></i></span><div><b>Berik Duken касса</b><small><?=$kpa_v !== '' ? 'Windows · '.htmlspecialchars($kpa_v).' нұсқа' : 'Windows программасы'?></small></div></div>
+							<? if ($kpa): ?><a class="kpa_dl" href="/kassa/app/dl.php"><i class="far fa-arrow-to-bottom"></i> Windows үшін жүктеу<? if ($kpa['size']): ?> <small><?=number_format($kpa['size'] / 1048576, 1, ',', '')?> МБ</small><? endif ?></a>
+							<? else: ?><a class="kpa_dl" href="/kassa/app/"><i class="far fa-arrow-to-bottom"></i> Жүктеу беті</a><? endif ?>
+							<a class="kpa_web" href="<?=htmlspecialchars($kpa_link)?>" target="_blank" rel="noopener"><i class="fal fa-globe"></i> Веб кассаны ашу <i class="far fa-external-link kpa_ext"></i></a>
+							<ol class="kpa_st">
+								<li><span>1</span>Жүктеу</li>
+								<li><span>2</span>Орнату</li>
+								<li><span>3</span>Компания кодымен кіру<?=$kpa_code !== '' ? ': <b>'.htmlspecialchars($kpa_code).'</b>' : ''?></li>
+							</ol>
+							<a class="kpa_more" href="/kassa/app/">Толық нұсқаулық →</a>
+						</div>
+					</div>
 					<style>
-						.ah_app{ display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px; margin-right: 12px; background: #fff; border-radius: 16px; box-shadow: var(--bp-shadow, 0 1px 4px rgba(0,0,0,.06)); color: var(--bp-text, #1c1f1d); font-size: 15px; font-weight: 500; white-space: nowrap; flex: 0 0 auto; transition: background-color .15s; }
-						.ah_app i{ font-size: 18px; color: var(--bp-green, #0EA768); }
-						.ah_app .ah_app_dl{ font-size: 14px; color: var(--bp-muted, #767c78); }
-						.ah_app:hover, .ah_app_act{ background: #e3f5ec; color: var(--bp-green-ink, #08794b); }
-						@media (max-width: 1500px){ .ah_app span, .ah_app .ah_app_dl{ display: none; } .ah_app{ width: 56px; padding: 0; justify-content: center; } }
-						@media (max-width: 768px){ .ah_app{ display: none; } }
+						.kpa{ position: relative; margin-right: 12px; }
+						.kpa_b{ position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 0; border-radius: 50%; background: #fff; box-shadow: var(--bp-shadow, 0 1px 4px rgba(0,0,0,.06)); color: var(--bp-text2, #545a56); cursor: pointer; transition: background-color .15s, color .15s; }
+						.kpa_b > .fa-desktop{ font-size: 20px; }
+						.kpa_ar{ position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 8px; color: var(--bp-green, #0EA768); }
+						.kpa_b:hover, .kpa_on .kpa_b{ background: #e3f5ec; color: var(--bp-green-ink, #08794b); }
+						.kpa_dot{ display: none; position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--bp-green, #0EA768); box-shadow: 0 0 0 2px #fff; animation: kpa_p 1.8s ease-out infinite; }
+						.kpa_new .kpa_dot{ display: block; }
+						@keyframes kpa_p{ 0%{ box-shadow: 0 0 0 2px #fff, 0 0 0 2px rgba(14,167,104,.5); } 100%{ box-shadow: 0 0 0 2px #fff, 0 0 0 10px rgba(14,167,104,0); } }
+						.kpa_c{ display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 300px; padding: 16px; background: #fff; border-radius: 16px; box-shadow: var(--bp-pop, 0 8px 24px rgba(0,0,0,.1)); flex-direction: column; gap: 10px; }
+						.kpa_on .kpa_c{ display: flex; animation: kpa_in .16s ease-out; }
+						@keyframes kpa_in{ from{ opacity: 0; transform: translateY(-4px); } to{ opacity: 1; transform: none; } }
+						.kpa_h{ display: flex; align-items: center; gap: 12px; }
+						.kpa_h b{ display: block; font-size: 16px; color: var(--bp-text, #1c1f1d); }
+						.kpa_h small{ font-size: 13px; color: var(--bp-muted, #767c78); }
+						.kpa_ic{ display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #e3f5ec; color: var(--bp-green, #0EA768); font-size: 20px; }
+						.kpa_dl{ display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 12px; background: var(--bp-green, #0EA768); color: #fff !important; font-size: 15px; font-weight: 600; }
+						.kpa_dl:hover{ background: #0b9159; }
+						.kpa_dl small{ font-weight: 400; opacity: .8; }
+						.kpa_web{ display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px; background: var(--bp-pill, #f1f3f0); color: var(--bp-text, #1c1f1d) !important; font-size: 15px; font-weight: 500; }
+						.kpa_web:hover{ background: #e6e8e4; }
+						.kpa_ext{ font-size: 12px; color: var(--bp-muted, #767c78); }
+						.kpa_st{ display: flex; flex-direction: column; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--bp-text2, #545a56); }
+						.kpa_st li{ display: flex; align-items: center; gap: 10px; }
+						.kpa_st span{ display: flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e3f5ec; color: var(--bp-green-ink, #08794b); font-size: 12px; font-weight: 700; }
+						.kpa_more{ font-size: 13px; font-weight: 600; color: var(--bp-green-ink, #08794b) !important; }
+						@media (max-width: 768px){ .kpa{ display: none; } }
 					</style>
+					<script>
+						(function () {
+							var k = document.currentScript.previousElementSibling.previousElementSibling, v = k.getAttribute('data-v'), b = k.querySelector('.kpa_b'), seen = '';
+							try { seen = localStorage.getItem('kpa_seen') || ''; } catch (e) {}
+							if (v && v !== seen) k.classList.add('kpa_new');
+							function tg(on) { k.classList.toggle('kpa_on', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on && v) { k.classList.remove('kpa_new'); try { localStorage.setItem('kpa_seen', v); } catch (e) {} } }
+							b.addEventListener('click', function (e) { e.stopPropagation(); tg(!k.classList.contains('kpa_on')); });
+							document.addEventListener('click', function (e) { if (!k.contains(e.target)) tg(false); });
+							document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tg(false); });
+						})();
+					</script>
 					<div class="ub1_lx">
 <?
 								// аватар: файл бар болса сурет, жоқ болса аты-жөнінің бас әріптері
@@ -183,9 +229,9 @@
 										<div class="menu_cih"><?=t::w('Company settings', 'Компания баптаулары')?></div>
 									</a>
 								<? endif ?>
-								<a class="menu_ci" href="/kassa/app/"><? // Касса программасы: телефонда жоғарғы белгі жасырын, сондықтан мұнда да ?>
+								<a class="menu_ci" href="/kassa/app/"><? // Касса программасы: тек профиль мәзірінде (2026-12-09, иесінің шешімі) ?>
 									<div class="menu_cin"><i class="fal fa-desktop"></i></div>
-									<div class="menu_cih"><?=t::w('Cash desk app', 'Касса программасы')?></div>
+									<div class="menu_cih"><?=t::w('Download cash desk app', 'Касса программасын жүктеу')?></div>
 								</a>
 								<a class="menu_ci" href="/team/">
 									<div class="menu_cin"><i class="fal fa-user-headset"></i></div>
@@ -199,10 +245,6 @@
 									<a class="menu_ci" href="/printers/"><? // Принтерлер (2026-12-09, иесі): чек және жапсырма принтері ?>
 										<div class="menu_cin"><i class="fal fa-barcode-alt"></i></div>
 										<div class="menu_cih"><?=t::w('Printers', 'Принтерлер')?></div>
-									</a>
-									<a class="menu_ci" href="/promo/">
-										<div class="menu_cin"><i class="fal fa-tags"></i></div>
-										<div class="menu_cih"><?=t::w('Promotions', 'Акциялар')?></div>
 									</a>
 									<a class="menu_ci" href="/pay/">
 										<div class="menu_cin"><i class="fal fa-wallet"></i></div>
