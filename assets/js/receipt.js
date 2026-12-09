@@ -58,7 +58,7 @@
 
 		// Нөмір, күні
 		x = '';
-		if (c.show_number) x += '<div class="number' + (c.big_number ? ' rc_bign' : '') + '">' + esc(d.code) + '125</div>';
+		if (c.show_number) x += '<div class="number' + (c.big_number ? ' rc_bign' : '') + '">' + '№ 01-0042</div>' /* чек коды (032): экранда КК-СССС */;
 		if (c.show_date) { var t = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
 			x += '<div class="head_bd"><b>' + z(t.getDate()) + '-' + z(t.getMonth() + 1) + '-' + t.getFullYear() + ', ' + z(t.getHours()) + ':' + z(t.getMinutes()) + '</b></div>'; }
 		if (c.show_additional) x += '<div class="additional">' + (c.item_lang === 'kz' ? 'Пакетсіз' : 'Без пакета') + '</div>';
