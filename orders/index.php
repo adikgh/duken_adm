@@ -173,11 +173,7 @@
 
 			<div class="uc_ui69">
 				<? // Сату тізімі сүзгісі: кезең, кассир, төлем, күйі, іздеу (GET форма; басқа сүзгілер жасырын өрісте сақталады) ?>
-				<div class="sl_vw" role="group" aria-label="<?=t::w('View', 'Көрініс')?>">
-					<button type="button" class="sl_vw_i <?=($o_view == 'list' ? 'sl_vw_act' : '')?>" data-v="list"><i class="far fa-list"></i> <?=t::w('List', 'Тізім')?></button>
-					<button type="button" class="sl_vw_i <?=($o_view == 'card' ? 'sl_vw_act' : '')?>" data-v="card"><i class="far fa-th-large"></i> <?=t::w('Cards', 'Карточка')?></button>
-				</div>
-				<?=sl::form($f, $cashiers, ['branch' => $f_branch])?>
+				<?=sl::form($f, $cashiers, ['branch' => $f_branch], $o_view)?>
 				<div class="dsp_n">
 					<input class="form_dt on_sort_time" type="date" value="<?=date('Y-m-d', strtotime("$start_cdate"))?>">
 				</div>
@@ -217,12 +213,7 @@
 		.or_sub .uc_uil2_trt1 { padding-left: 12px; font-size: 13px; }
 		.or_sub .uc_uil2_trt3 { font-size: 13px; }
 		.uc_u.adm_or.sl_list { display: block; background: transparent; box-shadow: none; }
-		.uc_ui69 .sl_f { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0; }
-		.uc_ui69 .sl_row { flex: 1 1 300px; }
-		.uc_ui69 .sl_row:last-child { flex: 0 1 240px; }
-		.sl_vw { display: flex; gap: 4px; padding: 4px; background: #f1f3f0; border-radius: 12px; flex: 1 1 100%; max-width: 280px; }
-		.sl_vw_i { flex: 1; height: 36px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 14px; color: #545a56; cursor: pointer; }
-		.sl_vw_act { background: #fff; color: #1c1f1d; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+		.uc_ui69 .sl_f { flex: 1 1 100%; margin-bottom: 0; }
 	</style>
 	<script>
 		// Тізім / Карточка: таңдау cookie-де сақталады
