@@ -32,7 +32,7 @@
 
 	$menu_name = 'printers';
 	$page_name = $is_adm ? 'Жапсырма принтері' : 'Принтерлер'; $page_key = $is_adm ? 'Label printer' : 'Printers';
-	if ($is_adm) { $menu_name = 'products'; $pod_menu_name = 'printers'; } // админде Тауарлар мәзірінде, тек жапсырма принтері (чек принтері «Чек» бетінде)
+	if ($is_adm) { $menu_name = 'products'; $pod_menu_name = 'printers'; } // мәзірде «Жапсырма басу» белгіленеді, бұл бет соның ішінен ашылады // админде Тауарлар мәзірінде, тек жапсырма принтері (чек принтері «Чек» бетінде)
 	$css = []; $js = [];
 ?>
 <? include "../block/header.php"; ?>
@@ -58,6 +58,7 @@
 	</style>
 	<? if (!$is_adm): ?><div class="bl_c"><div class="head_c or_head"><h1><?=t::w('Printers', 'Принтерлер')?></h1></div></div><? endif ?>
 	<div class="bl_c pr_w">
+		<? if ($is_adm): ?><a class="wb_back" href="/products/labels.php" style="display:inline-flex;align-items:center;gap:8px;margin:4px 0 12px;font-weight:600;color:var(--b)"><i class="fal fa-arrow-left"></i> <?=t::w('Print labels', 'Жапсырма басу')?></a><? endif ?>
 		<? if (isset($_GET['ok'])): ?><p class="pr_ok" role="status"><i class="far fa-check"></i> <?=t::w('Saved', 'Сақталды')?></p><? endif ?>
 
 		<? if (!$is_adm): ?>

@@ -78,7 +78,7 @@
 	}
 
 	$menu_name = 'products';
-	$pod_menu_name = 'main';
+	$pod_menu_name = 'labels';
 	$page_name = 'Жапсырма басу';
 	$css = ['stock'];
 	$js = [];
@@ -89,7 +89,14 @@
 <? include "../block/header.php"; ?>
 
 <div class="bl_c wb_page lb_page">
-	<a class="wb_back" href="<?=pl::h($back)?>"><i class="fal fa-arrow-left"></i> <?=($doc ? 'Құжат № '.(int)$doc['number'] : 'Тауарлар')?></a>
+	<div class="lb_top"><? // «Жапсырма принтері» мәзірде бөлек емес, осы беттің ішінде (иесі, 2026-12-09) ?>
+		<a class="wb_back" href="<?=pl::h($back)?>"><i class="fal fa-arrow-left"></i> <?=($doc ? 'Құжат № '.(int)$doc['number'] : 'Тауарлар')?></a>
+		<a class="lb_prn" href="/printers/" title="<?=pl::h(t::w('Label printer', 'Жапсырма принтері'))?>"><i class="fal fa-print"></i><span><?=t::w('Label printer', 'Жапсырма принтері')?></span></a>
+	</div>
+	<style>.lb_top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.lb_top .wb_back{margin:4px 0 12px}
+	.lb_prn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;margin:0 0 12px;border:1px solid #d6dbd8;border-radius:10px;background:#fff;color:#1c1f1d;font-weight:600;text-decoration:none}
+	.lb_prn:hover{border-color:#0c8f59;color:#0c8f59}.lb_prn i{font-size:18px}
+	@media (max-width:600px){.lb_prn span{display:none}.lb_prn{width:44px;justify-content:center;padding:0}}</style>
 	<? include __DIR__.'/../config/label_view.php'; // бет көрінісі кассадағы labels/ бетімен ортақ ?>
 </div>
 
