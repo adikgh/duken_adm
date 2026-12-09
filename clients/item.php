@@ -117,7 +117,7 @@
 
 		<div class="cl_pf_right">
 			<div class="cl_cards cl_cards_3">
-				<div class="cl_card"><div class="cl_card_h">Тапсырыс саны</div><div class="cl_card_v"><?=$c['orders_cnt']?></div></div>
+				<div class="cl_card"><div class="cl_card_h">Чек саны</div><div class="cl_card_v"><?=$c['orders_cnt']?></div></div>
 				<div class="cl_card"><div class="cl_card_h">Жалпы сома</div><div class="cl_card_v cl_c_green"><?=clients::sum($c['total_sum'])?></div></div>
 				<div class="cl_card"><div class="cl_card_h">Орташа чек</div><div class="cl_card_v"><?=clients::sum($c['orders_cnt'] ? $c['total_sum'] / $c['orders_cnt'] : 0)?></div></div>
 				<div class="cl_card"><div class="cl_card_h">Алғашқы тапсырыс</div><div class="cl_card_v cl_v_sm"><?=clients::dt($c['first_dt'], false)?></div><div class="cl_card_s"><?=clients::ago($c['first_dt'])?></div></div>
@@ -161,7 +161,7 @@
 			<? $has = false; while ($lc_moves && $k = mysqli_fetch_assoc($lc_moves)): $has = true; ?>
 				<div class="cl_li">
 					<div><?=@$lc_t[$k['type']] ?: htmlspecialchars($k['type'])?><?=($k['number'] ? ' · #'.$k['number'] : '')?> <span class="cl_small"><?=clients::dt($k['ins_dt'])?></span>
-						<? if ($k['type'] == 'earn' && $k['base_sum'] > 0): ?><div class="cl_small lc_mv_s">Тапсырыс <?=clients::sum($k['base_sum'])?> · <?=rtrim(rtrim(number_format($k['percent'], 2, '.', ''), '0'), '.')?>%</div><? endif ?>
+						<? if ($k['type'] == 'earn' && $k['base_sum'] > 0): ?><div class="cl_small lc_mv_s">Чек <?=clients::sum($k['base_sum'])?> · <?=rtrim(rtrim(number_format($k['percent'], 2, '.', ''), '0'), '.')?>%</div><? endif ?>
 						<? if ($k['type'] == 'manual' && $k['note']): ?><div class="cl_small lc_mv_s"><?=htmlspecialchars($k['note'])?></div><? endif ?></div>
 					<div class="cl_small"><b class="<?=($k['amount'] > 0 ? 'cl_c_green' : '')?>"><?=($k['amount'] > 0 ? '+' : '−').clients::sum(abs($k['amount']))?></b> · <?=clients::sum($k['balance_after'])?></div>
 				</div>
@@ -229,7 +229,7 @@
 	</div>
 
 	<div class="cl_box cl_table">
-		<div class="cl_box_h"><div>Тапсырыстар тарихы</div></div>
+		<div class="cl_box_h"><div>Сатылымдар тарихы</div></div>
 		<div class="cl_tr cl_th">
 			<div class="cl_td cl_td_n">№</div>
 			<div class="cl_td">Күні</div>

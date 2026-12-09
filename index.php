@@ -30,7 +30,7 @@
 					<ul class="lg_feats">
 						<li><i class="fal fa-chart-line"></i><span>Аналитика мен статистика</span></li>
 						<li><i class="fal fa-cash-register"></i><span>Касса және склад есебі</span></li>
-						<li><i class="fal fa-receipt"></i><span>Тапсырыстар мен тауарлар</span></li>
+						<li><i class="fal fa-receipt"></i><span>Сатылымдар мен тауарлар</span></li>
 					</ul>
 				</div>
 				<div class="lg_side_f">© Berik Duken, <?=date('Y')?></div>

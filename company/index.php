@@ -300,7 +300,7 @@
 			<div class="lc_body">
 				<? if ($has('order_num_mode') && count($br_all) > 1): $onm = (int)$c['order_num_mode']; ?>
 				<div class="lc_row">
-					<label class="cl_lbl"><?=t::w('on:Numbering', 'Тапсырыс нөмірі')?></label>
+					<label class="cl_lbl"><?=t::w('on:Receipt numbering', 'Чек нөмірі')?></label>
 					<select name="order_num_mode" class="cl_inp cmp_inp" onchange="var f=this.form.querySelector('.on_mark');if(f)f.hidden=this.value!='0'">
 						<? foreach ([0 => t::w('on:Separate', 'Точка бойынша бөлек'), 1 => t::w('on:Shared', 'Ортақ нөмір')] as $k => $n): ?>
 						<option value="<?=$k?>"<?=($onm == $k ? ' selected' : '')?>><?=$h($n)?></option>
@@ -325,7 +325,7 @@
 				<div class="lc_row">
 					<label class="cl_lbl"><?=t::w('br:Cost split', 'Ортақ шығынды бөлу (аренда, коммуналка, жалақы)')?></label>
 					<select name="cost_split" class="cl_inp cmp_inp" onchange="var f=this.form.querySelector('.br_fix');if(f)f.hidden=this.value!='fixed'">
-						<? foreach (['orders' => t::w('br:By orders', 'Тапсырыс санына қарай'), 'sales' => t::w('br:By sales', 'Сатылым сомасына қарай'), 'fixed' => t::w('br:Fixed', 'Точкаға бекітілген %')] as $k => $n): ?>
+						<? foreach (['orders' => t::w('br:By receipts', 'Чек санына қарай'), 'sales' => t::w('br:By sales', 'Сатылым сомасына қарай'), 'fixed' => t::w('br:Fixed', 'Точкаға бекітілген %')] as $k => $n): ?>
 						<option value="<?=$k?>"<?=($csp == $k ? ' selected' : '')?>><?=$h($n)?></option>
 						<? endforeach ?>
 					</select>

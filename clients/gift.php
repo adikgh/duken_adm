@@ -172,7 +172,7 @@
 		<div class="cl_tr cl_th">
 			<div class="cl_td">Күні</div>
 			<div class="cl_td cl_td_name">Клиент</div>
-			<div class="cl_td">Тапсырыс</div>
+			<div class="cl_td">Чек</div>
 			<div class="cl_td">Сыйлық</div>
 			<div class="cl_td lc_r">Нешінші</div>
 		</div>
@@ -180,7 +180,7 @@
 			<div class="cl_tr">
 				<div class="cl_td" data-h="Күні"><?=clients::dt($g['ins_dt'])?></div>
 				<div class="cl_td cl_td_name"><a href="/clients/item.php?id=<?=$g['client_id']?>"><?=($g['name'] ? htmlspecialchars($g['name']) : clients::phone_view($g['phone']))?></a></div>
-				<div class="cl_td" data-h="Тапсырыс"><?=($g['number'] ? '#'.htmlspecialchars($g['number']) : '—')?></div>
+				<div class="cl_td" data-h="Чек"><?=($g['number'] ? '#'.htmlspecialchars($g['number']) : '—')?></div>
 				<div class="cl_td" data-h="Сыйлық"><?=htmlspecialchars((string)$g['gift_name'])?><?=((int)$g['discount'] > 0 ? ' <small>−'.clients::sum($g['discount']).'</small>' : '')?></div>
 				<div class="cl_td lc_r" data-h="Нешінші"><?=($g['order_no'] ? (int)$g['order_no'].$ord($g['order_no']) : '—')?></div>
 			</div>

@@ -118,7 +118,7 @@
 				<div class="lc_row">
 					<label class="cl_lbl">Кэшбэк пайызы</label>
 					<div class="lc_num"><input type="number" name="cashback_percent" class="cl_inp" min="0" max="50" step="0.5" value="<?=$fmt($cfg['percent'] ?: 1)?>"><span>%</span></div>
-					<div class="cl_small">Тапсырыс аяқталғанда клиентке тауар сомасының осынша пайызы түседі.</div>
+					<div class="cl_small">Сатылым аяқталғанда клиентке тауар сомасының осынша пайызы түседі.</div>
 				</div>
 
 				<? if (loyalty::steps_on()): $sl = $steps; $sl[] = ['from' => '', 'percent' => '']; $sl[] = ['from' => '', 'percent' => '']; ?>
@@ -136,7 +136,7 @@
 						</div>
 						<? endforeach ?>
 					</div>
-					<div class="cl_small">Тапсырыс неғұрлым үлкен болса, соғұрлым көп пайыз беріледі.</div>
+					<div class="cl_small">Сатылым неғұрлым үлкен болса, соғұрлым көп пайыз беріледі.</div>
 					</div>
 					<div class="lc_off_note">Барлық тапсырысқа бір пайыз.</div>
 				</div>
@@ -151,7 +151,7 @@
 						<button type="button" class="lc_chip lc_chip_x<?=($pm_x ? ' lc_chip_on' : '')?>" data-v="x">Басқа</button>
 						<div class="lc_num lc_pm_x"<?=($pm_x ? '' : ' hidden')?>><input type="number" class="cl_inp" min="1" max="99" value="<?=($pm_x ? $pm : '')?>" placeholder="25"><span>%</span></div>
 					</div>
-					<div class="cl_small">Тапсырыс сомасының үлесі; мысалы 30% болса, 10 000 ₸-ның 3 000 ₸-сы ғана кэшбэкпен.</div>
+					<div class="cl_small">Сатылым сомасының үлесі; мысалы 30% болса, 10 000 ₸-ның 3 000 ₸-сы ғана кэшбэкпен.</div>
 				</div>
 				<? endif ?>
 
@@ -174,7 +174,7 @@
 		<div class="cl_tr cl_th">
 			<div class="cl_td">Күні</div>
 			<div class="cl_td cl_td_name">Клиент</div>
-			<div class="cl_td">Тапсырыс</div>
+			<div class="cl_td">Чек</div>
 			<div class="cl_td lc_r">Сомасы</div>
 			<div class="cl_td lc_r">Кэшбэкпен</div>
 			<div class="cl_td lc_r">Үлесі</div>
@@ -183,7 +183,7 @@
 			<div class="cl_tr<?=($r['bad'] ? ' lc_bad' : '')?>">
 				<div class="cl_td" data-h="Күні"><?=clients::dt($r['ins_dt'])?></div>
 				<div class="cl_td cl_td_name"><? if ($r['client_id']): ?><a href="/clients/item.php?id=<?=$r['client_id']?>"><?=($r['name'] ? htmlspecialchars($r['name']) : clients::phone_view($r['phone']))?></a><? else: ?>—<? endif ?></div>
-				<div class="cl_td" data-h="Тапсырыс">#<?=htmlspecialchars($r['number'])?><?=($r['bad'] ? ' <small>бас тартылды, кэшбэк қайтты</small>' : '')?><?=((int)$r['pay_prepay'] > 0 ? ' <small>алдын ала төлем '.clients::sum($r['pay_prepay']).'</small>' : '')?></div>
+				<div class="cl_td" data-h="Чек">#<?=htmlspecialchars($r['number'])?><?=($r['bad'] ? ' <small>бас тартылды, кэшбэк қайтты</small>' : '')?><?=((int)$r['pay_prepay'] > 0 ? ' <small>алдын ала төлем '.clients::sum($r['pay_prepay']).'</small>' : '')?></div>
 				<div class="cl_td lc_r" data-h="Сомасы"><?=clients::sum($r['full'])?></div>
 				<div class="cl_td lc_r" data-h="Кэшбэкпен"><b><?=clients::sum($r['pay_cashback'])?></b></div>
 				<div class="cl_td lc_r" data-h="Үлесі"><?=($r['full'] ? round($r['pay_cashback'] * 100 / $r['full']) : 0)?>%</div>
@@ -197,7 +197,7 @@
 		<div class="cl_tr cl_th">
 			<div class="cl_td">Күні</div>
 			<div class="cl_td cl_td_name">Клиент</div>
-			<div class="cl_td">Тапсырыс</div>
+			<div class="cl_td">Чек</div>
 			<div class="cl_td">Түрі</div>
 			<div class="cl_td lc_r">Сома</div>
 			<div class="cl_td lc_r">Балансы</div>
@@ -206,7 +206,7 @@
 			<div class="cl_tr">
 				<div class="cl_td" data-h="Күні"><?=clients::dt($k['ins_dt'])?></div>
 				<div class="cl_td cl_td_name"><a href="/clients/item.php?id=<?=$k['client_id']?>"><?=($k['name'] ? htmlspecialchars($k['name']) : clients::phone_view($k['phone']))?></a></div>
-				<div class="cl_td" data-h="Тапсырыс"><?=($k['number'] ? '#'.htmlspecialchars($k['number']) : '—')?></div>
+				<div class="cl_td" data-h="Чек"><?=($k['number'] ? '#'.htmlspecialchars($k['number']) : '—')?></div>
 				<div class="cl_td" data-h="Түрі"><?=htmlspecialchars(@$tnames[$k['type']] ?: $k['type'])?></div>
 				<div class="cl_td lc_r" data-h="Сома"><b class="<?=($k['amount'] > 0 ? 'cl_c_green' : '')?>"><?=($k['amount'] > 0 ? '+' : '−').clients::sum(abs($k['amount']))?></b></div>
 				<div class="cl_td lc_r" data-h="Балансы"><?=clients::sum($k['balance_after'])?></div>

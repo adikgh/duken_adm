@@ -73,7 +73,7 @@
 				<div class="wb_td" data-h="Саны"><b class="<?=($q < 0 ? 'wb_c_red' : 'wb_c_green')?>"><?=($q > 0 ? '+' : '').stk::qty($q)?></b></div>
 				<div class="wb_td" data-h="Құжат">
 					<? if ($m['doc_id']): ?><a href="/stock/doc.php?id=<?=(int)$m['doc_id']?>"><?=stk::h(stk::DOCS[$m['d_type']][0] ?? 'Құжат')?> № <?=(int)$m['d_number']?></a>
-					<? elseif ($m['order_id']): ?>Тапсырыс № <?=stk::h($m['o_number'] ?: $m['order_id'])?>
+					<? elseif ($m['order_id']): ?>Сатылым № <?=stk::h($m['o_number'] ?: $m['order_id'])?>
 					<? else: ?>—<? endif ?>
 				</div>
 				<div class="wb_td" data-h="Кім"><?=stk::h($m['u_name'] ?: '—')?></div>

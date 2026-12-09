@@ -205,7 +205,7 @@
 			<? foreach (['p', 'd', 'seg', 'sort', 'branch'] as $k): if (@$_GET[$k]): ?><input type="hidden" name="<?=$k?>" value="<?=htmlspecialchars($_GET[$k])?>"><? endif; endforeach ?>
 			<input type="text" name="q" value="<?=htmlspecialchars($q)?>" class="cl_inp cl_search" placeholder="Телефон, аты немесе мекенжай">
 			<select class="cl_inp" onchange="ajxGo(this.value, '.cl_page')" data-icon="fa-sort-amount-down" title="Сұрыптау">
-				<? foreach (['sum' => 'Сома бойынша', 'cnt' => 'Тапсырыс саны', 'last' => 'Соңғы келгені', 'new' => 'Жаңалары'] as $k => $v): ?>
+				<? foreach (['sum' => 'Сома бойынша', 'cnt' => 'Чек саны', 'last' => 'Соңғы келгені', 'new' => 'Жаңалары'] as $k => $v): ?>
 					<option value="<?=cl_url(['sort' => $k, 'page' => null])?>" <?=($sort == $k ? 'selected' : '')?>><?=$v?></option>
 				<? endforeach ?>
 			</select>
@@ -220,7 +220,7 @@
 			<? if ($in_period): ?>
 				<div class="cl_td">Кезеңде</div>
 			<? endif ?>
-			<div class="cl_td">Тапсырыс</div>
+			<div class="cl_td">Чек саны</div>
 			<div class="cl_td">Жалпы сома</div>
 			<div class="cl_td">Орташа чек</div>
 			<div class="cl_td">Соңғы тапсырыс</div>
@@ -238,7 +238,7 @@
 				<? if ($in_period): ?>
 					<div class="cl_td" data-h="Кезеңде"><b><?=$c['pc']?></b> · <?=clients::sum($c['psum'])?></div>
 				<? endif ?>
-				<div class="cl_td" data-h="Тапсырыс"><?=$c['orders_cnt']?></div>
+				<div class="cl_td" data-h="Чек саны"><?=$c['orders_cnt']?></div>
 				<div class="cl_td" data-h="Жалпы сома"><b><?=clients::sum($c['total_sum'])?></b></div>
 				<div class="cl_td" data-h="Орташа чек"><?=clients::sum($c['orders_cnt'] ? $c['total_sum'] / $c['orders_cnt'] : 0)?></div>
 				<div class="cl_td" data-h="Соңғы"><?=clients::dt($c['last_dt'], false)?><div class="cl_small"><?=clients::ago($c['last_dt'])?></div></div>
