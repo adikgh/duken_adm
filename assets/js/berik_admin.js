@@ -52,7 +52,7 @@ $(document).ready(function() {
 		function monday(v) { var d = parse(v); if (!d) return v; d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); }
 		function mname(m) { var n = (months_n[L] || months_n.kz)[m]; return n.charAt(0).toUpperCase() + n.slice(1); }
 		function key(v) { return per == 'year' ? v.slice(0, 4) : (per == 'month' ? v.slice(0, 7) : (per == 'week' ? monday(v) : v)); }
-		var t_cur = per == 'year' ? w('This year', 'Биыл') : (per == 'month' ? w('This month', 'Осы ай') : (per == 'week' ? w('This week', 'Осы апта') : w('Today', 'Бүгін')));
+		var t_cur = per == 'year' ? w('This year', 'Биыл') : (per == 'month' ? w('This month', 'Осы ай') : (per == 'week' ? w('i:This week', 'Осы апта') : w('Today', 'Бүгін')));
 		var t_prev = per == 'year' ? w('Previous year', 'Алдыңғы жыл') : (per == 'month' ? w('Previous month', 'Алдыңғы ай') : (per == 'week' ? w('Previous week', 'Алдыңғы апта') : w('Previous day', 'Алдыңғы күн')));
 		var t_next = per == 'year' ? w('Next year', 'Келесі жыл') : (per == 'month' ? w('Next month', 'Келесі ай') : (per == 'week' ? w('Next week', 'Келесі апта') : w('Next day', 'Келесі күн')));
 		function label(v) {

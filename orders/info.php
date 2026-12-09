@@ -10,9 +10,9 @@
 
         <div class="uc_uil2_raz">
             <div class="uc_uil2_trt">
-                <div class="uc_uil2_trt1">Атауы</div>
-                <div class="uc_uil2_trt2">Саны</div>
-                <div class="uc_uil2_trt3">Бағасы</div>
+                <div class="uc_uil2_trt1"><?=t::w('Name', 'Атауы')?></div>
+                <div class="uc_uil2_trt2"><?=t::w('Qty', 'Саны')?></div>
+                <div class="uc_uil2_trt3"><?=t::w('Price', 'Бағасы')?></div>
             </div>
             <div class="uc_uil2_trc">
                 <?
@@ -28,7 +28,7 @@
                     ?>
                     <div class="uc_uil2_trt">
                         <div class="uc_uil2_trt1"><?=$number?>. <?=htmlspecialchars((string)$product_d['name_ru'])?></div>
-                        <div class="uc_uil2_trt2"><?=$sel_d['quantity']?> дана</div>
+                        <div class="uc_uil2_trt2"><?=$sel_d['quantity']?> <?=t::w('pcs', 'дана')?></div>
                         <div class="uc_uil2_trt3"><?=or_money($sum)?></div>
                     </div>
                 <? endwhile ?>

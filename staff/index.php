@@ -22,7 +22,7 @@
 
 	// site setting
 	$menu_name = 'staff';
-	$page_name = 'Клиенттер';
+	$page_name = t::w('Clients', 'Клиенттер');
 	$css = ['order_product'];
 	$js = ['order_product'];
 ?>
@@ -35,10 +35,10 @@
                 <div class="uc_uh">
                     <div class="uc_uhn">
                         <div class="uc_uh_number">#</div>
-                        <div class="uc_uh_name">Номер</div>
-                        <div class="uc_uh_other">Продажа</div>
-                        <div class="uc_uh_other">Общый сумма</div>
-                        <div class="uc_uh_other">Адрес</div>
+                        <div class="uc_uh_name"><?=t::h('Phone', 'Номер')?></div>
+                        <div class="uc_uh_other"><?=t::h('Sales', 'Сатылымдар')?></div>
+                        <div class="uc_uh_other"><?=t::h('Total amount', 'Жалпы сома')?></div>
+                        <div class="uc_uh_other"><?=t::h('Address', 'Мекенжай')?></div>
                     </div>
                 </div>
                 <div class="uc_uc">
@@ -54,7 +54,7 @@
                                         <div class="uc_ui_name fr_phone"><?=$cashboxp_d['phone']?></div>
                                     </div>
                                 </div>
-                                <div class="uc_uin_other "><?=$cashboxp_d['paid']?> шт</div>
+                                <div class="uc_uin_other "><?=$cashboxp_d['paid']?> <?=t::h('pcs', 'дана')?></div>
                                 <div class="uc_uin_other fr_price"><?=$cashboxp_d['total']?> </div>
                                 <div class="uc_uin_other"><?=$cashboxp_d['address']?></div>
                             </div>

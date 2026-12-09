@@ -26,12 +26,12 @@ function slug_from_name($name) {
 
 // Атау бос емес пе, басқа компанияның атауы не коды емес пе. Қате мәтінін, дұрыс болса '' қайтарады.
 function slug_check($slug, $cid) {
-	if (!preg_match('/^[a-z0-9]([a-z0-9-]{1,28}[a-z0-9])$/', $slug)) return 'Атау 3–30 таңба: латын әріп, сан, сызықша (-)';
-	if (in_array($slug, ['menu', 'admin', 'api', 'pay', 'login', 'www', 'qr', 'my'], true)) return 'Бұл атау бос емес, басқасын жазыңыз';
+	if (!preg_match('/^[a-z0-9]([a-z0-9-]{1,28}[a-z0-9])$/', $slug)) return t::w('Slug: 3–30 characters: Latin letters, digits, hyphen (-)', 'Атау 3–30 таңба: латын әріп, сан, сызықша (-)');
+	if (in_array($slug, ['menu', 'admin', 'api', 'pay', 'login', 'www', 'qr', 'my'], true)) return t::w('This name is taken, enter another one', 'Бұл атау бос емес, басқасын жазыңыз');
 	$s = mysqli_real_escape_string(db::$connect, $slug);
 	$cid = (int)$cid;
 	if (mysqli_num_rows(db::query("select id from company where id <> '$cid' and (slug = '$s' or lower(code) = concat('#', '$s')) limit 1")))
-		return 'Бұл атау бос емес, басқасын жазыңыз';
+		return t::w('This name is taken, enter another one', 'Бұл атау бос емес, басқасын жазыңыз');
 	return '';
 }
 

@@ -40,7 +40,7 @@
 		$found = array_values(array_filter(pl::rows($cmp, mb_substr($add, 0, 80), '', 0, 0, 12), function ($p) { return (int)@$p['arh'] === 0; }));
 		if (count($found) === 1) { $id = (int)$found[0]['id']; $want[$id] = isset($want[$id]) ? min(500, $want[$id] + 1) : 1; $add = ''; }
 		elseif ($found) $cands = $found;
-		else $note = '«'.$add.'» бойынша тауар табылмады';
+		else $note = sprintf(t::w('No product found for «%s»', '«%s» бойынша тауар табылмады'), $add);
 	}
 
 	$old_in = (array)@$R['o']; $rows = [];
@@ -70,16 +70,16 @@
 		$ok = $total && $total <= LB_MAX;
 		$info = ['o' => $o, 'total' => $total, 'ok' => (bool)$ok, 'no_code' => count($no_code), 'opt' => (bool)$pl_opt, 'w' => $W, 'h' => $H,
 			'first' => $rows ? ['name' => $rows[0]['name'], 'code' => $rows[0]['code'], 'price' => pl::money($rows[0]['price']).' ₸'.($rows[0]['kg'] ? '/'.$rows[0]['ul'] : '')] : null, 'items' => count($rows)];
-		echo '<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Жапсырма</title><style>html,body{margin:0}body{background:#f1f3f0;padding:14px;min-height:100vh;box-sizing:border-box}'
+		echo '<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>'.t::h('lb:Label', 'Жапсырма').'</title><style>html,body{margin:0}body{background:#f1f3f0;padding:14px;min-height:100vh;box-sizing:border-box}'
 			.'.lb_print{justify-content:center}.lb_msg{font:14px/1.4 Arial,sans-serif;color:#6b716d;text-align:center;padding:30px 10px}'.lbl::css($t).'</style></head><body>'
-			.($ok ? lbl::sheet($rows, $o, $cname) : '<div class="lb_msg">'.($total > LB_MAX ? 'Бір рет '.LB_MAX.' жапсырмаға дейін басылады.' : 'Жапсырма жоқ: санын 1 не одан көп етіңіз.').'</div>')
+			.($ok ? lbl::sheet($rows, $o, $cname) : '<div class="lb_msg">'.($total > LB_MAX ? t::h('lb:too_many', 'Бір рет 2000 жапсырмаға дейін басылады, санын азайтыңыз.') : t::h('No labels: set the quantity to 1 or more.', 'Жапсырма жоқ: санын 1 не одан көп етіңіз.')).'</div>')
 			.'<script>window.LB='.json_encode($info, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).'</script></body></html>';
 		exit;
 	}
 
 	$menu_name = 'products';
 	$pod_menu_name = 'labels';
-	$page_name = 'Жапсырма басу';
+	$page_name = t::w('Print labels', 'Жапсырма басу');
 	$css = ['stock'];
 	$js = [];
 	$back = $doc ? '/stock/doc.php?id='.(int)$doc['id'] : '/products/';
@@ -90,7 +90,7 @@
 
 <div class="bl_c wb_page lb_page">
 	<div class="lb_top"><? // «Жапсырма принтері» мәзірде бөлек емес, осы беттің ішінде (иесі, 2026-12-09) ?>
-		<a class="wb_back" href="<?=pl::h($back)?>"><i class="fal fa-arrow-left"></i> <?=($doc ? 'Құжат № '.(int)$doc['number'] : 'Тауарлар')?></a>
+		<a class="wb_back" href="<?=pl::h($back)?>"><i class="fal fa-arrow-left"></i> <?=($doc ? t::h('Document', 'Құжат').' № '.(int)$doc['number'] : t::h('Goods', 'Тауарлар'))?></a>
 		<a class="lb_prn" href="/printers/" title="<?=pl::h(t::w('Label printer', 'Жапсырма принтері'))?>"><i class="fal fa-print"></i><span><?=t::w('Label printer', 'Жапсырма принтері')?></span></a>
 	</div>
 	<style>.lb_top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.lb_top .wb_back{margin:4px 0 12px}

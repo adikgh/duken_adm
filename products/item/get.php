@@ -5,9 +5,9 @@
 		require_once __DIR__.'/../../config/barcode.php';
 		header('Content-Type: application/json; charset=utf-8');
 		$out = function ($r) { exit(json_encode($r, JSON_UNESCAPED_UNICODE)); };
-		if (!$user_id) $out(['ok' => false, 'msg' => 'Кіру керек']);
-		if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['stk_csrf']) || !hash_equals($_SESSION['stk_csrf'], (string)@$_POST['csrf'])) $out(['ok' => false, 'msg' => 'Бетті жаңартып, қайта көріңіз']);
-		if (!bc::ok()) $out(['ok' => false, 'msg' => 'Штрихкод кестесі жоқ (sql/duken/004_barcode.sql)']);
+		if (!$user_id) $out(['ok' => false, 'msg' => t::w('Login required', 'Кіру керек')]);
+		if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['stk_csrf']) || !hash_equals($_SESSION['stk_csrf'], (string)@$_POST['csrf'])) $out(['ok' => false, 'msg' => t::w('Reload the page and try again', 'Бетті жаңартып, қайта көріңіз')]);
+		if (!bc::ok()) $out(['ok' => false, 'msg' => t::w('Barcode table is missing', 'Штрихкод кестесі жоқ').' (sql/duken/004_barcode.sql)']);
 		$cmp = (int)$company; $pid = (int)@$_POST['id'];
 		if (isset($_GET['bc_del'])) {
 			$bp = stk::row("select product_id from product_barcode where id = ? and company_id = ?", [(int)@$_POST['bid'], $cmp]);
@@ -17,7 +17,7 @@
 		}
 		if (isset($_GET['bc_gen'])) {
 			$code = bc::gen($cmp);
-			if ($code === '') $out(['ok' => false, 'msg' => 'Штрихкод жасалмады, қайта көріңіз']);
+			if ($code === '') $out(['ok' => false, 'msg' => t::w('Barcode was not created, try again', 'Штрихкод жасалмады, қайта көріңіз')]);
 			$out(bc::add($cmp, $pid, $code));
 		}
 		$out(bc::add($cmp, $pid, @$_POST['code']));

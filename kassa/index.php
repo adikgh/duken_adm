@@ -82,7 +82,7 @@
 	// Алдыңғы кезең (салыстыру үшін): күн → кеше, апта → өткен апта, ай → өткен ай, жыл → өткен жыл
 	$k_unit = ['d' => 'day', 'w' => 'week', 'm' => 'month', 'y' => 'year'][$k_mode];
 	$kp = kas::calc($company, $branch_id, $k_uid, date('Y-m-d H:i:s', strtotime($start_cdate.' -1 '.$k_unit)), $start_cdate)['all'];
-	$k_prev_name = ['d' => 'кеше', 'w' => 'өткен апта', 'm' => 'өткен ай', 'y' => 'өткен жыл'][$k_mode];
+	$k_prev_name = htmlspecialchars(['d' => t::w('yesterday', 'кеше'), 'w' => t::w('last week', 'өткен апта'), 'm' => t::w('last month', 'өткен ай'), 'y' => t::w('last year', 'өткен жыл')][$k_mode]);
 	$k_delta = function ($cur, $prev, $inv = false) {
 		if (!$prev) return '';
 		$p = (int)round(($cur - $prev) / abs($prev) * 100);
@@ -107,7 +107,7 @@
 
 	// site setting
 	$menu_name = 'kassa';
-	$page_name = 'Касса';
+	$page_name = t::w('Cashbox', 'Касса');
 	$page_key = 'Cashbox';
 	$site_set['view_dt'] = 1;
 	$css = ['stats', 'opiu', 'ksnap', 'kassa'];
@@ -119,7 +119,7 @@
 
 		<!-- сүзгі: кезең, күн (‹ ›), кассир, точка -->
 		<div class="uc_ui69 k_bar">
-			<div class="rnp_seg"><? foreach (['d' => 'Күн', 'w' => 'Апта', 'm' => 'Ай', 'y' => 'Жыл'] as $k => $n): ?><a class="rnp_seg_i<?=$k == $k_mode ? ' rnp_seg_act' : ''?>" href="<?=$k_url(['mode' => $k])?>"><?=$n?></a><? endforeach ?></div>
+			<div class="rnp_seg"><? foreach (['d' => t::h('Day', 'Күн'), 'w' => t::h('Week', 'Апта'), 'm' => t::h('Month', 'Ай'), 'y' => t::h('Year', 'Жыл')] as $k => $n): ?><a class="rnp_seg_i<?=$k == $k_mode ? ' rnp_seg_act' : ''?>" href="<?=$k_url(['mode' => $k])?>"><?=$n?></a><? endforeach ?></div>
 			<div><input class="form_dt on_sort_time" type="date" data-period="<?=$k_period?>" value="<?=date('Y-m-d', strtotime("$start_cdate"))?>"></div>
 			<? if (count($k_users) > 1 || $k_uid): ?>
 				<select class="k_cs" aria-label="<?=t::w('Cashier', 'Кассир')?>" onchange="location.href = this.value">
@@ -208,7 +208,7 @@
 						<div class="st_li_p"><?=$ka['sum'] ? round($p_s / $ka['sum'] * 100) : 0?>%</div>
 						<div class="st_li_v"><?=$km($p_s)?></div>
 						<div class="st_li_line"><div style="width:<?=$ka['sum'] ? round($p_s / $ka['sum'] * 100, 1) : 0?>%;background:<?=$pc?>"></div></div>
-						<div class="k_pay_s"><? if ($p_r): ?><?=t::w('returns', 'қайтару')?> <?=$km(-$p_r)?> · <? endif ?><? if ($p_d): ?><?=$pk == 'debt' ? t::w('repaid', 'өтелді') : t::w('debt repaid', 'қарыз өтеу')?> <?=$km($p_d)?> · <? endif ?><?=t::w('net', 'таза')?> <b class="k_net"><?=$km($p_net)?></b></div>
+						<div class="k_pay_s"><? if ($p_r): ?><?=t::w('i:returns', 'қайтару')?> <?=$km(-$p_r)?> · <? endif ?><? if ($p_d): ?><?=$pk == 'debt' ? t::w('repaid', 'өтелді') : t::w('i:debt repaid', 'қарыз өтеу')?> <?=$km($p_d)?> · <? endif ?><?=t::w('i:net', 'таза')?> <b class="k_net"><?=$km($p_net)?></b></div>
 					</div>
 					<? endforeach ?>
 				</div>
@@ -252,7 +252,7 @@
 		<? if ($ksh_ok && $ksh): ?>
 		<div class="st_card k_tcard">
 			<div class="st_card_h"><div><?=t::w('Shifts', 'Сменалар')?></div>
-				<? if ($kz['n']): $kz_ok = !$kz['part'] && $kz['sum'] == kas::drawer($ka); ?><div class="st_card_hs"><?=t::w('Closed shifts (Z)', 'Жабылған сменалар (Z)')?>: <?=$kz['n']?><? if (!$kz['part']): ?> · <span class="<?=$kz_ok ? 'k_pos' : 'k_neg'?>"><?=$kz_ok ? t::w('matches the report', 'есеппен сәйкес') : t::w('difference', 'айырма').' '.$km($kz['sum'] - kas::drawer($ka))?></span><? endif ?></div><? endif ?>
+				<? if ($kz['n']): $kz_ok = !$kz['part'] && $kz['sum'] == kas::drawer($ka); ?><div class="st_card_hs"><?=t::w('Closed shifts (Z)', 'Жабылған сменалар (Z)')?>: <?=$kz['n']?><? if (!$kz['part']): ?> · <span class="<?=$kz_ok ? 'k_pos' : 'k_neg'?>"><?=$kz_ok ? t::w('matches the report', 'есеппен сәйкес') : t::w('i:difference', 'айырма').' '.$km($kz['sum'] - kas::drawer($ka))?></span><? endif ?></div><? endif ?>
 			</div>
 			<div class="k_tw"><table class="k_t ksh_tb">
 				<thead><tr><th>№ / Z</th><th><?=t::w('Cashier', 'Кассир')?></th><th><?=t::w('Opened — closed', 'Ашылды — жабылды')?></th><th class="k_r"><?=t::w('Kassa shift opening', 'Бастапқы')?></th><th class="k_r"><?=t::w('Cash sales', 'Қолма-қол сатылым')?></th><th class="k_r"><?=t::w('In / out', 'Енгізу / алу')?></th><th class="k_r"><?=t::w('Expected', 'Болуы тиіс')?></th><th class="k_r"><?=t::w('Counted', 'Санап тапсырылды')?></th><th class="k_r"><?=t::w('Difference', 'Айырма')?></th></tr></thead>
@@ -261,7 +261,7 @@
 					<tr data-shift="<?=(int)$kr['id']?>"<?=$khide?>>
 						<td><b><?=$kopen ? '№'.(int)$kr['number'] : 'Z'.(int)$kr['z_number']?></b></td>
 						<td><?=htmlspecialchars(trim(@$kcu['name'].' '.@$kcu['surname']))?></td>
-						<td class="k_nw"><?=date('d.m H:i', strtotime($kr['ins_dt']))?> — <?=$kopen ? '<span class="k_open">'.t::w('open', 'ашық').'</span>' : date('d.m H:i', strtotime($kr['close_dt']))?></td>
+						<td class="k_nw"><?=date('d.m H:i', strtotime($kr['ins_dt']))?> — <?=$kopen ? '<span class="k_open">'.t::w('i:open', 'ашық').'</span>' : date('d.m H:i', strtotime($kr['close_dt']))?></td>
 						<td class="k_r"><?=$km($kr['opening_cash'])?></td>
 						<td class="k_r"><?=$km($kr['pay_cash'])?></td>
 						<td class="k_r"><span class="k_pos">+<?=number_format((int)$kr['cash_in'], 0, '', ' ')?></span> / <span class="k_neg">−<?=number_format((int)$kr['cash_out'], 0, '', ' ')?></span></td>

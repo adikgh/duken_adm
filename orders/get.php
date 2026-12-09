@@ -19,15 +19,15 @@
          $sid = (int)$s['id']; $dt = @$last[$sid];
          if ($sid == 4 && !$dt && $cur != 5) $dt = $o['upd_dt'] ?: $o['ins_dt']; // «Сатылды»: төленген күн
          if ($sid != $cur && !$dt) continue; // өтпеген статус көрсетілмейді
-         $rows[] = ['nm' => $s['name_kz'], 'clr' => $s['clr'] ?: '#9aa0a6', 'dt' => $dt, 'on' => ($dt || $cur == $sid), 'cur' => $cur == $sid];
+         $rows[] = ['nm' => t::st($sid), 'clr' => $s['clr'] ?: '#9aa0a6', 'dt' => $dt, 'on' => ($dt || $cur == $sid), 'cur' => $cur == $sid];
       }
       if (!(int)$o['paid']) $rows = []; // ашық себет: статус жоқ
 
       // 2-бөлім: өзгерістер (қысқаша)
       $ch_rows = [];
       if ($lg_on) {
-         $lbl = ['created' => 'Жасалды', 'phone' => 'Телефон', 'additional' => 'Қосымша', 'total' => 'Сома', 'pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / аударым', 'pay_red' => 'RED', 'payment_method' => 'Төлем', 'items' => 'Тауарлар', 'refuse_reason' => 'Бас тарту себебі', 'debt' => 'Қарыз', 'line_price' => 'Баға өзгерді', 'line_disc' => 'Жол жеңілдігі', 'line_uni' => 'Әмбебап тауар', 'receipt_disc' => 'Чек жеңілдігі'];
-         $pm = ['transfer' => 'Карта / аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'unpaid' => 'Төленбеген', 'red' => 'RED', 'debt' => 'Қарыз'];
+         $lbl = ['created' => t::w('Created', 'Жасалды'), 'phone' => t::w('Phone', 'Телефон'), 'additional' => t::w('Notes', 'Қосымша'), 'total' => t::w('Amount', 'Сома'), 'pay_cash' => t::w('Cash', 'Қолма-қол'), 'pay_qr' => 'Kaspi QR', 'pay_transfer' => t::w('Card / transfer', 'Карта / аударым'), 'pay_red' => 'RED', 'payment_method' => t::w('Payment', 'Төлем'), 'items' => t::w('Goods', 'Тауарлар'), 'refuse_reason' => t::w('Cancellation reason', 'Бас тарту себебі'), 'debt' => t::w('Debt', 'Қарыз'), 'line_price' => t::w('Price changed', 'Баға өзгерді'), 'line_disc' => t::w('Line discount', 'Жол жеңілдігі'), 'line_uni' => t::w('Universal item', 'Әмбебап тауар'), 'receipt_disc' => t::w('Receipt discount', 'Чек жеңілдігі')];
+         $pm = ['transfer' => t::w('Card / transfer', 'Карта / аударым'), 'qr' => 'Kaspi QR', 'cash' => t::w('Cash', 'Қолма-қол'), 'mixed' => t::w('Mixed', 'Аралас'), 'mix' => t::w('Mixed', 'Аралас'), 'unpaid' => t::w('Unpaid', 'Төленбеген'), 'red' => 'RED', 'debt' => t::w('Debt', 'Қарыз')];
          $hv = function ($f, $v) use ($pm) {
             if ($v === null || $v === '') return '—';
             $v = trim(html_entity_decode(strip_tags((string)$v))); // атауларда <b> тегтері болуы мүмкін
@@ -55,7 +55,7 @@
             if ($f == 'created') $val = '<span class="oh_new">'.htmlspecialchars((string)$c['new_value']).'</span>';
             elseif ($f == 'items') {
                $val = ''; foreach ($idiff($c['old_value'], $c['new_value']) as $d) $val .= '<span class="oh_it oh_it_'.$d[0].'">'.htmlspecialchars($d[1]).'</span>';
-               if (isset($sum_at[$c['ins_dt']])) { $t = $sum_at[$c['ins_dt']]; $val .= '<span class="oh_sum">Сома: '.((string)$t['old_value'] !== '' ? '<s>'.htmlspecialchars($hv('total', $t['old_value'])).'</s> → ' : '').'<b>'.htmlspecialchars($hv('total', $t['new_value'])).'</b></span>'; }
+               if (isset($sum_at[$c['ins_dt']])) { $t = $sum_at[$c['ins_dt']]; $val .= '<span class="oh_sum">'.htmlspecialchars(t::w('Amount', 'Сома')).': '.((string)$t['old_value'] !== '' ? '<s>'.htmlspecialchars($hv('total', $t['old_value'])).'</s> → ' : '').'<b>'.htmlspecialchars($hv('total', $t['new_value'])).'</b></span>'; }
                if ($val === '') continue;
             }
             else $val = ((string)$c['old_value'] === '' ? '' : '<s>'.htmlspecialchars($hv($f, $c['old_value'])).'</s> → ').'<b>'.htmlspecialchars($hv($f, $c['new_value'])).'</b>';
@@ -63,7 +63,7 @@
          }
       }
 
-      echo '<div class="oh_tabs"><span class="oh_tab oh_tab_act" data-t="st">Статус</span><span class="oh_tab" data-t="ch">Өзгерістер'.($ch_rows ? ' <i>'.count($ch_rows).'</i>' : '').'</span></div>';
+      echo '<div class="oh_tabs"><span class="oh_tab oh_tab_act" data-t="st">'.t::h('Status', 'Статус').'</span><span class="oh_tab" data-t="ch">'.t::h('Changes', 'Өзгерістер').($ch_rows ? ' <i>'.count($ch_rows).'</i>' : '').'</span></div>';
       echo '<div class="oh_pane" data-p="st"><div class="oh_list">';
       foreach ($rows as $i => $r) {
          $nx = @$rows[$i + 1];
@@ -71,11 +71,11 @@
             .($r['dt'] ? '<span class="oh_dt"><b>'.date('H:i', strtotime($r['dt'])).'</b><small>'.date('d.m.Y', strtotime($r['dt'])).'</small></span>' : '').'</div>';
       }
       echo '</div><div class="oh_foot">';
-      if (@$o['upd_dt']) echo '<div class="oh_row"><span class="oh_nm">Соңғы өзгеріс</span><span class="oh_dt"><b>'.date('H:i', strtotime($o['upd_dt'])).'</b><small>'.date('d.m.Y', strtotime($o['upd_dt'])).'</small></span></div>';
+      if (@$o['upd_dt']) echo '<div class="oh_row"><span class="oh_nm">'.t::h('Last change', 'Соңғы өзгеріс').'</span><span class="oh_dt"><b>'.date('H:i', strtotime($o['upd_dt'])).'</b><small>'.date('d.m.Y', strtotime($o['upd_dt'])).'</small></span></div>';
       $au = $o['user_id'] ? fun::user($o['user_id']) : null;
-      echo '<div class="oh_row"><span class="oh_nm">Сатушы</span><span class="oh_dt"><b>'.htmlspecialchars((string)@$au['name']).'</b></span></div>';
+      echo '<div class="oh_row"><span class="oh_nm">'.t::h('Seller', 'Сатушы').'</span><span class="oh_dt"><b>'.htmlspecialchars((string)@$au['name']).'</b></span></div>';
       echo '</div></div>';
-      echo '<div class="oh_pane dsp_n" data-p="ch">'.($ch_rows ? implode('', $ch_rows) : '<div class="oh_empty">Әзірге өзгеріс жоқ</div>').'</div>';
+      echo '<div class="oh_pane dsp_n" data-p="ch">'.($ch_rows ? implode('', $ch_rows) : '<div class="oh_empty">'.t::h('No changes yet', 'Әзірге өзгеріс жоқ').'</div>').'</div>';
       exit();
    }
 

@@ -66,10 +66,10 @@ class btpl {
 	public static function apply($company, $tid) {
 		$cid = (int)$company; $tid = (int)$tid;
 		$res = ['ok' => false, 'err' => '', 'cats' => 0, 'prods' => 0, 'same' => 0, 'bc' => 0];
-		if (!self::ok()) { $res['err'] = 'Шаблон кестелері жоқ (009_biz_template.sql)'; return $res; }
+		if (!self::ok()) { $res['err'] = sprintf(t::w('Template tables are missing (%s)', 'Шаблон кестелері жоқ (%s)'), '009_biz_template.sql'); return $res; }
 		$t = self::get($tid);
-		if (!$t || !(int)$t['active']) { $res['err'] = 'Шаблон табылмады'; return $res; }
-		if (!stk::row("select id from company where id = ?", [$cid])) { $res['err'] = 'Компания табылмады'; return $res; }
+		if (!$t || !(int)$t['active']) { $res['err'] = t::w('Template not found', 'Шаблон табылмады'); return $res; }
+		if (!stk::row("select id from company where id = ?", [$cid])) { $res['err'] = t::w('Company not found', 'Компания табылмады'); return $res; }
 
 		$lk = "btpl_apply_$cid"; stk::q("select get_lock(?, 10)", [$lk]); // екі рет қатар басылса — кезекпен
 		mysqli_begin_transaction(db::$connect);
@@ -122,7 +122,7 @@ class btpl {
 		} catch (Throwable $e) {
 			mysqli_rollback(db::$connect);
 			error_log('btpl::apply '.$cid.'/'.$tid.': '.$e->getMessage());
-			$res['err'] = 'Қате: шаблон қолданылмады';
+			$res['err'] = t::w('Error: the template was not applied', 'Қате: шаблон қолданылмады');
 		} finally { stk::q("select release_lock(?)", [$lk]); }
 		return $res;
 	}

@@ -1,6 +1,7 @@
 // Чек редакторы (2026-12-09): ортада қағаз (кассадағы order_print.php-мен бірдей құрылым), бөлігін басқанда сол бөлімнің баптауы.
 // Сақтау, логотип, әдепкіге қайтару — receipt/get.php (бұрынғыдай)
 (function () {
+	var tw = function (k, d) { return (window.bw && window.bw[k]) || d };
 	function page() { return document.querySelector('.rc_page'); }
 	function form() { return document.querySelector('.rc_form'); }
 
@@ -14,7 +15,7 @@
 		{ ru: 'Сыр красный', kz: 'Қызыл ірімшік', q: '0,45 кг', s: 2025 },
 		{ ru: 'Кока-кола 1 л', kz: 'Кока-кола 1 л', q: '1', s: 790 }
 	];
-	var ZN = { head: 'Басы', info: 'Нөмір, күні', items: 'Тауарлар', client: 'Клиент', foot: 'Соңы' };
+	var ZN = { head: tw('rc:Header', 'Басы'), info: tw('rc:Number, date', 'Нөмір, күні'), items: tw('Goods', 'Тауарлар'), client: tw('Client', 'Клиент'), foot: tw('rc:Footer', 'Соңы') };
 	var base = null; // сақталған күй (өзгеріс бар ма)
 
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -50,11 +51,11 @@
 		// Басы
 		x = '';
 		if (c.logo_on && c.logo) x += '<div class="rc_logo"><img src="' + esc(c.logo) + '" style="width:' + (+c.logo_w || 60) + '%"></div>';
-		else if (c.logo_on) x += '<div class="rc_ph"><i class="fal fa-image"></i> Логотип жүктелмеген</div>';
+		else if (c.logo_on) x += '<div class="rc_ph"><i class="fal fa-image"></i> ' + esc(tw('Logo not uploaded', 'Логотип жүктелмеген')) + '</div>';
 		if (c.title_on) x += '<div class="branch_name">' + esc(c.rtitle || d.title) + '</div>';
 		if (c.head_text) x += '<div class="rc_htxt">' + nl(c.head_text) + '</div>';
-		if (c.show_status && cp !== '1') x += '<div class="pred_order"><div>РАСПЕЧАТАНО · ' + cp + '</div></div>';
-		h += x ? zone('head', '<div class="head">' + x + '</div>') : zone('head', '<div class="rc_ph">+ Чектің басы бос</div>', 1);
+		if (c.show_status && cp !== '1') x += '<div class="pred_order"><div>' + esc(tw('PRINTED', 'БАСЫЛДЫ')) + ' · ' + cp + '</div></div>';
+		h += x ? zone('head', '<div class="head">' + x + '</div>') : zone('head', '<div class="rc_ph">+ ' + esc(tw('Receipt header is empty', 'Чектің басы бос')) + '</div>', 1);
 
 		// Нөмір, күні
 		x = '';
@@ -62,7 +63,7 @@
 		if (c.show_date) { var t = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
 			x += '<div class="head_bd"><b>' + z(t.getDate()) + '-' + z(t.getMonth() + 1) + '-' + t.getFullYear() + ', ' + z(t.getHours()) + ':' + z(t.getMinutes()) + '</b></div>'; }
 		if (c.show_additional) x += '<div class="additional">' + (c.item_lang === 'kz' ? 'Пакетсіз' : 'Без пакета') + '</div>';
-		h += x ? zone('info', '<div class="head2">' + x + '</div>') : zone('info', '<div class="rc_ph">+ Нөмір мен күні жоқ</div>', 1);
+		h += x ? zone('info', '<div class="head2">' + x + '</div>') : zone('info', '<div class="rc_ph">+ ' + esc(tw('No number and date', 'Нөмір мен күні жоқ')) + '</div>', 1);
 
 		// Тауарлар
 		x = '<table><tr class="tr_border"><td><b>' + esc(c.l_name) + '</b></td><td class="c_q"><b>' + esc(c.l_qty) + '</b></td><td class="c_s"><b>' + esc(c.l_sum) + '</b></td></tr>';
@@ -77,12 +78,12 @@
 		// Клиент
 		x = '';
 		if (c.show_phone) x += '<p>' + esc(c.l_ph) + ': <b>87001234567</b></p>';
-		if (c.show_cashback) x += '<p>Кэшбэк за заказ: <b>+52</b></p><p>Баланс кэшбэка: <b>1 240</b></p>';
+		if (c.show_cashback) x += '<p>' + esc(tw('Cashback for order', 'Тапсырыс үшін кэшбэк')) + ': <b>+52</b></p><p>' + esc(tw('Cashback balance', 'Жиналған кэшбэк')) + ': <b>1 240</b></p>';
 		h += c.show_client && x ? zone('client', '<div class="clens"><div class="clens1">' + esc(c.l_client) + '</div><div class="clens2">' + x + '</div></div>')
-			: zone('client', '<div class="rc_ph">+ Клиент бөлімі өшірулі</div>', 1);
+			: zone('client', '<div class="rc_ph">+ ' + esc(tw('Client section is off', 'Клиент бөлімі өшірулі')) + '</div>', 1);
 
 		// Соңы
-		h += c.footer ? zone('foot', '<div class="rc_foot">' + nl(c.footer) + '</div>') : zone('foot', '<div class="rc_ph">+ Соңына жазу қосу</div>', 1);
+		h += c.footer ? zone('foot', '<div class="rc_foot">' + nl(c.footer) + '</div>') : zone('foot', '<div class="rc_ph">+ ' + esc(tw('Add footer text', 'Соңына жазу қосу')) + '</div>', 1);
 
 		box.className = 'rc_paper app p' + w + ' fs_' + c.font + ' ts_' + c.title_size;
 		box.innerHTML = h;
@@ -103,7 +104,7 @@
 		var ch = snap() !== base;
 		p.classList.toggle('rc_dirty', ch);
 		var s = p.querySelector('.rc_save'); if (s) s.disabled = !ch;
-		var st = p.querySelector('.rc_state'); if (st) st.textContent = ch ? 'Сақталмаған өзгеріс бар' : 'Барлығы сақталған';
+		var st = p.querySelector('.rc_state'); if (st) st.textContent = ch ? tw('There are unsaved changes', 'Сақталмаған өзгеріс бар') : tw('Everything is saved', 'Барлығы сақталған');
 	}
 
 	// Бөлім ашу (таб + қағаздағы белгі)
@@ -120,7 +121,7 @@
 		fetch('/receipt/get.php?' + act, { method: 'POST', body: data })
 			.then(function (r) { return r.json(); })
 			.then(done)
-			.catch(function () { mess('Байланыс қатесі, қайта көріңіз'); });
+			.catch(function () { mess(tw('Connection error, try again', 'Байланыс қатесі, қайта көріңіз')); });
 	}
 
 	function setLogo(url) {
@@ -130,7 +131,7 @@
 		img.src = url; img.classList.toggle('dsp_n', !url);
 		p.querySelector('.rc_logo_box .fa-image').classList.toggle('dsp_n', !!url);
 		p.querySelector('.rc_logo_del').classList.toggle('dsp_n', !url);
-		p.querySelector('.rs_logo_up span').textContent = url ? 'Ауыстыру' : 'Жүктеу';
+		p.querySelector('.rs_logo_up span').textContent = url ? tw('Replace', 'Ауыстыру') : tw('Upload', 'Жүктеу');
 		if (url) f.elements.logo_on.checked = true;
 		render();
 	}
@@ -174,7 +175,7 @@
 		post('save', new FormData(this), function (r) {
 			if (r.ok) base = snap();
 			dirty();
-			mess(r.ok ? 'Сәтті сақталды' : (r.msg || 'Қате'));
+			mess(r.ok ? tw('Saved successfully', 'Сәтті сақталды') : (r.msg || tw('Error', 'Қате')));
 		});
 	});
 	// Ctrl+S — сақтау
@@ -185,12 +186,12 @@
 
 	$(document).on('click', '.rc_reset', function () {
 		var b = this.dataset.b || '', fd = new FormData(); if (b) fd.append('bid', b); // точка: барлық точкадағы чекке қайту
-		ask(b ? 'Бұл точканың чегі барлық точкадағыдай болады. Келісесіз бе?' : 'Чекті бастапқы күйге қайтарасыз ба? Барлық баптау өшеді.', function () {
+		ask(b ? tw('This branch receipt will be the same as in all branches. Agree?', 'Бұл точканың чегі барлық точкадағыдай болады. Келісесіз бе?') : tw('Reset the receipt to default? All settings will be deleted.', 'Чекті бастапқы күйге қайтарасыз ба? Барлық баптау өшеді.'), function () {
 			post('reset', fd, function (r) {
-				mess(r.ok ? 'Сәтті: әдепкі чек' : (r.msg || 'Қате'));
+				mess(r.ok ? tw('Done: default receipt', 'Сәтті: әдепкі чек') : (r.msg || tw('Error', 'Қате')));
 				if (r.ok) { base = null; ajx('.rc_page', init); }
 			});
-		}, { ok: 'Қайтару', danger: true });
+		}, { ok: tw('Reset', 'Қайтару'), danger: true });
 	});
 
 	// Сынақ басу: қағаз ғана жасырын iframe-де (белгілер мен бос бөліктерсіз) браузердің принтеріне шығады
@@ -213,7 +214,7 @@
 	$(document).on('change', '.rc_logo_up', function () {
 		var file = this.files && this.files[0]; this.value = '';
 		if (!file) return;
-		if (!/^image\//.test(file.type)) return mess('Тек сурет файлы');
+		if (!/^image\//.test(file.type)) return mess(tw('Image files only', 'Тек сурет файлы'));
 		var rd = new FileReader();
 		rd.onload = function () {
 			var im = new Image();
@@ -223,11 +224,11 @@
 				var x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
 				var url = cv.toDataURL('image/png');
 				if (url.length > 400000) url = cv.toDataURL('image/jpeg', 0.85);
-				if (url.length > 400000) return mess('Логотип тым үлкен, кішірек сурет таңдаңыз');
+				if (url.length > 400000) return mess(tw('Logo is too large, choose a smaller image', 'Логотип тым үлкен, кішірек сурет таңдаңыз'));
 				setLogo(url);
-				mess('Логотип қосылды, енді «Сақтау» басыңыз', 'warn');
+				mess(tw('Logo added, now press «Save»', 'Логотип қосылды, енді «Сақтау» басыңыз'), 'warn');
 			};
-			im.onerror = function () { mess('Сурет ашылмады'); };
+			im.onerror = function () { mess(tw('Image could not be opened', 'Сурет ашылмады')); };
 			im.src = rd.result;
 		};
 		rd.readAsDataURL(file);

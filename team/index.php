@@ -10,7 +10,13 @@
 	$pq = db::query("select * from company_staff_positions where id != 1 order by number asc");
 	while ($p = mysqli_fetch_assoc($pq)) $positions[$p['id']] = $p;
 	// рет шкала бойынша: Директор, Басқарушы, Маркетолог, Менеджер, Кассир (Менеджер мен Кассир кассаға PIN-мен кіреді)
-	$pos_kz = [2 => 'Директор', 3 => 'Басқарушы', 7 => 'Маркетолог', 4 => 'Менеджер', 5 => 'Кассир'];
+	$pos_kz = [2 => t::w('Director', 'Директор'), 3 => t::w('Supervisor', 'Басқарушы'), 7 => t::w('Marketer', 'Маркетолог'), 4 => t::w('Manager', 'Менеджер'), 5 => t::w('Cashier', 'Кассир')];
+	// лауазым рұқсатының түсіндірмесі (roles.php pos-пен бірдей болуы керек, сондықтан аударма осында)
+	function tm_role_txt($pid) {
+		$r = roles::get($pid);
+		$k = !$r['kassa'] ? ($r['reports'] ? 'Role reports only' : 'Role no access') : ($r['delete'] && $r['price'] ? 'Role full access' : 'Role cashier access');
+		return t::w($k, roles::summary($pid));
+	}
 	$pos_icon = [2 => 'fa-user-tie', 3 => 'fa-user-cog', 7 => 'fa-bullhorn', 4 => 'fa-user-chart', 5 => 'fa-cash-register'];
 	// базада әлі жоқ лауазымдар болса да, рет осылай тұрады
 	$sorted = [];
@@ -43,7 +49,7 @@
 
 	// site setting
 	$menu_name = 'team';
-	$page_name = 'Жұмысшылар';
+	$page_name = t::w('Staff', 'Жұмысшылар');
 	$page_key = 'Staff';
 	$css = ['team'];
 	$js = ['team'];
@@ -56,7 +62,7 @@
 			<div class="ucours_t">
 				<div class="ucours_tl">
 					<div class="ucours_tm">
-						<div class="btn btn_cl tm_add_pop"><i class="fal fa-user-plus"></i><span>Жұмысшы қосу</span></div>
+						<div class="btn btn_cl tm_add_pop"><i class="fal fa-user-plus"></i><span><?=t::h('Add employee', 'Жұмысшы қосу')?></span></div>
 					</div>
 				</div>
 			</div>
@@ -64,13 +70,13 @@
 
 		<div class="tm_c">
 			<? if (!$all_cnt): ?>
-				<div class="ds_nr"><i class="fal fa-users"></i><p>Жұмысшы әлі жоқ</p></div>
+				<div class="ds_nr"><i class="fal fa-users"></i><p><?=t::h('No employees yet', 'Жұмысшы әлі жоқ')?></p></div>
 			<? endif ?>
 
 			<? foreach ($groups as $pid => $list): if (!$list) continue; ?>
 				<div class="tm_grp">
 					<div class="tm_grp_h"><i class="fal <?=($pos_icon[$pid] ?? 'fa-user')?>"></i><span><?=($pos_kz[$pid] ?? $positions[$pid]['name_ru'])?></span><b><?=count($list)?></b></div>
-					<p class="tm_role"><?=htmlspecialchars(roles::summary($pid))?></p>
+					<p class="tm_role"><?=htmlspecialchars(tm_role_txt($pid))?></p>
 					<div class="tm_list">
 						<? foreach ($list as $r): ?>
 							<div class="tm_i" data-id="<?=$r['staff_id']?>">
@@ -84,11 +90,11 @@
 								</div>
 								<? if ($can_edit): ?>
 									<div class="tm_btns">
-										<div class="ctg_b tm_edit" title="Өзгерту"
+										<div class="ctg_b tm_edit" title="<?=t::h('Edit', 'Өзгерту')?>"
 											data-name="<?=htmlspecialchars((string)$r['name'])?>" data-surname="<?=htmlspecialchars((string)$r['surname'])?>"
 											data-phone="<?=htmlspecialchars($r['phone'])?>" data-pos="<?=$r['positions_id']?>" data-branch="<?=intval($r['branch_id'])?>"
 											data-lock="<?=(tm_name_lock($r, $user_right, $user_id) ? 1 : 0)?>"><i class="fal fa-pen"></i></div>
-										<div class="ctg_b ctg_b_red tm_del" title="Тізімнен шығару"><i class="fal fa-user-minus"></i></div>
+										<div class="ctg_b ctg_b_red tm_del" title="<?=t::h('Remove from list', 'Тізімнен шығару')?>"><i class="fal fa-user-minus"></i></div>
 									</div>
 								<? endif ?>
 							</div>
@@ -106,29 +112,29 @@
 		<div class="pop_bl_a tm_back"></div>
 		<div class="pop_bl_c">
 			<div class="head_c">
-				<h4 class="tm_title">Жұмысшы қосу</h4>
+				<h4 class="tm_title"><?=t::h('Add employee', 'Жұмысшы қосу')?></h4>
 				<div class="btn btn_dd tm_back"><i class="fal fa-times"></i></div>
 			</div>
 			<div class="pop_bl_cl">
 				<div class="form_c">
 					<div class="form_im">
-						<div class="form_span">Телефон:</div>
+						<div class="form_span"><?=t::h('Phone:', 'Телефон:')?></div>
 						<input type="tel" class="form_txt fr_phone tm_in_phone" data-lenght="11" placeholder="8 (700) 000-00-00">
 						<i class="fal fa-phone form_icon"></i>
 					</div>
 					<div class="tm_hint"></div>
 					<div class="form_im">
-						<div class="form_span">Аты:</div>
-						<input type="text" class="form_txt tm_in_name" placeholder="Мысалы: Асан">
+						<div class="form_span"><?=t::h('First name:', 'Аты:')?></div>
+						<input type="text" class="form_txt tm_in_name" placeholder="<?=t::h('For example: Asan', 'Мысалы: Асан')?>">
 						<i class="fal fa-user form_icon"></i>
 					</div>
 					<div class="form_im">
-						<div class="form_span">Тегі:</div>
-						<input type="text" class="form_txt tm_in_surname" placeholder="Міндетті емес">
+						<div class="form_span"><?=t::h('Last name:', 'Тегі:')?></div>
+						<input type="text" class="form_txt tm_in_surname" placeholder="<?=t::h('Optional', 'Міндетті емес')?>">
 						<i class="fal fa-user form_icon"></i>
 					</div>
 					<div class="form_im">
-						<div class="form_span">Лауазымы:</div>
+						<div class="form_span"><?=t::h('Position:', 'Лауазымы:')?></div>
 						<div class="tm_chips tm_in_pos">
 							<? foreach ($positions as $pid => $p): ?>
 								<div class="tm_chip" data-val="<?=$pid?>"><i class="fal <?=($pos_icon[$pid] ?? 'fa-user')?>"></i> <?=($pos_kz[$pid] ?? $p['name_ru'])?></div>
@@ -137,9 +143,9 @@
 					</div>
 					<? if ($branches): ?>
 						<div class="form_im">
-							<div class="form_span">Точка:</div>
+							<div class="form_span"><?=t::h('Branch:', 'Точка:')?></div>
 							<div class="tm_chips tm_in_branch">
-								<div class="tm_chip" data-val="0">Барлық точка</div>
+								<div class="tm_chip" data-val="0"><?=t::h('All branches', 'Барлық точка')?></div>
 								<? foreach ($branches as $bid => $b): ?>
 									<div class="tm_chip" data-val="<?=$bid?>"><?=htmlspecialchars($b['name'])?></div>
 								<? endforeach ?>
@@ -148,19 +154,19 @@
 					<? endif ?>
 					<!-- PIN кассаға кіретіндерге: Менеджер (4) мен Кассир (5) -->
 					<div class="form_im tm_code_box">
-						<div class="form_span">Кассаға кіру PIN (4 сан):</div>
-						<input type="tel" inputmode="numeric" pattern="[0-9]{4}" class="form_txt fr_code tm_in_code" maxlength="4" autocomplete="off" placeholder="4 сан · өзгертпесеңіз бос қалдырыңыз">
+						<div class="form_span"><?=t::h('Cash desk PIN (4 digits):', 'Кассаға кіру PIN (4 сан):')?></div>
+						<input type="tel" inputmode="numeric" pattern="[0-9]{4}" class="form_txt fr_code tm_in_code" maxlength="4" autocomplete="off" placeholder="<?=t::h('4 digits · leave empty to keep', '4 сан · өзгертпесеңіз бос қалдырыңыз')?>">
 						<i class="fal fa-key form_icon"></i>
 					</div>
 					<div class="form_im tm_pass_box">
-						<div class="form_span">Админге кіру құпиясөзі:</div>
-						<input type="text" class="form_txt tm_in_pass" placeholder="Өзгертпесеңіз бос қалдырыңыз">
+						<div class="form_span"><?=t::h('Admin sign-in password:', 'Админге кіру құпиясөзі:')?></div>
+						<input type="text" class="form_txt tm_in_pass" placeholder="<?=t::h('Leave empty to keep', 'Өзгертпесеңіз бос қалдырыңыз')?>">
 						<i class="fal fa-lock form_icon"></i>
 					</div>
 				</div>
 				<div class="form_c">
 					<div class="form_im">
-						<div class="btn tm_save ctg_save" data-id=""><i class="far fa-check"></i><span>Сақтау</span></div>
+						<div class="btn tm_save ctg_save" data-id=""><i class="far fa-check"></i><span><?=t::h('Save', 'Сақтау')?></span></div>
 					</div>
 				</div>
 			</div>

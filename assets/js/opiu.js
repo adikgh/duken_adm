@@ -1,6 +1,7 @@
 // ОПиУ мен РНП беттері: кестені салу, қайта есептеу, сұр ұяшықтарды сақтау
 // Кезең ауысқанда не «Запис қосу» жабылғанда бет жаңармайды: .st_page AJAX-пен келеді де, rnpInit() жаңа деректермен қайта салады
 function rnpInit() {
+	var tw = function (k, d) { return (window.bw && window.bw[k]) || d };
 	var R = window.rnp;
 	if (!R) return;
 	$('.rnp_fab').remove();
@@ -15,7 +16,7 @@ function rnpInit() {
 	R.days.forEach(function (d) { if (!R.val[d] || Array.isArray(R.val[d])) R.val[d] = {}; });
 	if (!R.plan || Array.isArray(R.plan)) R.plan = {};
 
-	var wd = ['Жс', 'Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб'];
+	var wd = [tw('Su', 'Жс'), tw('Mo', 'Дс'), tw('Tu', 'Сс'), tw('We', 'Ср'), tw('Th', 'Бс'), tw('Fr', 'Жм'), tw('Sa', 'Сб')];
 
 	// ---------- есептеу ----------
 	// col: 'plan' | 'fact' | 'YYYY-MM-DD'
@@ -52,7 +53,7 @@ function rnpInit() {
 		if (v === null || v === undefined) return '—';
 		if (f === 'p') return Math.round(v) + '%';
 		var s = Math.round(v).toLocaleString('ru-RU').replace(/ /g, ' ');
-		return f === 'c' ? s + ' шт' : s;
+		return f === 'c' ? s + ' ' + tw('pcs', 'шт') : s;
 	}
 	function fmtIn(v) { return (v === undefined || v === null || v === '') ? '' : Math.round(v).toLocaleString('ru-RU').replace(/ /g, ' '); }
 
@@ -63,7 +64,7 @@ function rnpInit() {
 	if (R.single) tb.classList.add('rnp_tb_single');
 
 	function build() {
-		var h = '<thead><tr><th class="rnp_c0">Көрсеткіштер</th>' + (R.single ? '' : (R.noplan ? '' : '<th class="rnp_cp">Жоспар</th>') + '<th class="rnp_cf">' + (R.fact_label || 'Факт') + '</th>');
+		var h = '<thead><tr><th class="rnp_c0">' + esc(tw('Indicators', 'Көрсеткіштер')) + '</th>' + (R.single ? '' : (R.noplan ? '' : '<th class="rnp_cp">' + esc(tw('Plan', 'Жоспар')) + '</th>') + '<th class="rnp_cf">' + (R.fact_label || esc(tw('Fact', 'Факт'))) + '</th>');
 		R.days.forEach(function (d) {
 			// R.heads — бағандардың дайын аттары (РНП: апта, ай); жоқ болса күн мен апта күні
 			var hd = R.heads && R.heads[d];
@@ -72,7 +73,7 @@ function rnpInit() {
 			if (R.single) hd = [R.title || hd[0], ''];
 			// Қарауда күнді басса — сол күнді толтыруға өтеді (R.fill — Толтыру сілтемесі)
 			var go = R.fill && !R.single && /^\d{4}-\d{2}-\d{2}$/.test(d);
-			h += '<th class="rnp_cd' + cl + (go ? ' rnp_go' : '') + '"' + (go ? ' data-go="' + d + '" title="Осы күнді толтыру"' : '') + '>' + (go ? '<i class="fal fa-pen rnp_go_i"></i>' : '') + esc(hd[0]) + '<span>' + esc(hd[1]) + '</span></th>';
+			h += '<th class="rnp_cd' + cl + (go ? ' rnp_go' : '') + '"' + (go ? ' data-go="' + d + '" title="' + esc(tw('Fill in this day', 'Осы күнді толтыру')) + '"' : '') + '>' + (go ? '<i class="fal fa-pen rnp_go_i"></i>' : '') + esc(hd[0]) + '<span>' + esc(hd[1]) + '</span></th>';
 		});
 		h += '</tr></thead><tbody>';
 
@@ -81,7 +82,7 @@ function rnpInit() {
 			if (r.t === 'gap') { h += '<tr class="rnp_gap"><td colspan="' + (cols.length + 1) + '"></td></tr>'; return; }
 			if (r.t === 'title') { h += '<tr class="rnp_title"><td class="rnp_c0">' + esc(r.n) + '</td><td colspan="' + cols.length + '"></td></tr>'; return; }
 			if (r.t === 'sec') { h += '<tr class="rnp_sec"><td class="rnp_c0">' + esc(r.n) + '</td><td colspan="' + cols.length + '"></td></tr>'; return; }
-			h += '<tr class="rnp_r rnp_' + r.st + ' rnp_t_' + r.t + '" data-k="' + r.k + '"><td class="rnp_c0">' + esc(r.n) + (r.t === 'auto' ? ' <i class="fal fa-database rnp_auto_i" title="Базадан"></i>' : '') + '</td>';
+			h += '<tr class="rnp_r rnp_' + r.st + ' rnp_t_' + r.t + '" data-k="' + r.k + '"><td class="rnp_c0">' + esc(r.n) + (r.t === 'auto' ? ' <i class="fal fa-database rnp_auto_i" title="' + esc(tw('From the database', 'Базадан')) + '"></i>' : '') + '</td>';
 			cols.forEach(function (c) {
 				var cls = c === 'plan' ? 'rnp_cp' : (c === 'fact' ? 'rnp_cf' : 'rnp_cd' + (c === R.today ? ' rnp_today' : ''));
 				// болашақ күндер толтырылмайды (бүгіннен кейін)
@@ -92,7 +93,7 @@ function rnpInit() {
 				} else {
 					var spread = false; // айлық соманы бөлу алынды: тек күндік толтыру
 					var go2 = R.fill && !R.single && r.t === 'in' && /^\d{4}-\d{2}-\d{2}$/.test(c);
-					h += '<td class="' + cls + (spread ? ' rnp_spread' : '') + (go2 ? ' rnp_go' : '') + '" data-k="' + r.k + '" data-c="' + c + '"' + (go2 ? ' data-go="' + c + '" title="Осы күнді толтыру"' : '') + '></td>';
+					h += '<td class="' + cls + (spread ? ' rnp_spread' : '') + (go2 ? ' rnp_go' : '') + '" data-k="' + r.k + '" data-c="' + c + '"' + (go2 ? ' data-go="' + c + '" title="' + esc(tw('Fill in this day', 'Осы күнді толтыру')) + '"' : '') + '></td>';
 				}
 			});
 			h += '</tr>';
@@ -121,16 +122,16 @@ function rnpInit() {
 	function status(t, cls) { saveEl.textContent = t; saveEl.className = 'rnp_save ' + (cls || ''); }
 	function save(items, done) {
 		pending++;
-		status('Сақталуда...', 'rnp_save_w');
+		status(tw('Saving...', 'Сақталуда...'), 'rnp_save_w');
 		$.ajax({
 			url: (R.url || '/opiu/get.php') + '?save' + (R.bq || ''), type: 'POST', dataType: 'json',
 			data: { items: JSON.stringify(items) },
 			success: function (d) {
 				pending--;
-				if (d && d.ok) { if (!pending) status('Сақталды', 'rnp_save_ok'); if (done) done(); }
-				else status('Қате: ' + ((d && d.err) || 'сақталмады'), 'rnp_save_err');
+				if (d && d.ok) { if (!pending) status(tw('Saved', 'Сақталды'), 'rnp_save_ok'); if (done) done(); }
+				else status(tw('Error: %s', 'Қате: %s').replace('%s', (d && d.err) || tw('i:not saved', 'сақталмады')), 'rnp_save_err');
 			},
-			error: function () { pending--; status('Қате: интернетті тексеріңіз', 'rnp_save_err'); }
+			error: function () { pending--; status(tw('Error: check the internet', 'Қате: интернетті тексеріңіз'), 'rnp_save_err'); }
 		});
 	}
 
@@ -155,7 +156,7 @@ function rnpInit() {
 		if (el.tagName !== 'INPUT') return;
 		var k = el.dataset.k, c = el.dataset.c;
 		var v = parse(el.value);
-		if (v === null) { el.value = fmtIn(el.dataset.old); status('Тек сан жазыңыз', 'rnp_save_err'); return; }
+		if (v === null) { el.value = fmtIn(el.dataset.old); status(tw('Enter a number only', 'Тек сан жазыңыз'), 'rnp_save_err'); return; }
 		el.value = fmtIn(v);
 		if (String(v) === String(el.dataset.old)) return;
 		var isPlan = c === 'plan';
@@ -185,7 +186,7 @@ function rnpInit() {
 
 	// ---------- «Запис қосу»: оң жақ төменгі батырма + терезе (тек толтыратын жолдар) ----------
 	var popChanged = false;
-	var mn = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
+	var mn = [tw('Month 1 of', 'қаңтар'), tw('Month 2 of', 'ақпан'), tw('Month 3 of', 'наурыз'), tw('Month 4 of', 'сәуір'), tw('Month 5 of', 'мамыр'), tw('Month 6 of', 'маусым'), tw('Month 7 of', 'шілде'), tw('Month 8 of', 'тамыз'), tw('Month 9 of', 'қыркүйек'), tw('Month 10 of', 'қазан'), tw('Month 11 of', 'қараша'), tw('Month 12 of', 'желтоқсан')];
 	function ymd(t) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return t.getFullYear() + '-' + z(t.getMonth() + 1) + '-' + z(t.getDate()); }
 	function addDays(d, n) { var t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return ymd(t); }
 	function dayName(d) { var t = new Date(d + 'T00:00:00'); return t.getDate() + ' ' + mn[t.getMonth()]; }
@@ -203,15 +204,15 @@ function rnpInit() {
 	// 1-қадам: қай күнді толтыру (тек бүгін не өткен күн)
 	function pickDay() {
 		var def = R.today_bd;
-		var h = '<div class="rnp_pop_h"><div><div class="rnp_pop_t">Қай күнді толтырасыз?</div><div class="rnp_pop_d">Тек бүгін не өткен күн</div></div><a class="rnp_pop_x" title="Жабу">&times;</a></div><div class="rnp_pop_b">'
+		var h = '<div class="rnp_pop_h"><div><div class="rnp_pop_t">' + esc(tw('Which day are you filling in?', 'Қай күнді толтырасыз?')) + '</div><div class="rnp_pop_d">' + esc(tw('Only today or a past day', 'Тек бүгін не өткен күн')) + '</div></div><a class="rnp_pop_x" title="' + esc(tw('Close', 'Жабу')) + '">&times;</a></div><div class="rnp_pop_b">'
 			+ '<div class="rnp_pick_q">';
-		[['Бүгін', 0], ['Кеше', -1], ['Алдыңғы күн', -2]].forEach(function (q) { var d = addDays(R.today_bd, q[1]); h += '<a class="rnp_pick_i" data-d="' + d + '">' + q[0] + '<span>' + dayName(d) + '</span></a>'; });
-		h += '</div><label class="rnp_pick_l">Басқа күн<input type="date" class="rnp_pick_in" max="' + R.today_bd + '" value="' + def + '"></label></div>'
-			+ '<div class="rnp_pop_f"><span class="rnp_pop_s"></span><a class="rnp_pop_ok">Әрі қарай</a></div>';
+		[[tw('Today', 'Бүгін'), 0], [tw('i:Yesterday', 'Кеше'), -1], [tw('Previous day', 'Алдыңғы күн'), -2]].forEach(function (q) { var d = addDays(R.today_bd, q[1]); h += '<a class="rnp_pick_i" data-d="' + d + '">' + esc(q[0]) + '<span>' + dayName(d) + '</span></a>'; });
+		h += '</div><label class="rnp_pick_l">' + esc(tw('Another day', 'Басқа күн')) + '<input type="date" class="rnp_pick_in" max="' + R.today_bd + '" value="' + def + '"></label></div>'
+			+ '<div class="rnp_pop_f"><span class="rnp_pop_s"></span><a class="rnp_pop_ok">' + esc(tw('Next', 'Әрі қарай')) + '</a></div>';
 		var pop = popShell(h), inp = pop.querySelector('.rnp_pick_in'), st = pop.querySelector('.rnp_pop_s');
 		function go(d) {
-			if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { st.textContent = 'Күнді таңдаңыз'; st.className = 'rnp_pop_s rnp_save_err'; return; }
-			if (d > R.today_bd) { st.textContent = 'Болашақ күнді толтыруға болмайды'; st.className = 'rnp_pop_s rnp_save_err'; return; }
+			if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { st.textContent = tw('Choose a day', 'Күнді таңдаңыз'); st.className = 'rnp_pop_s rnp_save_err'; return; }
+			if (d > R.today_bd) { st.textContent = tw('A future day cannot be filled in', 'Болашақ күнді толтыруға болмайды'); st.className = 'rnp_pop_s rnp_save_err'; return; }
 			pop.close(); openPop(d);
 		}
 		Array.prototype.forEach.call(pop.querySelectorAll('.rnp_pick_i'), function (a) { a.onclick = function () { go(a.dataset.d); }; });
@@ -223,7 +224,7 @@ function rnpInit() {
 		$.ajax({ url: (R.url || '/opiu/get.php') + '?day=' + d + (R.bq || ''), dataType: 'json', success: function (r) { showPop(d, (r && r.ok && r.vals && !Array.isArray(r.vals)) ? r.vals : {}); }, error: function () { showPop(d, {}); } });
 	}
 	function showPop(d, vals) {
-		var h = '<div class="rnp_pop_h"><div><div class="rnp_pop_t">Запис қосу</div><div class="rnp_pop_d">' + dayName(d) + (d === R.today_bd ? ' · бүгін' : '') + '</div></div><a class="rnp_pop_x" title="Жабу">&times;</a></div><div class="rnp_pop_b">';
+		var h = '<div class="rnp_pop_h"><div><div class="rnp_pop_t">' + esc(tw('Add entry', 'Запис қосу')) + '</div><div class="rnp_pop_d">' + dayName(d) + (d === R.today_bd ? ' · ' + esc(tw('i:today', 'бүгін')) : '') + '</div></div><a class="rnp_pop_x" title="' + esc(tw('Close', 'Жабу')) + '">&times;</a></div><div class="rnp_pop_b">';
 		var grp = '', titled = false, lastPg = '';
 		rows.forEach(function (r) {
 			if (r.t === 'title') { if (!r.hide) { h += '<div class="rnp_pop_g rnp_pop_gt">' + esc(r.n) + '</div>'; lastPg = ''; } return; } // РНП: компания атауы
@@ -232,11 +233,11 @@ function rnpInit() {
 			if (r.pg) { titled = true; if (r.pg !== lastPg) { grp = r.pg; lastPg = r.pg; } }
 			// сұр жолдың өзі топ болса (мысалы «Агрегатор»), атауы тақырып болады, ал жолы — «Сома»
 			var lbl = r.n;
-			if (r.st === 'grp' || /^hd_/.test(r.st || '')) { grp = r.n; lbl = 'Сома'; }
+			if (r.st === 'grp' || /^hd_/.test(r.st || '')) { grp = r.n; lbl = tw('Amount', 'Сома'); }
 			if (grp) { h += '<div class="rnp_pop_g">' + esc(grp) + '</div>'; grp = ''; }
 			h += '<label class="rnp_pop_r"><span>' + esc(lbl) + '</span><input type="text" inputmode="numeric" data-k="' + r.k + '" value="' + fmtIn(vals[r.k]) + '" placeholder="0"></label>';
 		});
-		h += '</div><div class="rnp_pop_f"><span class="rnp_pop_s"></span><a class="rnp_pop_ok">Дайын</a></div>';
+		h += '</div><div class="rnp_pop_f"><span class="rnp_pop_s"></span><a class="rnp_pop_ok">' + esc(tw('Done', 'Дайын')) + '</a></div>';
 		var pop = popShell(h);
 		var st = pop.querySelector('.rnp_pop_s');
 		function close() { pop.close(); if (popChanged) { popChanged = false; ajx('.st_page'); } }
@@ -253,18 +254,18 @@ function rnpInit() {
 			});
 			el.addEventListener('blur', function () {
 				var v = parse(el.value);
-				if (v === null) { el.value = fmtIn(el.dataset.old); st.textContent = 'Тек сан жазыңыз'; st.className = 'rnp_pop_s rnp_save_err'; return; }
+				if (v === null) { el.value = fmtIn(el.dataset.old); st.textContent = tw('Enter a number only', 'Тек сан жазыңыз'); st.className = 'rnp_pop_s rnp_save_err'; return; }
 				el.value = fmtIn(v);
 				if (String(v) === String(el.dataset.old)) return;
 				var k = el.dataset.k;
 				if (v === '') delete vals[k]; else vals[k] = v;
 				popChanged = true;
-				st.textContent = 'Сақталуда...'; st.className = 'rnp_pop_s rnp_save_w';
+				st.textContent = tw('Saving...', 'Сақталуда...'); st.className = 'rnp_pop_s rnp_save_w';
 				$.ajax({
 					url: (R.url || '/opiu/get.php') + '?save' + (R.bq || ''), type: 'POST', dataType: 'json',
 					data: { items: JSON.stringify([{ d: d, k: k, v: v, p: 0 }]) },
-					success: function (r) { if (r && r.ok) { st.textContent = 'Сақталды'; st.className = 'rnp_pop_s rnp_save_ok'; } else { st.textContent = 'Қате: ' + ((r && r.err) || 'сақталмады'); st.className = 'rnp_pop_s rnp_save_err'; } },
-					error: function () { st.textContent = 'Қате: интернетті тексеріңіз'; st.className = 'rnp_pop_s rnp_save_err'; }
+					success: function (r) { if (r && r.ok) { st.textContent = tw('Saved', 'Сақталды'); st.className = 'rnp_pop_s rnp_save_ok'; } else { st.textContent = tw('Error: %s', 'Қате: %s').replace('%s', (r && r.err) || tw('i:not saved', 'сақталмады')); st.className = 'rnp_pop_s rnp_save_err'; } },
+					error: function () { st.textContent = tw('Error: check the internet', 'Қате: интернетті тексеріңіз'); st.className = 'rnp_pop_s rnp_save_err'; }
 				});
 			});
 		});
@@ -273,7 +274,7 @@ function rnpInit() {
 	if (R.pop) {
 		var fab = document.createElement('a');
 		fab.className = 'rnp_fab';
-		fab.innerHTML = '<i class="fal fa-pen"></i>Запис қосу';
+		fab.innerHTML = '<i class="fal fa-pen"></i>' + esc(tw('Add entry', 'Запис қосу'));
 		// Күн көрінісінде — сол күн (болашақ болса бүгін); Апта/Ай/Жылда — алдымен күн таңдалады
 		fab.onclick = function () { if (R.mode === 'd') openPop(R.days[0] > R.today_bd ? R.today_bd : R.days[0]); else pickDay(); };
 		document.body.appendChild(fab);
@@ -284,7 +285,7 @@ function rnpInit() {
 		var td = e.target.closest('td.rnp_spread');
 		if (!td) return;
 		var k = td.dataset.k, r = byKey[k];
-		askIn('«' + r.n + '»: айлық соманы жазыңыз. Ол ' + R.days.length + ' күнге тең бөлінеді (бар мәндер ауысады).', '', function (s) {
+		askIn(tw('«%s»: enter the monthly amount. It will be split equally over %d days (existing values will be replaced).', '«%s»: айлық соманы жазыңыз. Ол %d күнге тең бөлінеді (бар мәндер ауысады).').replace('%s', r.n).replace('%d', R.days.length), '', function (s) {
 		var total = parse(s);
 		if (total === null || total === '') return;
 		var n = R.days.length, per = Math.floor(total / n), rest = total - per * n, items = [];

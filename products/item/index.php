@@ -188,7 +188,7 @@
 						box.classList.add('pk_busy');
 						fetch('/products/item/get.php?set_flag', { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
 							box.classList.remove('pk_busy');
-							if (t.trim() == 'yes') location.reload(); /* блоктардың скрипті бет ашылғанда ғана іске қосылады */ else (window.mess || alert)('Қате, қайта көріңіз');
+							if (t.trim() == 'yes') location.reload(); /* блоктардың скрипті бет ашылғанда ғана іске қосылады */ else (window.mess || alert)(<?=json_encode(t::w('Error, try again', 'Қате, қайта көріңіз'), JSON_UNESCAPED_UNICODE)?>);
 						}).catch(function () { box.classList.remove('pk_busy'); });
 					});
 				})();
@@ -212,8 +212,8 @@
 							<div class="ci_tr" data-id="<?=$r['id']?>" data-qty="<?=$qfmt($r['quantity'])?>">
 								<div class="ci_n"><?=$i + 1?></div>
 								<div class="ci_nm"><a href="/products/item/?id=<?=(int)$r['product_id']?>"><?=htmlspecialchars($r['nm'])?></a>
-									<? if ($has_cost): ?><small><?=$fmt($r['unit_c'])?> ₸ / шт</small><? endif ?></div>
-								<div class="ci_q"><b><?=$qfmt($r['quantity'])?></b> шт</div>
+									<? if ($has_cost): ?><small><?=$fmt($r['unit_c'])?> ₸ / <?=t::h('pcs', 'дана')?></small><? endif ?></div>
+								<div class="ci_q"><b><?=$qfmt($r['quantity'])?></b> <?=t::h('pcs', 'дана')?></div>
 								<div class="ci_cost"><?=$fmt($r['cost'])?> ₸</div>
 								<div class="ci_btns">
 									<div class="ctg_b si_edit" title="<?=t::w('Edit', 'Өзгерту')?>"><i class="fal fa-pen"></i></div>
@@ -250,7 +250,7 @@
 					var send = function (act, data) {
 						var fd = new FormData(); for (var k in data) fd.append(k, data[k]);
 						return fetch('/products/item/get.php?' + act, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
-							t = t.trim(); if (t == 'yes') ajx('.it_page'); else msg(t == 'qty' ? 'Санын дұрыс жазыңыз' : 'Қате, қайта көріңіз');
+							t = t.trim(); if (t == 'yes') ajx('.it_page'); else msg(t == 'qty' ? <?=json_encode(t::w('Enter a valid quantity', 'Санын дұрыс жазыңыз'), JSON_UNESCAPED_UNICODE)?> : <?=json_encode(t::w('Error, try again', 'Қате, қайта көріңіз'), JSON_UNESCAPED_UNICODE)?>);
 						});
 					};
 					document.addEventListener('submit', function (e) {
@@ -261,9 +261,9 @@
 					});
 					document.addEventListener('click', function (e) {
 						var b = e.target.closest('.si_c .si_edit');
-						if (b) { var tr = b.closest('.ci_tr'); askIn('Саны', tr.dataset.qty, function (q) { send('si_qty', { id: tr.dataset.id, quantity: q }); }, { mode: 'decimal' }); return; }
+						if (b) { var tr = b.closest('.ci_tr'); askIn(<?=json_encode(t::w('Quantity', 'Саны'), JSON_UNESCAPED_UNICODE)?>, tr.dataset.qty, function (q) { send('si_qty', { id: tr.dataset.id, quantity: q }); }, { mode: 'decimal' }); return; }
 						b = e.target.closest('.si_c .si_del');
-						if (b) ask('Жиынтықтан алып тастау керек пе?', function () { send('si_del', { id: b.closest('.ci_tr').dataset.id }); }, { ok: 'Алып тастау' });
+						if (b) ask(<?=json_encode(t::w('Remove from the set?', 'Жиынтықтан алып тастау керек пе?'), JSON_UNESCAPED_UNICODE)?>, function () { send('si_del', { id: b.closest('.ci_tr').dataset.id }); }, { ok: <?=json_encode(t::w('Remove', 'Алып тастау'), JSON_UNESCAPED_UNICODE)?> });
 					});
 				})();
 			</script>

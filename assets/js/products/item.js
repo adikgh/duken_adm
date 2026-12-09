@@ -1,4 +1,5 @@
 // start jquery
+var tw = function (k, d) { return (window.bw && window.bw[k]) || d };
 $(document).ready(function() {
 
 
@@ -55,20 +56,20 @@ $(document).ready(function() {
 	// delete
 	$('html').on('click', '.pr_delete', function() {
 		btn = $(this)
-		ask('Тауарды архивке жіберейік пе?<br>Ол толық өшпейді.', function(){ $.ajax({
+		ask(tw('Send the product to the archive?<br>It is not deleted completely.', 'Тауарды архивке жіберейік пе?<br>Ол толық өшпейді.'), function(){ $.ajax({
 			url: "/products/get.php?product_delete",
 			type: "POST",
 			dataType: "html",
 			data: ({ id: btn.attr('data-id'), }),
 			success: function(data){
 				if (data == 'yes') {
-					mess('Архивке жіберілді')
+					mess(tw('Sent to archive', 'Архивке жіберілді'))
 					setTimeout(function() { location.href = '/products/'; }, 500);
-				} else { mess('Қате!'); console.log(data); }
+				} else { mess(tw('Error', 'Қате шықты')); console.log(data); }
 			},
 			beforeSend: function(){ },
 			error: function(data){ }
-		}) }, { ok: 'Архивке' })
+		}) }, { ok: tw('To archive', 'Архивке') })
 	})
 
 
@@ -514,23 +515,23 @@ $(document).ready(function() {
 		box.classList.add('bc_busy');
 		return fetch('/products/item/get.php?' + act, { method: 'POST', body: fd, credentials: 'same-origin' })
 			.then(function (r) { return r.json(); })
-			.catch(function () { return { ok: false, msg: 'Қате, қайта көріңіз' }; })
+			.catch(function () { return { ok: false, msg: tw('Error, try again', 'Қате, қайта көріңіз') }; })
 			.then(function (r) { box.classList.remove('bc_busy'); return r; });
 	}
 	function chip(box, r) {
 		var s = document.createElement('span'), b = document.createElement('b'), x = document.createElement('button');
 		s.className = 'bc_chip'; s.setAttribute('data-bid', r.id);
 		b.textContent = r.barcode;
-		x.type = 'button'; x.className = 'bc_x'; x.title = 'Алып тастау'; x.innerHTML = '<i class="fal fa-times"></i>';
+		x.type = 'button'; x.className = 'bc_x'; x.title = tw('Remove', 'Алып тастау'); x.innerHTML = '<i class="fal fa-times"></i>';
 		s.appendChild(b); s.appendChild(x);
 		box.querySelector('.bc_list').appendChild(s);
 	}
 	function add(box) {
 		var inp = box.querySelector('.bc_in'), v = inp.value.trim();
 		if (!v) { inp.focus(); return; }
-		if (v.length > 64 || !/^[\p{L}\p{N}._-]+$/u.test(v)) { say('Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба'); return; }
+		if (v.length > 64 || !/^[\p{L}\p{N}._-]+$/u.test(v)) { say(tw('Invalid barcode: letters and digits only, up to 64 characters', 'Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба')); return; }
 		call(box, 'bc_add', { code: v }).then(function (r) {
-			if (!r.ok) { say(r.msg || 'Қате'); return; }
+			if (!r.ok) { say(r.msg || tw('Error', 'Қате шықты')); return; }
 			chip(box, r); inp.value = ''; inp.focus();
 		});
 	}
@@ -538,13 +539,13 @@ $(document).ready(function() {
 		var box = e.target.closest('.pc_bc'); if (!box) return;
 		if (e.target.closest('.bc_add_b')) { add(box); return; }
 		if (e.target.closest('.bc_gen_b')) {
-			call(box, 'bc_gen', {}).then(function (r) { if (r.ok) chip(box, r); else say(r.msg || 'Қате'); });
+			call(box, 'bc_gen', {}).then(function (r) { if (r.ok) chip(box, r); else say(r.msg || tw('Error', 'Қате шықты')); });
 			return;
 		}
 		var x = e.target.closest('.bc_x');
 		if (x) {
 			var c = x.closest('.bc_chip');
-			call(box, 'bc_del', { bid: c.getAttribute('data-bid') }).then(function (r) { if (r.ok) c.remove(); else say(r.msg || 'Қате'); });
+			call(box, 'bc_del', { bid: c.getAttribute('data-bid') }).then(function (r) { if (r.ok) c.remove(); else say(r.msg || tw('Error', 'Қате шықты')); });
 		}
 	});
 	// сканер Enter жібереді: форма емес, сондықтан өзіміз ұстаймыз

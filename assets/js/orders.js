@@ -1,4 +1,5 @@
 // Админ: тапсырыстар беті (дүкен). Статус тек «Сатылды» мен «Бас тарту».
+var tw = function (k, d) { return (window.bw && window.bw[k]) || d }
 $(document).ready(function() {
 
 	// Тапсырысты өшіру
@@ -27,13 +28,13 @@ $(document).ready(function() {
 				data: ({ id: opt.attr('data-id'), order_id: btn.attr('data-order-id'), reason: reason }),
 				success: function(data){
 					if (data == 'yes') ajxReload(btn)
-					else { mess(data == 'need_reason' ? 'Бас тарту себебін жазыңыз' : 'Өзгерту мүмкін болмады'); setTimeout(cancel, 900) }
+					else { mess(data == 'need_reason' ? tw('Write the refusal reason', 'Бас тарту себебін жазыңыз') : tw('Could not change', 'Өзгерту мүмкін болмады')); setTimeout(cancel, 900) }
 				},
-				error: function(){ mess('Байланыс қатесі'); setTimeout(cancel, 900) }
+				error: function(){ mess(tw('Connection error', 'Байланыс қатесі')); setTimeout(cancel, 900) }
 			})
 		}
 		if (opt.attr('data-refuse') != '1') return go('')
-		or_ask({ kind: 'reason', title: 'Бас тарту себебі', text: '№' + ($.trim(card.find('.uc_uil2_nmb').first().text()) || '') + ' тапсырыс бас тартылады. Себебін жазыңыз.', quick: ['Клиент бас тартты', 'Қате чек', 'Тауар жоқ'], ok: 'Бас тарту' }, function(r){ go(r) }, cancel)
+		or_ask({ kind: 'reason', title: tw('Cancellation reason', 'Бас тарту себебі'), text: tw('Order №%s will be refused. Write the reason.', '№%s тапсырыс бас тартылады. Себебін жазыңыз.').replace('%s', $.trim(card.find('.uc_uil2_nmb').first().text()) || ''), quick: [tw('Client refused', 'Клиент бас тартты'), tw('Wrong receipt', 'Қате чек'), tw('Out of stock', 'Тауар жоқ')], ok: tw('Refuse', 'Бас тарту') }, function(r){ go(r) }, cancel)
 	})
 
 	// Статус сүзгісі

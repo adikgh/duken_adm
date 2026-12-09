@@ -11,7 +11,7 @@
 		'header' => 'user',
 		'footer' => 'false',
       'ublock' => 'true',
-		'utop_nm' => 'Жеке деректер',
+		'utop_nm' => t::w('Profile', 'Жеке деректер'),
 		'utop_bk' => ' ',
 	];
 	$css = ['user', 'uacc'];

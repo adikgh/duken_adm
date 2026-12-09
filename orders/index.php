@@ -46,7 +46,7 @@
 	// site setting
 	$menu_name = 'orders';
 	$pod_menu_name = 'main';
-	$page_name = 'Сатылымдар';
+	$page_name = t::w('Sales list', 'Сатылымдар');
 	$page_key = 'Sales list';
 	$site_set['view_dt'] = 1;
 	$css = ['orders', 'orcard', 'saleslist'];
@@ -79,25 +79,25 @@
 							<div class="uc_uil2">
 								<div class="uc_uil2_top">
 									<? if ($is_draft): ?>
-										<div class="uc_uil2_nmb or_draft_nmb" title="Сақталмаған"><i class="fal fa-pen"></i></div>
+										<div class="uc_uil2_nmb or_draft_nmb" title="<?=t::h('Not saved', 'Сақталмаған')?>"><i class="fal fa-pen"></i></div>
 									<? else: ?>
 										<div class="uc_uil2_nmb"><?=htmlspecialchars((string)@$o_br_code[$buy_d['branch_id']])?><?=$buy_d['number']?></div>
 									<? endif ?>
 									<div class="uc_uil2_topc">
 										<div class="uc_uil2_date or_meta">
 											<div class="or_dt"><div class="or_tm_r"><b class="or_time"><?=date("H:i", strtotime($buy_d['ins_dt']))?></b></div><span class="or_date"><?=date("d-m-Y", strtotime($buy_d['ins_dt']))?></span></div>
-											<span class="or_meta_r"><? if (!$is_draft): ?><i class="far fa-receipt sl_open_id" data-id="<?=$oid?>" title="Чек"></i> <? endif ?><i class="far fa-history or_hist" data-id="<?=$oid?>" title="Статус тарихы"></i></span>
+											<span class="or_meta_r"><? if (!$is_draft): ?><i class="far fa-receipt sl_open_id" data-id="<?=$oid?>" title="<?=t::h('Receipt', 'Чек')?>"></i> <? endif ?><i class="far fa-history or_hist" data-id="<?=$oid?>" title="<?=t::h('Status history', 'Статус тарихы')?>"></i></span>
 										</div>
 									</div>
 								</div>
 								<div class="uc_uil2_topc1 or_sel">
 									<div class="or_status" style="background-color:<?=$st_clr?>;">
 										<? if ($is_open): ?>
-											<select class="on_status" disabled><option><?=($is_draft ? 'Сақталмаған' : 'Қалдырылған')?></option></select>
+											<select class="on_status" disabled><option><?=($is_draft ? t::h('Not saved', 'Сақталмаған') : t::h('Held', 'Қалдырылған'))?></option></select>
 										<? else: // Admin: тек «Сатылды» мен «Бас тарту» (013) ?>
-										<select class="on_status" data-order-id="<?=$oid?>" title="Статусты өзгерту (admin)">
+										<select class="on_status" data-order-id="<?=$oid?>" title="<?=t::h('Change status (admin)', 'Статусты өзгерту (admin)')?>">
 											<? foreach ($st_all as $s_o): $s_id = (int)$s_o['id']; $s_clr = $st_colors[trim($s_o['name_ru'])] ?? $s_o['clr']; ?>
-												<option data-id="<?=$s_id?>" data-clr="<?=htmlspecialchars((string)$s_clr)?>" <?=($s_id == 5 ? 'data-refuse="1"' : '')?> <?=($s_id == (int)$buy_d['order_status'] ? 'selected' : '')?> value=""><?=htmlspecialchars($s_o['name_kz'])?></option>
+												<option data-id="<?=$s_id?>" data-clr="<?=htmlspecialchars((string)$s_clr)?>" <?=($s_id == 5 ? 'data-refuse="1"' : '')?> <?=($s_id == (int)$buy_d['order_status'] ? 'selected' : '')?> value=""><?=htmlspecialchars(t::st($s_id))?></option>
 											<? endforeach ?>
 										</select>
 										<? endif ?>
@@ -106,9 +106,9 @@
 								</div>
 								<div class="uc_uil2_raz or_items">
 									<div class="uc_uil2_trt">
-										<div class="uc_uil2_trt1">Атауы</div>
-										<div class="uc_uil2_trt2">Саны</div>
-										<div class="uc_uil2_trt3">Бағасы</div>
+										<div class="uc_uil2_trt1"><?=t::w('Name', 'Атауы')?></div>
+										<div class="uc_uil2_trt2"><?=t::w('Qty', 'Саны')?></div>
+										<div class="uc_uil2_trt3"><?=t::w('Price', 'Бағасы')?></div>
 									</div>
 									<div class="uc_uil2_trc">
 										<?
@@ -119,17 +119,17 @@
 											<? $number++; $product_d = product::product($sel_d['product_id']); $items_sum += $sel_d['quantity'] * $sel_d['price']; ?>
 											<div class="uc_uil2_trt<?=($it_fold && $number > 2 ? ' or_more_i' : '')?>">
 												<div class="uc_uil2_trt1"><?=$number?>. <?=htmlspecialchars((string)$product_d['name_ru'])?></div>
-												<div class="uc_uil2_trt2"><?=$sel_d['quantity']?> дана</div>
+												<div class="uc_uil2_trt2"><?=$sel_d['quantity']?> <?=t::w('pcs', 'дана')?></div>
 												<div class="uc_uil2_trt3"><?=or_money($sel_d['quantity'] * $sel_d['price'])?></div>
 											</div>
 										<? endwhile ?>
 										<? if ($it_fold): ?>
-										<div class="or_more" data-more="+<?=$number - 2?> тағы" data-less="Жасыру"><span>+<?=$number - 2?> тағы</span><i class="far fa-chevron-down"></i></div>
+										<div class="or_more" data-more="<?=htmlspecialchars(sprintf(t::w('+%d more', '+%d тағы'), $number - 2))?>" data-less="<?=t::h('Hide', 'Жасыру')?>"><span><?=htmlspecialchars(sprintf(t::w('+%d more', '+%d тағы'), $number - 2))?></span><i class="far fa-chevron-down"></i></div>
 										<? endif ?>
 									</div>
 									<? if ($o_db): ?>
 									<div class="or_badges">
-										<span class="or_bdg or_bdg_d"><i class="far fa-hand-holding-usd"></i> Қарыз <?=or_money($o_db)?></span>
+										<span class="or_bdg or_bdg_d"><i class="far fa-hand-holding-usd"></i> <?=t::w('Debt', 'Қарыз')?> <?=or_money($o_db)?></span>
 									</div>
 									<? endif ?>
 									<div class="or_paybox">
@@ -140,7 +140,7 @@
 									<div class="or_refuse">
 										<span class="or_rf_ic"><i class="far fa-ban"></i></span>
 										<div class="or_rf_tx">
-											<small>Бас тарту себебі</small>
+											<small><?=t::w('Cancellation reason', 'Бас тарту себебі')?></small>
 											<b><?=htmlspecialchars($rf_r)?></b>
 										</div>
 									</div>

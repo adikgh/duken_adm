@@ -3,8 +3,9 @@
 // Қолдану: lbPop([id, ...]) не кез келген элементке data-lbpop="12" (не "12,15").
 (function () {
 	'use strict';
+	var tw = function (k, d) { return (window.bw && window.bw[k]) || d };
 	var SIZES = ['58x40', '58x30', '43x25', '40x30', '30x20'];
-	var FLD = [['shop', 'Дүкен атауы'], ['art', 'Артикул'], ['date', 'Күні'], ['bc', 'Штрихкод'], ['old', 'Ескі баға'], ['opt', 'Көтерме бағасы']];
+	var FLD = [['shop', tw('lb:Shop name', 'Дүкен атауы')], ['art', tw('lb:Article', 'Артикул')], ['date', tw('lb:Date', 'Күні')], ['bc', tw('lb:Barcode', 'Штрихкод')], ['old', tw('lb:Old price', 'Ескі баға')], ['opt', tw('lb:Opt price', 'Көтерме бағасы')]];
 	var dlg, st, tm;
 
 	function css() {
@@ -44,17 +45,17 @@
 	function build() {
 		css();
 		dlg = document.createElement('dialog'); dlg.className = 'lbp'; dlg.setAttribute('aria-labelledby', 'lbp_ttl');
-		dlg.innerHTML = '<div class="lbp_h"><b id="lbp_ttl">Жапсырма басу</b><button type="button" class="lbp_x" aria-label="Жабу">✕</button></div>'
+		dlg.innerHTML = '<div class="lbp_h"><b id="lbp_ttl">' + tw('Print labels', 'Жапсырма басу') + '</b><button type="button" class="lbp_x" aria-label="' + tw('Close', 'Жабу') + '">✕</button></div>'
 			+ '<div class="lbp_b"><div class="lbp_l">'
 			+ '<div class="lbp_pi"><b></b><span></span></div>'
-			+ '<div class="lbp_t">Өлшемі, мм</div><div class="lbp_seg" role="group" aria-label="Жапсырма өлшемі">'
+			+ '<div class="lbp_t">' + tw('Size, mm', 'Өлшемі, мм') + '</div><div class="lbp_seg" role="group" aria-label="' + tw('Label size', 'Жапсырма өлшемі') + '">'
 			+ SIZES.map(function (k) { return '<button type="button" data-t="' + k + '">' + k.replace('x', '×') + '</button>'; }).join('') + '</div>'
-			+ '<div class="lbp_t lbp_qt">Саны</div><div class="lbp_q"><button type="button" data-d="-1" aria-label="Азайту">−</button><input type="number" min="1" max="500" value="1" inputmode="numeric" aria-label="Саны"><button type="button" data-d="1" aria-label="Көбейту">+</button></div>'
-			+ '<div class="lbp_t">Жапсырмада көрінеді</div><div class="lbp_ch">'
+			+ '<div class="lbp_t lbp_qt">' + tw('Quantity', 'Саны') + '</div><div class="lbp_q"><button type="button" data-d="-1" aria-label="' + tw('lb:Less', 'Азайту') + '">−</button><input type="number" min="1" max="500" value="1" inputmode="numeric" aria-label="' + tw('Quantity', 'Саны') + '"><button type="button" data-d="1" aria-label="' + tw('lb:More', 'Көбейту') + '">+</button></div>'
+			+ '<div class="lbp_t">' + tw('lb:Shown', 'Жапсырмада көрінеді') + '</div><div class="lbp_ch">'
 			+ FLD.map(function (f) { return '<button type="button" class="lbp_c" data-f="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>'; }).join('') + '</div>'
 			+ '<div class="lbp_n" hidden></div>'
-			+ '</div><div class="lbp_r"><iframe class="lbp_f" title="Алдын ала көрініс"></iframe><div class="lbp_tot"></div></div></div>'
-			+ '<div class="lbp_ft"><a class="lbp_full" href="#">Толық бетте ашу</a><button type="button" class="lbp_btn lbp_no">Жабу</button><button type="button" class="lbp_btn lbp_go" disabled>Басып шығару</button></div>';
+			+ '</div><div class="lbp_r"><iframe class="lbp_f" title="' + tw('Preview', 'Алдын ала көрініс') + '"></iframe><div class="lbp_tot"></div></div></div>'
+			+ '<div class="lbp_ft"><a class="lbp_full" href="#">' + tw('Open full page', 'Толық бетте ашу') + '</a><button type="button" class="lbp_btn lbp_no">' + tw('Close', 'Жабу') + '</button><button type="button" class="lbp_btn lbp_go" disabled>' + tw('lb:Print', 'Басып шығару') + '</button></div>';
 		document.body.appendChild(dlg);
 		var q = dlg.querySelector('.lbp_q input'), fr = dlg.querySelector('.lbp_f');
 		dlg.addEventListener('click', function (e) {
@@ -75,12 +76,12 @@
 			dlg.querySelectorAll('.lbp_seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === st.t); });
 			dlg.querySelectorAll('.lbp_c').forEach(function (b) { b.setAttribute('aria-pressed', st.f[b.dataset.f] ? 'true' : 'false'); if (b.dataset.f === 'opt') b.hidden = !L.opt; });
 			var pi = dlg.querySelector('.lbp_pi');
-			if (L.items === 1 && L.first) { pi.firstChild.textContent = L.first.name; pi.lastChild.textContent = L.first.price + (L.first.code ? ' · ' + L.first.code : ' · штрихкод жоқ'); }
-			else { pi.firstChild.textContent = L.items + ' тауар таңдалды'; pi.lastChild.textContent = 'Әр тауарға осы сан бойынша жапсырма шығады'; }
+			if (L.items === 1 && L.first) { pi.firstChild.textContent = L.first.name; pi.lastChild.textContent = L.first.price + (L.first.code ? ' · ' + L.first.code : ' · ' + tw('lb:no barcode', 'штрихкод жоқ')); }
+			else { pi.firstChild.textContent = tw('%d products selected', '%d тауар таңдалды').replace('%d', L.items); pi.lastChild.textContent = tw('Each product gets this number of labels', 'Әр тауарға осы сан бойынша жапсырма шығады'); }
 			var n = dlg.querySelector('.lbp_n');
 			n.hidden = !(L.no_code && st.f.bc);
-			n.textContent = L.items === 1 ? 'Бұл тауарда штрихкод жоқ: жапсырмада сызықсыз шығады. Штрихкодты тауар карточкасында жасауға болады.' : L.no_code + ' тауарда штрихкод жоқ: жапсырмада сызықсыз шығады.';
-			dlg.querySelector('.lbp_tot').textContent = L.total + ' жапсырма · ' + L.w + '×' + L.h + ' мм';
+			n.textContent = L.items === 1 ? tw('This product has no barcode: the label is printed without bars. You can create a barcode in the product card.', 'Бұл тауарда штрихкод жоқ: жапсырмада сызықсыз шығады. Штрихкодты тауар карточкасында жасауға болады.') : tw('%d products have no barcode: the label is printed without bars.', '%d тауарда штрихкод жоқ: жапсырмада сызықсыз шығады.').replace('%d', L.no_code);
+			dlg.querySelector('.lbp_tot').textContent = L.total + ' ' + tw('lb:labels', 'жапсырма') + ' · ' + L.w + '×' + L.h + ' ' + tw('mm', 'мм');
 			dlg.querySelector('.lbp_go').disabled = !L.ok;
 		});
 	}
@@ -109,7 +110,7 @@
 		if (typeof dlg.showModal !== 'function') { location.href = '/products/labels.php?ids=' + ids.join(','); return; }
 		st = { ids: ids, n: 1, t: '', f: null };
 		dlg.querySelector('.lbp_q input').value = 1;
-		dlg.querySelector('.lbp_qt').textContent = ids.length > 1 ? 'Әр тауардан саны' : 'Саны';
+		dlg.querySelector('.lbp_qt').textContent = ids.length > 1 ? tw('Quantity of each product', 'Әр тауардан саны') : tw('Quantity', 'Саны');
 		load();
 		if (!dlg.open) dlg.showModal();
 	};

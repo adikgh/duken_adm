@@ -75,7 +75,7 @@
 
 	// site setting
 	$menu_name = 'opiu';
-	$page_name = 'ОПиУ';
+	$page_name = t::w('PnL report', 'ОПиУ');
 	$css = ['stats', 'opiu'];
 	$js = ['opiu', 'st_pick'];
 ?>
@@ -92,16 +92,16 @@
 				<? if ($mode != 'f'): ?><a class="st_nav_b" href="<?=$next_link?>"><i class="far fa-chevron-right"></i></a><? endif ?>
 			</div>
 			<div class="rnp_info">
-				<button type="button" class="rnp_info_b" aria-label="Түсіндірме" title="Түсіндірме">i</button>
+				<button type="button" class="rnp_info_b" aria-label="<?=t::h('Explanation', 'Түсіндірме')?>" title="<?=t::h('Explanation', 'Түсіндірме')?>">i</button>
 				<div class="rnp_info_p">
-				<div class="rnp_info_t">Кестені қалай оқу керек</div>
-				<span><i class="rnp_lg rnp_lg_auto"></i>базадан өзі толады</span>
+				<div class="rnp_info_t"><?=t::h('How to read the table', 'Кестені қалай оқу керек')?></div>
+				<span><i class="rnp_lg rnp_lg_auto"></i><?=t::h('filled automatically from the database', 'базадан өзі толады')?></span>
 				<? if ($fb): ?>
-					<span><?=htmlspecialchars($branches[$fb])?>: өз шығыны + ортақ шығынның үлесі (<?=['orders' => 'тапсырыс санына қарай', 'sales' => 'сатылымға қарай', 'fixed' => 'бекітілген %'][$shares['mode']]?>). Себес — точка сатқан тауардың өзіндік құны бойынша. «Запис қосу» тек осы точкаға жазады</span>
+					<span><?=htmlspecialchars($branches[$fb])?>: <?=htmlspecialchars(sprintf(t::w('own costs + share of common costs (%s). Cost — by the cost price of goods sold by the branch. «Add entry» writes only to this branch', 'өз шығыны + ортақ шығынның үлесі (%s). Себес — точка сатқан тауардың өзіндік құны бойынша. «Запис қосу» тек осы точкаға жазады'), ['orders' => t::w('by number of orders', 'тапсырыс санына қарай'), 'sales' => t::w('by sales', 'сатылымға қарай'), 'fixed' => t::w('fixed %', 'бекітілген %')][$shares['mode']]))?></span>
 				<? elseif ($mode != 'y'): ?>
-					<span><i class="rnp_lg rnp_lg_in"></i>сұр ұяшыққа сол күннің шығынын тікелей жазасыз</span>
+					<span><i class="rnp_lg rnp_lg_in"></i><?=t::h('you write the day costs directly into the grey cell', 'сұр ұяшыққа сол күннің шығынын тікелей жазасыз')?></span>
 				<? else: ?>
-					<span>Жылда тек қарау. Жазу үшін Күн, Апта не Ай</span>
+					<span><?=t::h('Year is view only. To write, use Day, Week or Month', 'Жылда тек қарау. Жазу үшін Күн, Апта не Ай')?></span>
 				<? endif ?>
 				</div>
 			</div>
@@ -121,7 +121,7 @@
 			'heads' => $heads,
 			'today' => $cur,
 			'noplan' => true,
-			'fact_label' => 'Барлығы',
+			'fact_label' => t::h('All', 'Барлығы'),
 			'single' => $single,
 			'fill' => '',
 			'pop' => $can_pop && $mode != 'f',
