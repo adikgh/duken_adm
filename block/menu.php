@@ -198,6 +198,10 @@
 										<div class="menu_cin"><i class="fal fa-print"></i></div>
 										<div class="menu_cih"><?=t::w('Receipt', 'Чек')?></div>
 									</a>
+									<a class="menu_ci" href="/printers/"><? // Принтерлер (2026-12-09, иесі): чек және жапсырма принтері ?>
+										<div class="menu_cin"><i class="fal fa-barcode-alt"></i></div>
+										<div class="menu_cih"><?=t::w('Printers', 'Принтерлер')?></div>
+									</a>
 									<a class="menu_ci" href="/promo/">
 										<div class="menu_cin"><i class="fal fa-tags"></i></div>
 										<div class="menu_cih"><?=t::w('Promotions', 'Акциялар')?></div>
