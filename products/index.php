@@ -34,6 +34,7 @@
 		<div class="wb_range">
 			<a class="wb_btn wb_btn_light" href="/products/import.php"><i class="fal fa-file-import"></i> Импорт</a>
 			<button type="button" class="wb_btn wb_btn_light pl_gen_all" title="Сатылымдағы штрихкоды жоқ барлық тауарға ішкі EAN-13"><i class="fal fa-barcode"></i> Штрихкоды жоқтарға жасау</button>
+			<a class="wb_btn wb_btn_light" href="/products/labels.php" title="Баға жапсырмасы (этикетка) мен ценник басу"><i class="fal fa-tags"></i> Жапсырма басу</a>
 			<a class="wb_btn wb_btn_light pl_exp" href="/products/export.php" download><i class="fal fa-file-export"></i> Экспорт</a>
 			<button type="button" class="wb_btn wb_btn_green pl_add"><i class="fal fa-plus"></i> Тауар қосу</button>
 		</div>
