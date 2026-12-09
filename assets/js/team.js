@@ -3,7 +3,18 @@ $(document).ready(function() {
 
 	function tmChip(box, val) {
 		$(box).find('.tm_chip').removeClass('tm_chip_act');
-		$(box).find('.tm_chip[data-val="' + val + '"]').addClass('tm_chip_act');
+		String(val).split(',').forEach(function (v) { $(box).find('.tm_chip[data-val="' + v + '"]').addClass('tm_chip_act') });
+	}
+	// Оптом / Розница: кассир бірнеше точкаға бекітіледі (tm_multi). «Барлық точка» (0) қалғанын алып тастайды
+	function tmMulti(chip) {
+		var box = chip.parent();
+		if (chip.attr('data-val') == '0') { tmChip(box, 0); return }
+		box.find('.tm_chip[data-val="0"]').removeClass('tm_chip_act');
+		chip.toggleClass('tm_chip_act');
+		if (!box.find('.tm_chip_act').length) tmChip(box, 0);
+	}
+	function tmBranches() {
+		return $('.tm_in_branch .tm_chip_act').map(function () { return $(this).attr('data-val') }).get().filter(function (v) { return v != '0' }).join(',') || 0;
 	}
 	function tmOpen(id, d) {
 		d = d || {};
@@ -48,7 +59,10 @@ $(document).ready(function() {
 
 	$('.tm_add_pop').on('click', function(){ tmOpen() });
 	$('.tm_back').on('click', tmClose);
-	$('html').on('click', '.tm_chip', function(){ tmChip($(this).parent(), $(this).attr('data-val')); tmPin() });
+	$('html').on('click', '.tm_chip', function(){
+		if ($(this).parent().hasClass('tm_multi')) { tmMulti($(this)); return }
+		tmChip($(this).parent(), $(this).attr('data-val')); tmPin()
+	});
 	$('html').on('click', '.tm_edit', function(){
 		var b = $(this);
 		tmOpen(b.closest('.tm_i').attr('data-id'), { name: b.attr('data-name'), surname: b.attr('data-surname'), phone: b.attr('data-phone'), pos: b.attr('data-pos'), branch: b.attr('data-branch'), lock: b.attr('data-lock') });
@@ -112,7 +126,7 @@ $(document).ready(function() {
 			url: '/team/get.php?save', type: 'POST', dataType: 'html',
 			data: {
 				id: btn.attr('data-id'), name: $('.tm_in_name').val(), surname: $('.tm_in_surname').val(), phone: $('.tm_in_phone').val(),
-				pos: $('.tm_in_pos .tm_chip_act').attr('data-val'), branch: $('.tm_in_branch .tm_chip_act').attr('data-val') || 0,
+				pos: $('.tm_in_pos .tm_chip_act').attr('data-val'), branch: tmBranches(),
 				code: $('.tm_in_code').val(), pass: $('.tm_in_pass').val(),
 			},
 			beforeSend: function(){ mess('Сақталуда..') },

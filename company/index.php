@@ -167,6 +167,7 @@
 					}
 					if ($bhas('print_width')) { $pw = (int)@$_POST['print_width']; $bset[] = "print_width = ".(in_array($pw, [58, 80]) ? "'$pw'" : 'NULL'); }
 					if ($bhas('kind') && isset($_POST['kind'])) $bset[] = "kind = '".((int)$_POST['kind'] == 2 ? 2 : 1)."'"; // 1 бренд (бір ғимарат), 2 бөлек орын
+					if ($bhas('price_type') && isset($_POST['price_type'])) $bset[] = "price_type = '".((int)$_POST['price_type'] == 1 ? 1 : 0)."'"; // 035: 0 бөлшек, 1 көтерме баға
 					if ($bhas('print_title')) { $ptl = mb_substr(trim(strip_tags((string)@$_POST['print_title'])), 0, 100); $bset[] = "print_title = ".($ptl === '' ? 'NULL' : "'".$e($ptl)."'"); }
 					if (!$err && $bset) db::query("update company_branch set ".implode(', ', $bset)." where id = '$bid' and company_id = '$cmp'");
 				}
@@ -416,6 +417,13 @@
 					<label class="cl_lbl"><?=bt::w('bt:Kind')?></label>
 					<select name="kind" class="cl_inp cmp_inp"><option value="1"<?=($bk == 1 ? ' selected' : '')?>><?=$h(bt::w('bt:Kind brand'))?></option><option value="2"<?=($bk == 2 ? ' selected' : '')?>><?=$h(bt::w('bt:Kind place'))?></option></select>
 					<div class="cl_small"><?=$h(bt::w('bt:kind_note'))?></div>
+				</div>
+				<? endif ?>
+				<? if ($bhas('price_type') && count($branches) > 1): $bpr = (int)$b['price_type'] == 1 ? 1 : 0; // 035: Оптом / Розница ?>
+				<div class="lc_row">
+					<label class="cl_lbl"><?=t::w('br:Price type', 'Баға түрі')?></label>
+					<select name="price_type" class="cl_inp cmp_inp"><option value="0"<?=($bpr == 0 ? ' selected' : '')?>><?=t::w('br:Retail price', 'Бөлшек баға (розница)')?></option><option value="1"<?=($bpr == 1 ? ' selected' : '')?>><?=t::w('br:Wholesale price', 'Көтерме баға (оптом)')?></option></select>
+					<div class="cl_small"><?=t::w('br:price_type_note', 'Кассада осы точканың кассирлері тауарды осы бағамен сатады. Көтерме бағасы жоқ тауар бөлшек бағамен сатылады. Кассирлерді точкаға «Қызметкерлер» бетінде бекітесіз.')?></div>
 				</div>
 				<? endif ?>
 				<? if ($bhas('pay_types')): ?>
