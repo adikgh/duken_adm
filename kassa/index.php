@@ -232,7 +232,7 @@
 			<div class="k_tw"><table class="k_t" data-k="by_<?=$kg?>">
 				<thead><tr><th><?=$kgn?></th><th class="k_r"><?=t::w('Receipts', 'Чек')?></th><th class="k_r"><?=t::w('Sales', 'Сатылым')?></th><th class="k_r"><?=t::w('Returns', 'Қайтару')?></th><th class="k_r"><?=t::w('Net', 'Таза түсім')?></th><th class="k_r"><?=t::w('Average check', 'Орташа чек')?></th><th class="k_r"><?=t::w('Cash to drawer', 'Кассаға қолма-қол')?></th></tr></thead>
 				<tbody>
-				<? foreach ($kc[$kg] as $gk => $gr): ?>
+				<? foreach ($kc[$kg] as $gk => $gr): if (!$gr['n'] && !$gr['r_n'] && !$gr['in'] && !$gr['out'] && !$gr['dp_cash'] && !$gr['dp_qr'] && !$gr['dp_tr']) continue; ?>
 					<tr data-id="<?=(int)$gk?>">
 						<td><b><?=htmlspecialchars(isset($kgl[$gk]) ? $kgl[$gk] : ($gk ? '#'.$gk : '—'))?></b></td>
 						<td class="k_r"><?=$gr['n']?></td>
@@ -255,7 +255,7 @@
 				<? if ($kz['n']): $kz_ok = !$kz['part'] && $kz['sum'] == kas::drawer($ka); ?><div class="st_card_hs"><?=t::w('Closed shifts (Z)', 'Жабылған сменалар (Z)')?>: <?=$kz['n']?><? if (!$kz['part']): ?> · <span class="<?=$kz_ok ? 'k_pos' : 'k_neg'?>"><?=$kz_ok ? t::w('matches the report', 'есеппен сәйкес') : t::w('difference', 'айырма').' '.$km($kz['sum'] - kas::drawer($ka))?></span><? endif ?></div><? endif ?>
 			</div>
 			<div class="k_tw"><table class="k_t ksh_tb">
-				<thead><tr><th>№ / Z</th><th><?=t::w('Cashier', 'Кассир')?></th><th><?=t::w('Opened — closed', 'Ашылды — жабылды')?></th><th class="k_r"><?=t::w('Opening cash', 'Бастапқы')?></th><th class="k_r"><?=t::w('Cash sales', 'Қолма-қол сатылым')?></th><th class="k_r"><?=t::w('In / out', 'Енгізу / алу')?></th><th class="k_r"><?=t::w('Expected', 'Болуы тиіс')?></th><th class="k_r"><?=t::w('Counted', 'Санап тапсырылды')?></th><th class="k_r"><?=t::w('Difference', 'Айырма')?></th></tr></thead>
+				<thead><tr><th>№ / Z</th><th><?=t::w('Cashier', 'Кассир')?></th><th><?=t::w('Opened — closed', 'Ашылды — жабылды')?></th><th class="k_r"><?=t::w('Kassa shift opening', 'Бастапқы')?></th><th class="k_r"><?=t::w('Cash sales', 'Қолма-қол сатылым')?></th><th class="k_r"><?=t::w('In / out', 'Енгізу / алу')?></th><th class="k_r"><?=t::w('Expected', 'Болуы тиіс')?></th><th class="k_r"><?=t::w('Counted', 'Санап тапсырылды')?></th><th class="k_r"><?=t::w('Difference', 'Айырма')?></th></tr></thead>
 				<tbody>
 				<? foreach ($ksh as $ksi => $kr): $khide = $ksi >= 8 ? ' class="k_hide"' : ''; $kopen = $kr['status'] == 'open'; $kdf = $kr['diff'] === null ? null : (int)$kr['diff']; $kcu = fun::user($kr['user_id']); ?>
 					<tr data-shift="<?=(int)$kr['id']?>"<?=$khide?>>
