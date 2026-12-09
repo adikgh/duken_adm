@@ -8,13 +8,13 @@
 	header('Content-Type: application/json; charset=utf-8');
 	$out = function ($a) { echo json_encode($a, JSON_UNESCAPED_UNICODE); exit(); };
 
-	if (!$user_id || @$user_right['positions_id'] == 3) $out(['ok' => 0, 'err' => 'auth', 'msg' => 'Кіру рұқсаты жоқ']);
+	if (!$user_id || @$user_right['positions_id'] == 3) $out(['ok' => 0, 'err' => 'auth', 'msg' => t::w('k:Кіру рұқсаты жоқ', 'Кіру рұқсаты жоқ')]);
 	$cmp = (int)$company;
 	$kind = (string)@$_REQUEST['kind'];
 	if (!isset(cfile::$kinds[$kind])) $out(['ok' => 0, 'err' => 'kind']);
 
 	if (isset($_GET['ticket'])) {
-		if (!cfile::drive_on()) $out(['ok' => 0, 'err' => 'off', 'msg' => 'Google Drive қосылмаған']);
+		if (!cfile::drive_on()) $out(['ok' => 0, 'err' => 'off', 'msg' => t::w('k:Google Drive қосылмаған', 'Google Drive қосылмаған')]);
 		$t = cfile::upload_ticket($kind, $cmp);
 		if (!$t) $out(['ok' => 0, 'err' => 'drive', 'msg' => cfile::$err]);
 		$out(['ok' => 1] + $t);

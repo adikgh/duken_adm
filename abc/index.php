@@ -263,7 +263,7 @@
 			<div class="st_kpi st_kpi_main">
 				<div class="st_kpi_h"><i class="fal fa-wallet"></i><?=abc_h('Revenue')?></div>
 				<div class="st_kpi_v"><?=abc_money($tot['rev'])?></div>
-				<div class="st_kpi_s"><?=abc_h('at menu prices, without discounts')?><?=$ret_sum ? ' · Қайтару шегерілді: '.abc_money($ret_sum) : ''?></div>
+				<div class="st_kpi_s"><?=abc_h('at menu prices, without discounts')?><?=$ret_sum ? t::w('k: · Қайтару шегерілді: ', ' · Қайтару шегерілді: ').abc_money($ret_sum) : ''?></div>
 			</div>
 			<div class="st_kpi">
 				<div class="st_kpi_h"><i class="fal fa-calculator"></i><?=abc_h('Food cost')?></div>

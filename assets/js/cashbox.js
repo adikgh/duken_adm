@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -72,7 +73,7 @@ $(document).ready(function() {
             }),
             success: function(data){ 
                if (data == 'yes') location.reload();
-               else if (data == 0) mess('Товар уже не осталось');
+               else if (data == 0) mess(tw("k:Товар уже не осталось", 'Товар уже не осталось'));
                else console.log(data);
             },
             beforeSend: function(){ },
@@ -382,7 +383,7 @@ $(document).ready(function() {
          }),
          success: function(data){
             if (data == 'yes')  location.href = '/cashbox/';  //location.reload();
-            else if (data == 0) mess('Вам необходимо заполнить все поля')
+            else if (data == 0) mess(tw("k:Вам необходимо заполнить все поля", 'Вам необходимо заполнить все поля'))
             console.log(data);
          },
          beforeSend: function(){ },
@@ -429,7 +430,7 @@ $(document).ready(function() {
 	$('.product_add').on('click', function() {
 		if ($('.pr_article').attr('data-sel') != 1) {
 			// if ($('.pr_name').attr('data-sel') != 1) mess('Введите свой данный')
-			if ($('.pr_article').attr('data-sel') != 1) mess('Введите свой данный')
+			if ($('.pr_article').attr('data-sel') != 1) mess(tw("k:Введите свой данный", 'Введите свой данный'))
 		} else {
 			$.ajax({
 				url: "/cashbox/get.php?product_add",
@@ -445,11 +446,11 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') {
-						mess('Успешно')
+						mess(tw("k:Успешно", 'Успешно'))
 						setTimeout(function() { location.reload(); }, 500);
-					} else mess('Ошибка'); console.log(data);
+					} else mess(tw("k:Ошибка", 'Ошибка')); console.log(data);
 				},
-				beforeSend: function(){ mess('Отправка..') },
+				beforeSend: function(){ mess(tw("k:Отправка..", 'Отправка..')) },
 				error: function(data){ }
 			})
 		}

@@ -7,7 +7,7 @@
 
          <div class="form_c">
             <div class="form_im form_sel">
-               <div class="form_span">Склады:</div>
+               <div class="form_span"><?=t::h('k:Склады:', 'Склады:')?></div>
                <i class="fal fa-warehouse-alt form_icon"></i>
                <div class="form_im_txt sel_clc viewu_warehouses" data-val="<?=$pitem_d['warehouses_id']?>"><?=(product::pr_warehouses($pitem_d['warehouses_id']))['name']?></div>
                <i class="fal fa-caret-down form_icon_sel"></i>
@@ -19,12 +19,12 @@
                </div>
             </div>
             <div class="form_im">
-               <div class="form_span">Количество:</div>
+               <div class="form_span"><?=t::h('k:Количество:', 'Количество:')?></div>
                <i class="fal fa-hashtag form_icon"></i>
                <input type="tel" class="form_im_txt fr_number viewu_quantity" placeholder="0" data-lenght="1" value="<?=$pitem_d['quantity']?>" />
             </div>
             <div class="form_im">
-               <div class="form_span">Комментарий:</div>
+               <div class="form_span"><?=t::h('k:Комментарий:', 'Комментарий:')?></div>
                <i class="fal fa-text form_icon"></i>
                <input type="text" class="form_im_txt viewu_comment" placeholder="" data-lenght="1" value="<?=$pitem_d['comment']?>" />
             </div>
@@ -32,7 +32,7 @@
 
          <div class="form_c">
             <div class="form_im">
-               <div class="btn view_upd" data-id="<?=$id?>"><span>Обновить</span></div>
+               <div class="btn view_upd" data-id="<?=$id?>"><span><?=t::h('k:Обновить', 'Обновить')?></span></div>
             </div>
          </div>
 

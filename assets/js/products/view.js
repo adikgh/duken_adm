@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -12,7 +13,7 @@ $(document).ready(function() {
 	})
 	$('.view_add').on('click', function() {
 		if ($('.views_quantity').attr('data-sel') != 1) {
-			if ($('.views_quantity').attr('data-sel') != 1) mess('Введите свой данный')
+			if ($('.views_quantity').attr('data-sel') != 1) mess(tw("k:Введите свой данный", 'Введите свой данный'))
 		} else {
 			$.ajax({
 				url: "/products/item/view/get.php?view_add",
@@ -27,12 +28,12 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') {
-						mess('Успешно')
+						mess(tw("k:Успешно", 'Успешно'))
 						setTimeout(function() { location.reload(); }, 500);
-					} else mess('Ошибка!'); console.log(data);
+					} else mess(tw("k:Ошибка!", 'Ошибка!')); console.log(data);
 				},
-				beforeSend: function(){ mess('Отправка..') },
-				error: function(data){ mess('Ошибка..') }
+				beforeSend: function(){ mess(tw("k:Отправка..", 'Отправка..')) },
+				error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
 			})
 		}
 	})
@@ -47,12 +48,12 @@ $(document).ready(function() {
 			data: ({ id: btn.attr('data-id'), }),
 			success: function(data){
 				if (data == 'yes') {
-					mess('Успешно')
+					mess(tw("k:Успешно", 'Успешно'))
 					setTimeout(function() { location.reload(); }, 500);
-				} else mess('Ошибка!'); console.log(data);
+				} else mess(tw("k:Ошибка!", 'Ошибка!')); console.log(data);
 			},
-			beforeSend: function(){ mess('Отправка..') },
-			error: function(data){ mess('Ошибка..') }
+			beforeSend: function(){ mess(tw("k:Отправка..", 'Отправка..')) },
+			error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
 		})
 	})
 
@@ -70,7 +71,7 @@ $(document).ready(function() {
 					id: btn.parent().data('id'),
 				}),
 				success: function(data){
-					if (data == 'yes') mess('Успешно')
+					if (data == 'yes') mess(tw("k:Успешно", 'Успешно'))
 					else console.log(data);
 				},
 				beforeSend: function(){ },
@@ -106,7 +107,7 @@ $(document).ready(function() {
 	})	
 	$('html').on('click', '.view_upd', function() {
 		if ($('.viewu_quantity').val().length >= $('.viewu_quantity').data('length')) {
-			if ($('.viewu_quantity').val().length >= $('.viewu_quantity').data('length')) mess('Введите свой данный')
+			if ($('.viewu_quantity').val().length >= $('.viewu_quantity').data('length')) mess(tw("k:Введите свой данный", 'Введите свой данный'))
 		} else {
 			$.ajax({
 				url: "/products/item/view/get.php?pitem_upd",
@@ -120,12 +121,12 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') {
-						mess('Успешно')
+						mess(tw("k:Успешно", 'Успешно'))
 						setTimeout(function() { location.reload(); }, 500);
-					} else mess('Ошибка!'); console.log(data);
+					} else mess(tw("k:Ошибка!", 'Ошибка!')); console.log(data);
 				},
-				beforeSend: function(){ mess('Отправка..') },
-				error: function(data){ mess('Ошибка..') }
+				beforeSend: function(){ mess(tw("k:Отправка..", 'Отправка..')) },
+				error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
 			})
 		}
 	})

@@ -1,9 +1,10 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // Кэшбэк және сыйлық беттері. Тыңдаушылар document-те: admin AJAX блокты ауыстырса да жұмыс істейді
 (function () {
 	if (window.lc_js) return; window.lc_js = 1
 
 	// Қазақша реттік жұрнақ: 5-ші, 6-шы, 10-шы, 20-шы
-	var ord = function (n) { n = parseInt(n) || 0; if (n <= 0 || n % 100 == 0) return '-ші'; var d = n % 10
+	var ord = function (n) { n = parseInt(n) || 0; if ((window.ui_lang || 'kz') != 'kz') return ''; if (n <= 0 || n % 100 == 0) return '-ші'; var d = n % 10
 		if (d) return (d == 6 || d == 9) ? '-шы' : '-ші'; return [5, 7, 8].indexOf((n % 100) / 10) >= 0 ? '-ші' : '-шы' }
 
 	document.addEventListener('change', function (e) {
@@ -12,7 +13,7 @@
 		if (t.closest('.lc_sw') && t.type == 'checkbox') {
 			var box = t.closest('.lc_tg')
 			box.classList.toggle('lc_off', !t.checked)
-			var tx = t.closest('.lc_sw').querySelector('.lc_sw_t'); if (tx) tx.textContent = t.checked ? 'Қосулы' : 'Өшірулі'
+			var tx = t.closest('.lc_sw').querySelector('.lc_sw_t'); if (tx) tx.textContent = t.checked ? tw("k:Қосулы", 'Қосулы') : tw("k:Өшірулі", 'Өшірулі')
 			return
 		}
 		// Тағам таңдалса — саны ашылады, жеңілдік жабылады

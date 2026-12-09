@@ -29,26 +29,26 @@
                      <div class="uc_uin_other"><?=product::product_article($product_d['id'])?></div>
                      <div class="uc_uin_other"><?=product::product_warehouses($product_d['id'])?></div>
                      <div class="uc_uin_other"><?=product::product_price($product_d['id'])?></div>
-                     <div class="uc_uin_other " product_quantity_add_pop data-id="<?=$product_d['id']?>"><?=product::product_quantity($product_d['id'])?> шт</div>
+                     <div class="uc_uin_other " product_quantity_add_pop data-id="<?=$product_d['id']?>"><?=product::product_quantity($product_d['id'])?> <?=t::h('k:шт', 'шт')?></div>
                   </div>
                   <div class="uc_uib">
                      <div class="uc_uibo"><i class="fal fa-ellipsis-v"></i></div>
                      <div class="menu_c uc_uibs">
                         <a class="menu_ci" target="_blank" href="/products/item/?id=<?=$product_d['id']?>">
                            <div class="menu_cin"><i class="fal fa-external-link"></i></div>
-                           <div class="menu_cih">Открыть товар</div>
+                           <div class="menu_cih"><?=t::h('k:Открыть товар', 'Открыть товар')?></div>
                         </a>
                         <div class="menu_ci product2_add_pop" data-id="<?=$product_d['id']?>">
                            <div class="menu_cin"><i class="fal fa-clone"></i></div>
-                           <div class="menu_cih">Дублировать товар</div>
+                           <div class="menu_cih"><?=t::h('k:Дублировать товар', 'Дублировать товар')?></div>
                         </div>
                         <!-- <div class="menu_ci " data-id="<?=$product_d['id']?>">
                            <div class="menu_cin"><i class="fal fa-archive"></i></div>
-                           <div class="menu_cih">Архивировать товар</div>
+                           <div class="menu_cih"><?=t::h('k:Архивировать товар', 'Архивировать товар')?></div>
                         </div> -->
                         <div class="menu_ci uc_uib_del pr_btn_delete" data-title2="Удалить товар" data-id="<?=$product_d['id']?>">
                            <div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-                           <div class="menu_cih">Удалить товар</div>
+                           <div class="menu_cih"><?=t::h('k:Удалить товар', 'Удалить товар')?></div>
                         </div>
                      </div>
                   </div>
@@ -88,26 +88,26 @@
                      <div class="uc_uin_other"><?=product::product_article($pr_d['id'])?></div>
                      <div class="uc_uin_other"><?=product::product_warehouses($pr_d['id'])?></div>
                      <div class="uc_uin_other"><?=product::product_price($pr_d['id'])?></div>
-                     <div class="uc_uin_other " product_quantity_add_pop data-id="<?=$pr_d['id']?>"><?=product::product_quantity($pr_d['id'])?> шт</div>
+                     <div class="uc_uin_other " product_quantity_add_pop data-id="<?=$pr_d['id']?>"><?=product::product_quantity($pr_d['id'])?> <?=t::h('k:шт', 'шт')?></div>
                   </div>
                   <div class="uc_uib">
                      <div class="uc_uibo"><i class="fal fa-ellipsis-v"></i></div>
                      <div class="menu_c uc_uibs">
                         <a class="menu_ci" target="_blank" href="/products/item/?id=<?=$pr_d['id']?>">
                            <div class="menu_cin"><i class="fal fa-external-link"></i></div>
-                           <div class="menu_cih">Открыть товар</div>
+                           <div class="menu_cih"><?=t::h('k:Открыть товар', 'Открыть товар')?></div>
                         </a>
                         <div class="menu_ci product2_add_pop" data-id="<?=$pr_d['id']?>">
                            <div class="menu_cin"><i class="fal fa-clone"></i></div>
-                           <div class="menu_cih">Дублировать товар</div>
+                           <div class="menu_cih"><?=t::h('k:Дублировать товар', 'Дублировать товар')?></div>
                         </div>
                         <!-- <div class="menu_ci " data-id="<?=$pr_d['id']?>">
                            <div class="menu_cin"><i class="fal fa-archive"></i></div>
-                           <div class="menu_cih">Архивировать товар</div>
+                           <div class="menu_cih"><?=t::h('k:Архивировать товар', 'Архивировать товар')?></div>
                         </div> -->
                         <div class="menu_ci uc_uib_del pr_btn_delete" data-title2="Удалить товар" data-id="<?=$pr_d['id']?>">
                            <div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-                           <div class="menu_cih">Удалить товар</div>
+                           <div class="menu_cih"><?=t::h('k:Удалить товар', 'Удалить товар')?></div>
                         </div>
                      </div>
                   </div>

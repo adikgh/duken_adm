@@ -54,18 +54,18 @@
 			<div class="uc_u">
 				<div class="uc_us">
                <div class="form_im uc_usn">
-                  <input type="text" placeholder="Поиск" class="product_item_search">
+                  <input type="text" placeholder="<?=t::h('k:Поиск', 'Поиск')?>" class="product_item_search">
                   <i class="fal fa-search form_icon"></i>
                </div>
 				</div>
 				<div class="uc_uh">
 					<div class="uc_uh2">
 						<div class="uc_uh_number">#</div>
-						<div class="uc_uh_name">Наименование</div>
-						<div class="uc_uh_other">Цвет и размер</div>
-						<div class="uc_uh_other">Склад</div>
-						<div class="uc_uh_other">Цена продажи</div>
-						<div class="uc_uh_other">Количество</div>
+						<div class="uc_uh_name"><?=t::h('k:Наименование', 'Наименование')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Цвет и размер', 'Цвет и размер')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Склад', 'Склад')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Цена продажи', 'Цена продажи')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Количество', 'Количество')?></div>
 					</div>
 					<div class="uc_uh_cn"></div>
 				</div>
@@ -96,10 +96,10 @@
 								<div class="uc_uin_other"><?=product::product_warehouses($pr_d['id'])?></div>
 								<!-- <div class="uc_uin_other">
 									<? if ($item_d['price']): ?> <div class="fr_price"><?=$item_d['price']?></div>
-									<? else: ?> <m>Цена не указана</m> <? endif ?>
+									<? else: ?> <m><?=t::h('k:Цена не указана', 'Цена не указана')?></m> <? endif ?>
 								</div> -->
 								<div class="uc_uin_other"><input type="tel" class="uc_uin_calc_q fr_price item_upd_pr" data-id="<?=$item_d['id']?>" value="<?=$item_d['price']?>" data-lenght="1" /></div>
-								<!-- <div class="uc_uin_other " product_quantity_add_pop data-id="<?=$pr_d['id']?>"><?=product::product_quantity($pr_d['id'])?> шт</div> -->
+								<!-- <div class="uc_uin_other " product_quantity_add_pop data-id="<?=$pr_d['id']?>"><?=product::product_quantity($pr_d['id'])?> <?=t::h('k:шт', 'шт')?></div> -->
 								<? if ($view_d): ?> <div class="uc_uin_other"><input type="tel" class="uc_uin_calc_q fr_number3 view_updq_qn" data-id="<?=$view_d['id']?>" value="<?=$view_d['quantity']?>" data-lenght="1" /></div>
 								<? else: ?> <div class="uc_uin_other pitem_updq_pop cursor_p fr_number3" data-id="<?=$item_id?>"><?=product::pr_item_quantity($item_id)?></div> <? endif ?>
 							</div>
@@ -108,27 +108,27 @@
 								<div class="menu_c uc_uibs">
 									<a class="menu_ci" target="_blank" href="/products/item/?id=<?=$pr_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-external-link"></i></div>
-										<div class="menu_cih">Открыть товар</div>
+										<div class="menu_cih"><?=t::h('k:Открыть товар', 'Открыть товар')?></div>
 									</a>
 									<a class="menu_ci" target="_blank" href="/barcode/?code=<?=$item_d['barcode']?>&price=<?=$item_d['price']?>&name=<?=$pr_d['name_ru']?>">
 										<div class="menu_cin"><i class="fal fa-print"></i></div>
-										<div class="menu_cih">Печатать штрих код</div>
+										<div class="menu_cih"><?=t::h('k:Печатать штрих код', 'Печатать штрих код')?></div>
 									</a>
 									<div class="menu_ci product2_add_pop" data-id="<?=$pr_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-clone"></i></div>
-										<div class="menu_cih">Дублировать товар</div>
+										<div class="menu_cih"><?=t::h('k:Дублировать товар', 'Дублировать товар')?></div>
 									</div>
 									<!-- <div class="menu_ci " data-id="<?=$pr_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-handshake"></i></div>
-										<div class="menu_cih">Выставить на продажу</div>
+										<div class="menu_cih"><?=t::h('k:Выставить на продажу', 'Выставить на продажу')?></div>
 									</div> -->
 									<!-- <div class="menu_ci " data-id="<?=$pr_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-archive"></i></div>
-										<div class="menu_cih">Архивировать товар</div>
+										<div class="menu_cih"><?=t::h('k:Архивировать товар', 'Архивировать товар')?></div>
 									</div> -->
 									<div class="menu_ci uc_uib_del pitem_btn_delete" data-title2="Удалить товар" data-id="<?=$pr_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-										<div class="menu_cih">Удалить товар</div>
+										<div class="menu_cih"><?=t::h('k:Удалить товар', 'Удалить товар')?></div>
 									</div>
 								</div>
 							</div>
@@ -159,7 +159,7 @@
 			<? endif ?>
 
 		<? else: ?>
-			<div class="ds_nr"><i class="fal fa-ghost"></i><p>НЕТ</p></div>
+			<div class="ds_nr"><i class="fal fa-ghost"></i><p><?=t::h('k:НЕТ', 'НЕТ')?></p></div>
 		<? endif ?>
 
 	</div>

@@ -9,7 +9,7 @@
 
 		<? include "aheader.php"; ?>
 
-		<div class="ds_nr"><i class="fal fa-ghost"></i><p>В разработке</p></div>
+		<div class="ds_nr"><i class="fal fa-ghost"></i><p><?=t::h('k:В разработке', 'В разработке')?></p></div>
 
 	</div>
 

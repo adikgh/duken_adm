@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -35,7 +36,7 @@ $(document).ready(function() {
 	$('.fr_price').mask('# ##0 ₸', {reverse: true});
 	$('.fr_number').mask('# ##0', {reverse: true});
 	$('.fr_number2').mask('#0', {reverse: true});
-	$('.fr_number3').mask('# ##0 шт', {reverse: true});
+	$('.fr_number3').mask(tw("k:# ##0 шт", '# ##0 шт'), {reverse: true});
 	
 
 	// input

@@ -72,11 +72,11 @@
 		$error = $success = '';
 		$datetime = date('Ymd-His', time());
 
-		if (!isset($_FILES['file'])) $error = 'Файлды жүктей алмады';
+		if (!isset($_FILES['file'])) $error = t::w('k:Файлды жүктей алмады', 'Файлды жүктей алмады');
 		else {
 			$file = $_FILES['file'];
-			if (!empty($file['error']) || empty($file['tmp_name'])) $error = 'Файлды жүктей алмады';
-			elseif ($file['tmp_name'] == 'none' || !is_uploaded_file($file['tmp_name'])) $error = 'Файлды жүктей алмады';
+			if (!empty($file['error']) || empty($file['tmp_name'])) $error = t::w('k:Файлды жүктей алмады', 'Файлды жүктей алмады');
+			elseif ($file['tmp_name'] == 'none' || !is_uploaded_file($file['tmp_name'])) $error = t::w('k:Файлды жүктей алмады', 'Файлды жүктей алмады');
 			else {
 				$pattern = "[^a-zа-яё0-9,~!@#%^-_\$\?\(\)\{\}\[\]\.]";
 				$name = mb_eregi_replace($pattern, '-', $file['name']);
@@ -84,12 +84,12 @@
 				$parts = pathinfo($name);
 				$name = $datetime.'-'.$name;
 
-				if (empty($name) || empty($parts['extension'])) $error = 'Файлды жүктей алмады';
-				elseif (!empty($allow) && !in_array(strtolower($parts['extension']), $allow)) $error = 'Файлды жүктей алмады';
-				elseif (!empty($deny) && in_array(strtolower($parts['extension']), $deny)) $error = 'Файлды жүктей алмады';
+				if (empty($name) || empty($parts['extension'])) $error = t::w('k:Файлды жүктей алмады', 'Файлды жүктей алмады');
+				elseif (!empty($allow) && !in_array(strtolower($parts['extension']), $allow)) $error = t::w('k:Файлды жүктей алмады', 'Файлды жүктей алмады');
+				elseif (!empty($deny) && in_array(strtolower($parts['extension']), $deny)) $error = t::w('k:Файлды жүктей алмады', 'Файлды жүктей алмады');
 				else {
-					if (move_uploaded_file($file['tmp_name'], $path . $name)) $success = '<p style="color: green">Файл «' . $name . '» успешно загружен.</p>';
-					else $error = 'Файлды жүктей алмады';
+					if (move_uploaded_file($file['tmp_name'], $path . $name)) $success = t::w('k:<p style="color: green">Файл «', '<p style="color: green">Файл «') . $name . t::w('k:» успешно загружен.</p>', '» успешно загружен.</p>');
+					else $error = t::w('k:Файлды жүктей алмады', 'Файлды жүктей алмады');
 				}
 			}
 		}
@@ -117,14 +117,14 @@
 		$art = fun::has_col('product', 'article') ? bc::art(@$_POST['article']) : '';
 		$bcode = trim((string)@$_POST['barcode']);
 		if ($bcode !== '') {
-			if (!bc::ok() || bc::clean($bcode) === '') exit('bc:Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба');
-			if ($o = bc::owner($company, $bcode)) exit('bc:Бұл штрихкод «'.$o['name'].'» тауарында бар');
+			if (!bc::ok() || bc::clean($bcode) === '') exit('bc:'.t::w('k:Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба', 'Штрихкод дұрыс емес: тек әріп пен сан, ең көбі 64 таңба'));
+			if ($o = bc::owner($company, $bcode)) exit('bc:'.t::w('k:Бұл штрихкод «', 'Бұл штрихкод «').$o['name'].t::w('k:» тауарында бар', '» тауарында бар'));
 		}
 		// точка бойынша мәзір қосулы болса, жаңа тағамның точкасы міндетті
 		$pbr_id = 0;
 		if (pbr::load($company)) { $pbr_id = (int)@$_POST['branch']; if (!pbr::ok($pbr_id)) exit('branch'); }
 		// тариф лимиті: тағам саны (config/plan.php, жабу қосулы болса)
-		if (class_exists('plan', false) && plan::lim_full('dish', (int)mysqli_fetch_row(db::query("select count(*) from product where company_id = '".(int)$company."' and coalesce(arh, 0) = 0"))[0])) exit('limit:Тариф лимиті: '.plan::lim('dish').' тағам. Тарифті ауыстырыңыз');
+		if (class_exists('plan', false) && plan::lim_full('dish', (int)mysqli_fetch_row(db::query("select count(*) from product where company_id = '".(int)$company."' and coalesce(arh, 0) = 0"))[0])) exit('limit:'.t::w('k:Тариф лимиті: ', 'Тариф лимиті: ').plan::lim('dish').t::w('k: тағам. Тарифті ауыстырыңыз', ' тағам. Тарифті ауыстырыңыз'));
 		
 		$id = (mysqli_fetch_assoc(db::query("SELECT max(id) FROM `product`")))['max(id)'] + 1;
 		$ins = db::query("INSERT INTO `product`(`id`, `company_id`) VALUES ('$id', '$company')");

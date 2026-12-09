@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 $(document).ready(function() {
 
 	
@@ -158,7 +159,7 @@ $(document).ready(function() {
 		phone = $('.phone')
 		password = $('.password')
 
-		if (n_name.attr('data-sel') != 1 || surname.attr('data-sel') != 1 || age.attr('data-sel') != 1 || mail.attr('data-sel') != 1 || phone.attr('data-sel') != 1 || password.attr('data-sel') != 1) mess('Форманы толтырыңыз')
+		if (n_name.attr('data-sel') != 1 || surname.attr('data-sel') != 1 || age.attr('data-sel') != 1 || mail.attr('data-sel') != 1 || phone.attr('data-sel') != 1 || password.attr('data-sel') != 1) mess(tw("k:Форманы толтырыңыз", 'Форманы толтырыңыз'))
 		else {
 			$.ajax({
 				url: "/user/get.php?ubd_acc",
@@ -175,7 +176,7 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') {
-						mess('Сақталды')
+						mess(tw("k:Сақталды", 'Сақталды'))
 					} else {console.log(data)}
 					console.log(data);
 				},
@@ -254,12 +255,12 @@ $(document).ready(function() {
 				data: ({ cours_id: btn.attr('data-id') }),
 				success: function(data){ 
                if (data=='yes') {
-                  mess('Сақтаулыға сақталынды')
+                  mess(tw("k:Сақтаулыға сақталынды", 'Сақтаулыға сақталынды'))
                   btn.children('.btn').children('i').addClass('fas')
                }
             },
 				beforeSend: function(){ },
-				error: function(data){ mess('Ошибка..') }
+				error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
 			})
 		} else {
          btn.removeClass('bq3_ci_book_act')
@@ -270,7 +271,7 @@ $(document).ready(function() {
 				dataType: "html",
 				data: ({ cours_id: btn.attr('data-id') }),
 				success: function(data){ 
-               mess('Сақтаулыдан алып тасталынды')
+               mess(tw("k:Сақтаулыдан алып тасталынды", 'Сақтаулыдан алып тасталынды'))
                if (data=='yes') {if (btn.hasClass('bq3_ci_book_act2')==true) btn.parent().remove()}
                if (data=='none') { 
                   $('.bookmark_nn').removeClass('dsp_n')
@@ -279,7 +280,7 @@ $(document).ready(function() {
                console.log(data);
             },
 				beforeSend: function(){ },
-				error: function(data){ mess('Ошибка..') }
+				error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
 			})
 
 		}
@@ -309,12 +310,12 @@ $(document).ready(function() {
 			if ($(this).hasClass('answer') == true) {
 				$(this).addClass('form_radio_true');
 				var answer = 1;
-				mess('Сіздің жауабыңыз дұрыс');
+				mess(tw("k:Сіздің жауабыңыз дұрыс", 'Сіздің жауабыңыз дұрыс'));
 			} else {
 				$(this).addClass('form_radio_false');
 				$(this).siblings('.answer').addClass('form_radio_true');
 				var answer = 0;
-				mess('Сіздің жауабыңыз қате, талқылауды қараңыз');
+				mess(tw("k:Сіздің жауабыңыз қате, талқылауды қараңыз", 'Сіздің жауабыңыз қате, талқылауды қараңыз'));
 			}
 
 			$.ajax({
@@ -378,7 +379,7 @@ $(document).ready(function() {
 				beforeSend: function(){ },
 				error: function(data){ }
 			})
-		} else { mess('Жазуды ұмыттыңыз') }
+		} else { mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз')) }
 	})
 
 
@@ -404,7 +405,7 @@ $(document).ready(function() {
 				beforeSend: function(){ },
 				error: function(data){ }
 			})
-		} else { mess('Жазуды ұмыттыңыз') }
+		} else { mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз')) }
 	})
 
 
@@ -432,7 +433,7 @@ $(document).ready(function() {
 				beforeSend: function(){ },
 				error: function(data){ }
 			})
-		} else { mess('Жазуды ұмыттыңыз') }
+		} else { mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз')) }
 	})
 
 
@@ -442,7 +443,7 @@ $(document).ready(function() {
 		btn = $(this)
 		txt = $('.inp_form')
 
-		if (txt.val() == '') mess('Жазуды ұмыттыңыз')
+		if (txt.val() == '') mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз'))
 		else {
 			$.ajax({
 				url: "/user/cours/masterclass/get.php?add_review",
@@ -498,7 +499,7 @@ $(document).ready(function() {
 	})
 	$('.btn_review_answer').on('click', function() {
 		btn = $(this); txt = $('.inp_form2');
-		if (txt.val() == '') mess('Жазуды ұмыттыңыз')
+		if (txt.val() == '') mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз'))
 		else {
 			$.ajax({
 				url: "/user/cours/masterclass/get.php?add_review_answer",
@@ -546,7 +547,7 @@ $(document).ready(function() {
 		san2 = 0
 		$(this).siblings('.lsb_icm').children('.form_im').each(function () { 
 			if ($(this).attr('data-sel') == 0) { 
-				mess('Тест толық орындаңыз')
+				mess(tw("k:Тест толық орындаңыз", 'Тест толық орындаңыз'))
 				$(this).children('.rad2').addClass('form_radio_false')
 			} else san2++
 		})
@@ -632,7 +633,7 @@ $(document).ready(function() {
 		btn = $(this)
 		txt = $('.inp_form')
 
-		if (txt.val() == '') mess('Жазуды ұмыттыңыз')
+		if (txt.val() == '') mess(tw("k:Жазуды ұмыттыңыз", 'Жазуды ұмыттыңыз'))
 		else {
 			$.ajax({
 				url: "/user/chat/get.php?add_chat_item",
@@ -750,7 +751,7 @@ $(document).ready(function() {
 				success: function(data){
 					// mess(data); console.log(data);
 					btn.parent().attr('data-quantity', quantity)
-					btn.siblings('.uc_uin_calc_q').val(quantity + ' шт')
+					btn.siblings('.uc_uin_calc_q').val(quantity + tw("k: шт", ' шт'))
 					btn.parents('.carts_iz_calc').siblings('.carts_iz').children('.item_price').children('span').html(quantity * price)
 				},
 				beforeSend: function(){ },
@@ -773,7 +774,7 @@ $(document).ready(function() {
 				data: ({ id: btn.parent().attr('data-id'), }),
 				success: function(data){
 					btn.parent().attr('data-quantity', quantity)
-					btn.siblings('.uc_uin_calc_q').val((quantity) + ' шт')
+					btn.siblings('.uc_uin_calc_q').val((quantity) + tw("k: шт", ' шт'))
 					btn.parents('.carts_iz_calc').siblings('.carts_iz').children('.item_price').children('span').html(quantity * price)
 					// mess(data); console.log(data);
 				},
@@ -885,7 +886,7 @@ $(document).ready(function() {
 	$('.orderSend').on('click', function() {
 		var name = $(this).parent().siblings().children('.name')
 		var phone = $(this).parent().siblings().children('.phone')
-		if (name.attr('data-pr') != 1 || phone.attr('data-pr') != 1) { mess('Введите свой данный') }
+		if (name.attr('data-pr') != 1 || phone.attr('data-pr') != 1) { mess(tw("k:Введите свой данный", 'Введите свой данный')) }
 		else {
 			$.ajax({
 				url: "/send/?mess",
@@ -893,11 +894,11 @@ $(document).ready(function() {
 				dataType: "html",
 				data: ({name: name.val(), phone: phone.val()}),
 				success: function(data){
-					if (data == 'yes') mess('Сәтті жіберілді')
-					else mess('Қайта кіріңіз')
+					if (data == 'yes') mess(tw("k:Сәтті жіберілді", 'Сәтті жіберілді'))
+					else mess(tw("k:Қайта кіріңіз", 'Қайта кіріңіз'))
 				},
-				beforeSend: function(){ mess('Отправка..') },
-				error: function(data){ mess('Ошибка..') }
+				beforeSend: function(){ mess(tw("k:Отправка..", 'Отправка..')) },
+				error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
 			})
 		}
 	})
@@ -907,7 +908,7 @@ $(document).ready(function() {
 	$('.orderSend2').on('click', function() {
 		var name = $(this).parent().siblings().children('.name')
 		var phone = $(this).parent().siblings().children('.phone')
-		if (name.attr('data-sel') != 1 || phone.attr('data-sel') != 1) mess('Форманы толтырыңыз')
+		if (name.attr('data-sel') != 1 || phone.attr('data-sel') != 1) mess(tw("k:Форманы толтырыңыз", 'Форманы толтырыңыз'))
 		else {
 			$.ajax({
 				url: "/config/send.php?mess2",
@@ -919,7 +920,7 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') location.href = '/cours/maksat-and-motivation2/video.php';
-					else mess('Қайта кіріңіз')
+					else mess(tw("k:Қайта кіріңіз", 'Қайта кіріңіз'))
 				},
 				beforeSend: function(){},
 				error: function(data){}
@@ -1102,7 +1103,7 @@ $(document).ready(function() {
 	
 	// sign in
 	$('.btn_sign').on('click', function() {
-		if ($('.phone').attr('data-sel') == 0 || $('.password').attr('data-sel') == 0) mess('Жеке кодыңызды енгізіңіз')
+		if ($('.phone').attr('data-sel') == 0 || $('.password').attr('data-sel') == 0) mess(tw("k:Жеке кодыңызды енгізіңіз", 'Жеке кодыңызды енгізіңіз'))
 		else {
 			$.ajax({
 				url: "/get.php?sign",
@@ -1116,7 +1117,7 @@ $(document).ready(function() {
 				error: function(data){ console.log(data) },
 				success: function(data){
 					if (data == 'yes') location.href = '/orders/';
-					else mess('Жеке пароліңіз қате')
+					else mess(tw("k:Жеке пароліңіз қате", 'Жеке пароліңіз қате'))
 				},
 			})
 		}

@@ -35,13 +35,13 @@
 		<div class="displacement_n1">
 			<div class="form_c displacement_n1c">
 				<div class="form_im form_sel from_stock" data-id="<?=$cashbox_id?>">
-					<div class="form_span">Со склада:</div>
+					<div class="form_span"><?=t::h('k:Со склада:', 'Со склада:')?></div>
 					<i class="fal fa-warehouse-alt form_icon"></i>
 					<? if ($cashbox_d['from_stock']): ?> <div class="form_im_txt sel_clc " data-val="<?=$cashbox_d['from_stock']?>"><?=(product::pr_warehouses($cashbox_d['from_stock']))['name']?></div>
-					<? else: ?> <div class="form_im_txt sel_clc " data-val="0">Все</div> <? endif ?>
+					<? else: ?> <div class="form_im_txt sel_clc " data-val="0"><?=t::h('k:Все', 'Все')?></div> <? endif ?>
 					<i class="fal fa-caret-down form_icon_sel"></i>
 					<div class="form_im_sel sel_clc_i">
-						<div class="form_im_seli" data-val="0">Все</div>
+						<div class="form_im_seli" data-val="0"><?=t::h('k:Все', 'Все')?></div>
 						<? $warehouses = db::query("select * from product_warehouses"); ?>
 						<? while ($warehouses_d = mysqli_fetch_assoc($warehouses)): ?>
 							<div class="form_im_seli" data-val="<?=$warehouses_d['id']?>"><?=$warehouses_d['name']?></div>
@@ -49,10 +49,10 @@
 					</div>
 				</div>
 				<div class="form_im form_sel in_stock" data-id="<?=$cashbox_id?>">
-					<div class="form_span">На склад:</div>
+					<div class="form_span"><?=t::h('k:На склад:', 'На склад:')?></div>
 					<i class="fal fa-warehouse-alt form_icon"></i>
 					<? if ($cashbox_d['in_stock']): ?> <div class="form_im_txt sel_clc " data-val="<?=$cashbox_d['in_stock']?>"><?=(product::pr_warehouses($cashbox_d['in_stock']))['name']?></div>
-					<? else: ?> <div class="form_im_txt sel_clc " data-val="">Выберите склад</div> <? endif ?>
+					<? else: ?> <div class="form_im_txt sel_clc " data-val=""><?=t::h('k:Выберите склад', 'Выберите склад')?></div> <? endif ?>
 					<i class="fal fa-caret-down form_icon_sel"></i>
 					<div class="form_im_sel sel_clc_i">
 						<? $warehouses = db::query("select * from product_warehouses"); ?>
@@ -61,7 +61,7 @@
 						<? endwhile ?>
 					</div>
 				</div>
-				<div class="btn displacement_success" data-id="<?=$cashbox_id?>">Переместить</div>
+				<div class="btn displacement_success" data-id="<?=$cashbox_id?>"><?=t::h('k:Переместить', 'Переместить')?></div>
 			</div>
 		</div>
 
@@ -69,20 +69,20 @@
 		<div class="uc_u">
 			<div class="uc_us">
 				<div class="form_im uc_usn">
-					<input type="text" class="cashbox_search" data-id="<?=$cashbox_id?>" placeholder="Поиск" autofocus>
+					<input type="text" class="cashbox_search" data-id="<?=$cashbox_id?>" placeholder="<?=t::h('k:Поиск', 'Поиск')?>" autofocus>
 					<i class="fal fa-search form_icon"></i>
 				</div>
-				<div class="uc_usb"><div class="btn btn_cl">Добавить из списка</div></div>
+				<div class="uc_usb"><div class="btn btn_cl"><?=t::h('k:Добавить из списка', 'Добавить из списка')?></div></div>
 				<div class="so_kk dsp_n" data-id="<?=$cashbox_id?>"></div>
 			</div>
 			<div class="uc_uh">
 				<div class="uc_uh2">
 					<div class="uc_uh_number">#</div>
-					<div class="uc_uh_name">Товар и склад</div>
-					<div class="uc_uh_other">Все остаток</div>
-					<div class="uc_uh_other">Количество</div>
-					<div class="uc_uh_other">Остаток (со складе)</div>
-					<div class="uc_uh_other">После (на складе)</div>
+					<div class="uc_uh_name"><?=t::h('k:Товар и склад', 'Товар и склад')?></div>
+					<div class="uc_uh_other"><?=t::h('k:Все остаток', 'Все остаток')?></div>
+					<div class="uc_uh_other"><?=t::h('k:Количество', 'Количество')?></div>
+					<div class="uc_uh_other"><?=t::h('k:Остаток (со складе)', 'Остаток (со складе)')?></div>
+					<div class="uc_uh_other"><?=t::h('k:После (на складе)', 'После (на складе)')?></div>
 				</div>
 				<div class="uc_uh_cn"></div>
 			</div>
@@ -109,18 +109,18 @@
 										</div>
 									</div>
 									<div class="uc_uin_other disp_full">
-										<st class="fr_number3"><?=$view_d['quantity']?> шт</st>
+										<st class="fr_number3"><?=$view_d['quantity']?> <?=t::h('k:шт', 'шт')?></st>
 										<i class="fal fa-long-arrow-right"></i>
 									</div>
 									<div class="uc_uin_other">
 										<input type="tel" class="uc_uin_calc_q fr_number3 cashbox_upd" value="<?=$sel_d['quantity']?>" data-lenght="1" />
 									</div>
 									<div class="uc_uin_other fr_number3">
-										<?=$view_d['quantity'] - $sel_d['quantity']?> шт
+										<?=$view_d['quantity'] - $sel_d['quantity']?> <?=t::h('k:шт', 'шт')?>
 									</div>
 									<? if ($cashbox_d['in_stock']): ?>
 										<div class="uc_uin_other">
-											<?=product::in_stockq($sel_d['item_id'], $cashbox_d['in_stock']) + $sel_d['quantity']?> шт
+											<?=product::in_stockq($sel_d['item_id'], $cashbox_d['in_stock']) + $sel_d['quantity']?> <?=t::h('k:шт', 'шт')?>
 										</div>
 									<? endif ?>
 								</div>
@@ -130,7 +130,7 @@
 					<? endwhile ?>
 				<? endif ?>
 
-				<? if ($number == 0): ?> <div class="ds_nr"><i class="fal fa-ghost"></i><p>НЕТ</p></div> <? endif ?>
+				<? if ($number == 0): ?> <div class="ds_nr"><i class="fal fa-ghost"></i><p><?=t::h('k:НЕТ', 'НЕТ')?></p></div> <? endif ?>
 			</div>
 		</div>
 

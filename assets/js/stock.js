@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // Склад бөлімі (Berik Duken, 2026-12-08): құжат редакторы, ең аз қалдық, складтар. Тек vanilla JS.
 (function () {
 	'use strict';
@@ -11,7 +12,7 @@
 		Object.keys(data || {}).forEach(function (k) { fd.append(k, data[k]); });
 		return fetch('/stock/get.php?' + act, { method: 'POST', body: fd, credentials: 'same-origin' })
 			.then(function (r) { return r.json(); })
-			.catch(function () { return { ok: false, msg: 'Байланыс жоқ, қайта көріңіз' }; });
+			.catch(function () { return { ok: false, msg: tw("k:Байланыс жоқ, қайта көріңіз", 'Байланыс жоқ, қайта көріңіз') }; });
 	}
 	function get(act, q) {
 		return fetch('/stock/get.php?' + act + '&' + new URLSearchParams(q), { credentials: 'same-origin' })
@@ -32,7 +33,7 @@
 		if (!el) return;
 		api('min', { id: el.getAttribute('data-id'), v: el.value }).then(function (r) {
 			el.classList.toggle('stk_saved', !!r.ok);
-			if (!r.ok) say(r.msg || 'Сақталмады');
+			if (!r.ok) say(r.msg || tw("k:Сақталмады", 'Сақталмады'));
 			setTimeout(function () { el.classList.remove('stk_saved'); }, 1200);
 		});
 	});
@@ -43,7 +44,7 @@
 	if (doc && doc.getAttribute('data-posted') === '1') {
 		var un = doc.querySelector('.stk_unpost');
 		if (un) un.addEventListener('click', function () {
-			sure('Өткізуді болдырмау керек пе? Складтағы өзгерістер кері жазылады (журналда екеуі де қалады).', function () {
+			sure(tw("k:Өткізуді болдырмау керек пе? Складтағы өзгерістер кері жазылады (журналда екеуі де қалады).", 'Өткізуді болдырмау керек пе? Складтағы өзгерістер кері жазылады (журналда екеуі де қалады).'), function () {
 				wait(un, true);
 				api('unpost', { id: doc.getAttribute('data-id') }).then(function (r) {
 					if (r.ok) location.reload(); else { wait(un, false); say(r.msg); }
@@ -86,11 +87,11 @@
 			r.innerHTML =
 				'<div class="wb_td wb_td_n stk_n"></div>' +
 				'<div class="wb_td wb_td_name"><div class="wb_name">' + esc(p.name) + '</div><div class="wb_small">' + esc(p.unit) + '</div></div>' +
-				'<div class="wb_td" data-h="' + (isCount ? 'Есептік' : 'Қалдық') + '">' + qty(p.qty) + '</div>' +
-				'<div class="wb_td" data-h="Саны"><input class="wb_inp stk_q" type="number" min="0" step="any" aria-label="Саны"></div>' +
-				'<div class="wb_td" data-h="Бағасы"><input class="wb_inp stk_p" type="number" min="0" step="any" aria-label="Бағасы"></div>' +
-				'<div class="wb_td stk_s" data-h="Сомасы"></div>' +
-				'<div class="wb_td wb_td_x"><div class="wb_x stk_del" title="Өшіру"><i class="fal fa-times"></i></div></div>';
+				'<div class="wb_td" data-h="' + (isCount ? tw("k:Есептік", 'Есептік') : tw("k:Қалдық", 'Қалдық')) + '">' + qty(p.qty) + '</div>' +
+				tw("k:<div class=\"wb_td\" data-h=\"Саны\"><input class=\"wb_inp stk_q\" type=\"number\" min=\"0\" step=\"any\" aria-label=\"Саны\"></div>", '<div class="wb_td" data-h="Саны"><input class="wb_inp stk_q" type="number" min="0" step="any" aria-label="Саны"></div>') +
+				tw("k:<div class=\"wb_td\" data-h=\"Бағасы\"><input class=\"wb_inp stk_p\" type=\"number\" min=\"0\" step=\"any\" aria-label=\"Бағасы\"></div>", '<div class="wb_td" data-h="Бағасы"><input class="wb_inp stk_p" type="number" min="0" step="any" aria-label="Бағасы"></div>') +
+				tw("k:<div class=\"wb_td stk_s\" data-h=\"Сомасы\"></div>", '<div class="wb_td stk_s" data-h="Сомасы"></div>') +
+				tw("k:<div class=\"wb_td wb_td_x\"><div class=\"wb_x stk_del\" title=\"Өшіру\"><i class=\"fal fa-times\"></i></div></div>", '<div class="wb_td wb_td_x"><div class="wb_x stk_del" title="Өшіру"><i class="fal fa-times"></i></div></div>');
 			r.querySelector('.stk_q').value = q != null ? qty(q) : (isCount ? qty(p.qty) : 1);
 			r.querySelector('.stk_p').value = Math.round(defPrice(p) * 100) / 100 || '';
 			rows.appendChild(r);
@@ -101,7 +102,7 @@
 		// іздеу
 		function showDrop(list) {
 			found = list;
-			if (!list.length) { drop.innerHTML = '<div class="stk_drop_e">Табылмады</div>'; drop.classList.remove('dsp_n'); return; }
+			if (!list.length) { drop.innerHTML = tw("k:<div class=\"stk_drop_e\">Табылмады</div>", '<div class="stk_drop_e">Табылмады</div>'); drop.classList.remove('dsp_n'); return; }
 			drop.innerHTML = list.map(function (p, i) {
 				return '<div class="stk_drop_i' + (i === 0 ? ' stk_drop_act' : '') + '" data-i="' + i + '"><b>' + esc(p.name) + '</b><span>' + qty(p.qty) + ' ' + esc(p.unit) + ' · ' + sum(p.price) + '</span></div>';
 			}).join('');
@@ -129,7 +130,7 @@
 				var p = (r.list || [])[0];
 				if (p) { found = [p]; pick(0); return; }
 				var a = drop.querySelector('.stk_drop_act'); if (a) pick(+a.getAttribute('data-i'));
-				else if (/^\d{8,}$/.test(code)) { drop.innerHTML = '<div class="stk_drop_e">Штрихкод табылмады: ' + esc(code) + '</div>'; drop.classList.remove('dsp_n'); }
+				else if (/^\d{8,}$/.test(code)) { drop.innerHTML = tw("k:<div class=\"stk_drop_e\">Штрихкод табылмады: ", '<div class="stk_drop_e">Штрихкод табылмады: ') + esc(code) + '</div>'; drop.classList.remove('dsp_n'); }
 			});
 			return true;
 		}
@@ -170,7 +171,7 @@
 				rows.querySelectorAll('.stk_row').forEach(function (r) {
 					items.push({ pid: r.getAttribute('data-pid'), qty: r.querySelector('.stk_q').value, price: r.querySelector('.stk_p').value });
 				});
-				if (!items.length) { say('Тауар қосыңыз'); search.focus(); return; }
+				if (!items.length) { say(tw("k:Тауар қосыңыз", 'Тауар қосыңыз')); search.focus(); return; }
 				var go = function () {
 				wait(btn, true);
 				api('save', {
@@ -181,16 +182,16 @@
 				}).then(function (r) {
 					wait(btn, false);
 					if (r.id) doc.setAttribute('data-id', r.id);
-					if (!r.ok) { say(r.msg || 'Сақталмады'); if (r.id && String(location.search).indexOf('id=') < 0) history.replaceState(null, '', '/stock/doc.php?id=' + r.id); return; }
+					if (!r.ok) { say(r.msg || tw("k:Сақталмады", 'Сақталмады')); if (r.id && String(location.search).indexOf('id=') < 0) history.replaceState(null, '', '/stock/doc.php?id=' + r.id); return; }
 					location.href = '/stock/doc.php?id=' + r.id;
 				});
 				};
-				if (post) sure(isCount ? 'Түгендеуді өткізу керек пе? Айырмасы складқа жазылады.' : 'Құжатты өткізу керек пе? Склад қалдығы өзгереді.', go); else go();
+				if (post) sure(isCount ? tw("k:Түгендеуді өткізу керек пе? Айырмасы складқа жазылады.", 'Түгендеуді өткізу керек пе? Айырмасы складқа жазылады.') : tw("k:Құжатты өткізу керек пе? Склад қалдығы өзгереді.", 'Құжатты өткізу керек пе? Склад қалдығы өзгереді.'), go); else go();
 			});
 		});
 		var rm = doc.querySelector('.stk_remove');
 		if (rm) rm.addEventListener('click', function () {
-			sure('Жобаны өшіру керек пе?', function () {
+			sure(tw("k:Жобаны өшіру керек пе?", 'Жобаны өшіру керек пе?'), function () {
 				wait(rm, true);
 				api('remove', { id: doc.getAttribute('data-id') }).then(function (r) { if (r.ok) location.href = r.url; else { wait(rm, false); say(r.msg); } });
 			});
@@ -203,14 +204,14 @@
 	if (form) {
 		var nm = form.querySelector('.stk_wh_name'), br = form.querySelector('.stk_wh_br'), df = form.querySelector('.stk_wh_def');
 		var cancel = form.querySelector('.stk_wh_cancel');
-		function reset() { form.setAttribute('data-id', 0); form.querySelector('.stk_wh_form_h').textContent = 'Жаңа склад'; nm.value = ''; br.value = 0; df.value = 0; cancel.classList.add('dsp_n'); }
+		function reset() { form.setAttribute('data-id', 0); form.querySelector('.stk_wh_form_h').textContent = tw("k:Жаңа склад", 'Жаңа склад'); nm.value = ''; br.value = 0; df.value = 0; cancel.classList.add('dsp_n'); }
 		cancel.addEventListener('click', reset);
 		page.addEventListener('click', function (e) {
 			var ed = e.target.closest('.stk_wh_edit'), ar = e.target.closest('.stk_wh_arch');
 			if (ed) {
 				var tr = ed.closest('.wb_tr');
 				form.setAttribute('data-id', tr.getAttribute('data-id'));
-				form.querySelector('.stk_wh_form_h').textContent = 'Складты өзгерту';
+				form.querySelector('.stk_wh_form_h').textContent = tw("k:Складты өзгерту", 'Складты өзгерту');
 				nm.value = tr.getAttribute('data-name'); br.value = tr.getAttribute('data-br'); df.value = tr.getAttribute('data-def');
 				cancel.classList.remove('dsp_n'); nm.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
 			}
@@ -231,7 +232,7 @@
 	if (sf) {
 		var sn = sf.querySelector('.stk_sup_name'), sp = sf.querySelector('.stk_sup_phone'), so = sf.querySelector('.stk_sup_note');
 		function sfOpen(id, n, p, o) {
-			sf.setAttribute('data-id', id); sf.querySelector('.stk_sup_form_h').textContent = id ? 'Жеткізушіні өзгерту' : 'Жаңа жеткізуші';
+			sf.setAttribute('data-id', id); sf.querySelector('.stk_sup_form_h').textContent = id ? tw("k:Жеткізушіні өзгерту", 'Жеткізушіні өзгерту') : tw("k:Жаңа жеткізуші", 'Жаңа жеткізуші');
 			sn.value = n; sp.value = p; so.value = o; sf.classList.remove('dsp_n'); sn.focus();
 		}
 		page.addEventListener('click', function (e) {

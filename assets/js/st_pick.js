@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // Кезең атауын (.st_nav_t[data-pick]) басқанда кезең таңдау терезесі ашылады:
 // Апта — күнтізбе (апта жолын басасыз), Ай — айлар, Жыл — жылдар, Күн — күнтізбе. Болашақ кезеңдер жабық.
 // AJAX-пен кезең ауысқанда (fun.js ajx) жаңа атауға қайта қосылады
@@ -5,8 +6,8 @@ function stPick() {
 	var el = document.querySelector('.st_nav_t[data-pick]');
 	if (!el) return;
 	var mode = el.dataset.mode, cur = el.dataset.d, today = el.dataset.today, kind = el.dataset.kind || 'd', extra = el.dataset.q || '';
-	var mn = ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'];
-	var ms = ['Қаң', 'Ақп', 'Нау', 'Сәу', 'Мам', 'Мау', 'Шіл', 'Там', 'Қыр', 'Қаз', 'Қар', 'Жел'];
+	var mn = [tw("k:Қаңтар", 'Қаңтар'), tw("k:Ақпан", 'Ақпан'), tw("k:Наурыз", 'Наурыз'), tw("k:Сәуір", 'Сәуір'), tw("k:Мамыр", 'Мамыр'), tw("k:Маусым", 'Маусым'), tw("k:Шілде", 'Шілде'), tw("k:Тамыз", 'Тамыз'), tw("k:Қыркүйек", 'Қыркүйек'), tw("k:Қазан", 'Қазан'), tw("k:Қараша", 'Қараша'), tw("k:Желтоқсан", 'Желтоқсан')];
+	var ms = [tw("k:Қаң", 'Қаң'), tw("k:Ақп", 'Ақп'), tw("k:Нау", 'Нау'), tw("k:Сәу", 'Сәу'), tw("k:Мам", 'Мам'), tw("k:Мау", 'Мау'), tw("k:Шіл", 'Шіл'), tw("k:Там", 'Там'), tw("k:Қыр", 'Қыр'), tw("k:Қаз", 'Қаз'), tw("k:Қар", 'Қар'), tw("k:Жел", 'Жел')];
 	function z(n) { return (n < 10 ? '0' : '') + n; }
 	function ymd(t) { return t.getFullYear() + '-' + z(t.getMonth() + 1) + '-' + z(t.getDate()); }
 	function dt(s) { return new Date(s + 'T00:00:00'); }
@@ -20,7 +21,7 @@ function stPick() {
 	}
 
 	el.classList.add('st_pick_t');
-	el.title = 'Кезеңді таңдау';
+	el.title = tw("k:Кезеңді таңдау", 'Кезеңді таңдау');
 	var box = null, view = dt(cur || today);
 
 	function close() { if (box) { box.remove(); box = null; } document.removeEventListener('mousedown', outside, true); }
@@ -30,7 +31,7 @@ function stPick() {
 		var h = '';
 		if (mode === 'y') {
 			var ty = +today.substr(0, 4), sy = +(cur || today).substr(0, 4);
-			h += '<div class="st_pk_h"><b>Жыл</b></div><div class="st_pk_g st_pk_g3">';
+			h += tw("k:<div class=\"st_pk_h\"><b>Жыл</b></div><div class=\"st_pk_g st_pk_g3\">", '<div class="st_pk_h"><b>Жыл</b></div><div class="st_pk_g st_pk_g3">');
 			for (var y = ty - 8; y <= ty; y++) h += '<a class="st_pk_i' + (y === sy ? ' st_pk_act' : '') + '" data-go="' + y + '-01-01">' + y + '</a>';
 			h += '</div>';
 		} else if (mode === 'm') {
@@ -47,7 +48,7 @@ function stPick() {
 			var st = dt(monday(ymd(first))), sel = mode === 'w' ? monday(cur || today) : (cur || today);
 			var nextOff = ymd(new Date(y0, m0 + 1, 1)) > today;
 			h += '<div class="st_pk_h"><a class="st_pk_n" data-nav="-1">&lsaquo;</a><b>' + mn[m0] + ' ' + y0 + '</b><a class="st_pk_n' + (nextOff ? ' st_pk_off' : '') + '" data-nav="1">&rsaquo;</a></div>';
-			h += '<div class="st_pk_cal"><div class="st_pk_wd"><span>Дс</span><span>Сс</span><span>Ср</span><span>Бс</span><span>Жм</span><span>Сб</span><span>Жс</span></div>';
+			h += tw("k:<div class=\"st_pk_cal\"><div class=\"st_pk_wd\"><span>Дс</span><span>Сс</span><span>Ср</span><span>Бс</span><span>Жм</span>~d149f3", '<div class="st_pk_cal"><div class="st_pk_wd"><span>Дс</span><span>Сс</span><span>Ср</span><span>Бс</span><span>Жм</span><span>Сб</span><span>Жс</span></div>');
 			for (var r = 0; r < 6; r++) {
 				var wk = ymd(st);
 				if (r > 0 && st.getMonth() !== m0 && st > first) break;

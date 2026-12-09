@@ -13,10 +13,10 @@
 	$now_dt = date('Y-m-d H:i:s', $now_ts);
 	$today_bd = date('Y-m-d', $now_ts - 6 * 3600); // бүгінгі жұмыс күні (06:00-ден)
 
-	$m_names = ['', 'Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'];
-	$m_short = ['', 'Қаң', 'Ақп', 'Нау', 'Сәу', 'Мам', 'Мау', 'Шіл', 'Там', 'Қыр', 'Қаз', 'Қар', 'Жел'];
-	$m_low = ['', 'қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
-	$w_names = [1 => 'Дүйсенбі', 2 => 'Сейсенбі', 3 => 'Сәрсенбі', 4 => 'Бейсенбі', 5 => 'Жұма', 6 => 'Сенбі', 7 => 'Жексенбі'];
+	$m_names = ['', t::w('k:Қаңтар', 'Қаңтар'), t::w('k:Ақпан', 'Ақпан'), t::w('k:Наурыз', 'Наурыз'), t::w('k:Сәуір', 'Сәуір'), t::w('k:Мамыр', 'Мамыр'), t::w('k:Маусым', 'Маусым'), t::w('k:Шілде', 'Шілде'), t::w('k:Тамыз', 'Тамыз'), t::w('k:Қыркүйек', 'Қыркүйек'), t::w('k:Қазан', 'Қазан'), t::w('k:Қараша', 'Қараша'), t::w('k:Желтоқсан', 'Желтоқсан')];
+	$m_short = ['', t::w('k:Қаң', 'Қаң'), t::w('k:Ақп', 'Ақп'), t::w('k:Нау', 'Нау'), t::w('k:Сәу', 'Сәу'), t::w('k:Мам', 'Мам'), t::w('k:Мау', 'Мау'), t::w('k:Шіл', 'Шіл'), t::w('k:Там', 'Там'), t::w('k:Қыр', 'Қыр'), t::w('k:Қаз', 'Қаз'), t::w('k:Қар', 'Қар'), t::w('k:Жел', 'Жел')];
+	$m_low = ['', t::w('k:қаңтар~2', 'қаңтар'), t::w('k:ақпан~2', 'ақпан'), t::w('k:наурыз~2', 'наурыз'), t::w('k:сәуір~2', 'сәуір'), t::w('k:мамыр~2', 'мамыр'), t::w('k:маусым~2', 'маусым'), t::w('k:шілде~2', 'шілде'), t::w('k:тамыз~2', 'тамыз'), t::w('k:қыркүйек~2', 'қыркүйек'), t::w('k:қазан~2', 'қазан'), t::w('k:қараша~2', 'қараша'), t::w('k:желтоқсан~2', 'желтоқсан')];
+	$w_names = [1 => t::w('k:Дүйсенбі', 'Дүйсенбі'), 2 => t::w('k:Сейсенбі', 'Сейсенбі'), 3 => t::w('k:Сәрсенбі', 'Сәрсенбі'), 4 => t::w('k:Бейсенбі', 'Бейсенбі'), 5 => t::w('k:Жұма', 'Жұма'), 6 => t::w('k:Сенбі', 'Сенбі'), 7 => t::w('k:Жексенбі', 'Жексенбі')];
 
 	if ($mode == 'd') {
 		$dd = (preg_match('/^20\d{2}-\d{2}-\d{2}$/', (string)@$_GET['d']) && strtotime($_GET['d'])) ? $_GET['d'] : $today_bd;
@@ -24,10 +24,10 @@
 		$p_end_d   = date('Y-m-d', strtotime("$dd +1 day"));
 		$prev_d    = date('Y-m-d', strtotime("$dd -1 day"));
 		$step      = '1 day';
-		$title     = intval(substr($dd, 8, 2)).' '.$m_low[intval(substr($dd, 5, 2))].' '.substr($dd, 0, 4).($dd == $today_bd ? ', бүгін' : '');
+		$title     = intval(substr($dd, 8, 2)).' '.$m_low[intval(substr($dd, 5, 2))].' '.substr($dd, 0, 4).($dd == $today_bd ? t::w('k:, бүгін', ', бүгін') : '');
 		$prev_link = '?mode=d&d='.$prev_d;
 		$next_link = '?mode=d&d='.$p_end_d;
-		$prev_name = 'өткен күн';
+		$prev_name = t::w('k:өткен күн', 'өткен күн');
 	} elseif ($mode == 'w') {
 		// апта: дүйсенбіден жексенбіге дейін (?w=YYYY-MM-DD — аптаның кез келген күні)
 		$wd0 = (preg_match('/^20\d{2}-\d{2}-\d{2}$/', (string)@$_GET['w']) && strtotime($_GET['w'])) ? $_GET['w'] : $today_bd;
@@ -36,10 +36,10 @@
 		$prev_d    = date('Y-m-d', strtotime("$p_start_d -7 day"));
 		$step      = '7 day';
 		$w_last    = date('Y-m-d', strtotime("$p_start_d +6 day"));
-		$title     = intval(substr($p_start_d, 8, 2)).(substr($p_start_d, 5, 2) != substr($w_last, 5, 2) ? ' '.$m_low[intval(substr($p_start_d, 5, 2))] : '').' – '.intval(substr($w_last, 8, 2)).' '.$m_low[intval(substr($w_last, 5, 2))].($today_bd >= $p_start_d && $today_bd <= $w_last ? ', осы апта' : '');
+		$title     = intval(substr($p_start_d, 8, 2)).(substr($p_start_d, 5, 2) != substr($w_last, 5, 2) ? ' '.$m_low[intval(substr($p_start_d, 5, 2))] : '').' – '.intval(substr($w_last, 8, 2)).' '.$m_low[intval(substr($w_last, 5, 2))].($today_bd >= $p_start_d && $today_bd <= $w_last ? t::w('k:, осы апта', ', осы апта') : '');
 		$prev_link = '?mode=w&w='.$prev_d;
 		$next_link = '?mode=w&w='.$p_end_d;
-		$prev_name = 'өткен апта';
+		$prev_name = t::w('k:өткен апта', 'өткен апта');
 	} elseif ($mode == 'm') {
 		$ym = preg_match('/^20\d{2}-(0[1-9]|1[0-2])$/', (string)@$_GET['m']) ? $_GET['m'] : substr($today_bd, 0, 7);
 		$p_start_d = $ym.'-01';
@@ -49,17 +49,17 @@
 		$title     = $m_names[intval(substr($ym, 5, 2))].' '.substr($ym, 0, 4);
 		$prev_link = '?mode=m&m='.substr($prev_d, 0, 7);
 		$next_link = '?mode=m&m='.substr($p_end_d, 0, 7);
-		$prev_name = 'өткен ай';
+		$prev_name = t::w('k:өткен ай', 'өткен ай');
 	} else {
 		$yy = preg_match('/^20\d{2}$/', (string)@$_GET['y']) ? $_GET['y'] : substr($today_bd, 0, 4);
 		$p_start_d = $yy.'-01-01';
 		$p_end_d   = ($yy + 1).'-01-01';
 		$prev_d    = ($yy - 1).'-01-01';
 		$step      = '1 year';
-		$title     = $yy.' жыл';
+		$title     = $yy.t::w('k: жыл', ' жыл');
 		$prev_link = '?mode=y&y='.($yy - 1);
 		$next_link = '?mode=y&y='.($yy + 1);
-		$prev_name = 'өткен жыл';
+		$prev_name = t::w('k:өткен жыл', 'өткен жыл');
 	}
 
 	// жұмыс күні 06:00-ден басталады
@@ -252,10 +252,10 @@
 	// ---------- Төлем түрлері ----------
 	$pays = [
 		['name' => 'Kaspi QR',   'val' => intval(@$cur['pay_qr']),       'clr' => '#e5484d'],
-		['name' => 'Қолма-қол',  'val' => intval(@$cur['pay_cash']),     'clr' => '#0EA768'],
-		['name' => 'Карта / аударым', 'val' => intval(@$cur['pay_transfer']), 'clr' => '#1f75a8'],
+		['name' => t::w('k:Қолма-қол', 'Қолма-қол'),  'val' => intval(@$cur['pay_cash']),     'clr' => '#0EA768'],
+		['name' => t::w('k:Карта / аударым', 'Карта / аударым'), 'val' => intval(@$cur['pay_transfer']), 'clr' => '#1f75a8'],
 		// қарызға: түсімнің ақшамен төленбеген бөлігі (сақталған күндерде де бағандардан шығады)
-		['name' => 'Қарызға',    'val' => max(0, intval(@$cur['total']) - intval(@$cur['pay_qr']) - intval(@$cur['pay_cash']) - intval(@$cur['pay_transfer'])), 'clr' => '#8e6cd8'],
+		['name' => t::w('k:Қарызға', 'Қарызға'),    'val' => max(0, intval(@$cur['total']) - intval(@$cur['pay_qr']) - intval(@$cur['pay_cash']) - intval(@$cur['pay_transfer'])), 'clr' => '#8e6cd8'],
 	];
 	$pay_sum = array_sum(array_column($pays, 'val'));
 
@@ -328,7 +328,7 @@
 
 	// site setting
 	$menu_name = 'stats';
-	$page_name = 'Статистика';
+	$page_name = t::w('k:Статистика', 'Статистика');
 	$css = ['stats'];
 	$js = ['st_pick'];
 ?>
@@ -339,10 +339,10 @@
 		<!-- сүзгілер -->
 		<div class="st_bar">
 			<div class="st_seg">
-				<a class="st_seg_i <?=$mode=='d'?'st_seg_act':''?>" href="?mode=d<?=$q_branch?>">Күн</a>
-				<a class="st_seg_i <?=$mode=='w'?'st_seg_act':''?>" href="?mode=w<?=$q_branch?>">Апта</a>
-				<a class="st_seg_i <?=$mode=='m'?'st_seg_act':''?>" href="?mode=m<?=$q_branch?>">Ай</a>
-				<a class="st_seg_i <?=$mode=='y'?'st_seg_act':''?>" href="?mode=y<?=$q_branch?>">Жыл</a>
+				<a class="st_seg_i <?=$mode=='d'?'st_seg_act':''?>" href="?mode=d<?=$q_branch?>"><?=t::h('k:Күн', 'Күн')?></a>
+				<a class="st_seg_i <?=$mode=='w'?'st_seg_act':''?>" href="?mode=w<?=$q_branch?>"><?=t::h('k:Апта', 'Апта')?></a>
+				<a class="st_seg_i <?=$mode=='m'?'st_seg_act':''?>" href="?mode=m<?=$q_branch?>"><?=t::h('k:Ай', 'Ай')?></a>
+				<a class="st_seg_i <?=$mode=='y'?'st_seg_act':''?>" href="?mode=y<?=$q_branch?>"><?=t::h('k:Жыл', 'Жыл')?></a>
 			</div>
 			<div class="st_nav">
 				<a class="st_nav_b" href="<?=$prev_link.$q_branch?>"><i class="far fa-chevron-left"></i></a>
@@ -351,7 +351,7 @@
 			</div>
 			<? if (count($branches) > 1): ?>
 				<div class="st_seg">
-					<a class="st_seg_i <?=!$f_branch?'st_seg_act':''?>" href="?<?=$q_period?>">Барлығы</a>
+					<a class="st_seg_i <?=!$f_branch?'st_seg_act':''?>" href="?<?=$q_period?>"><?=t::h('k:Барлығы', 'Барлығы')?></a>
 					<? foreach ($branches as $id => $name): ?>
 						<a class="st_seg_i <?=$f_branch==$id?'st_seg_act':''?>" href="?<?=$q_period?>&branch=<?=$id?>"><?=$name?></a>
 					<? endforeach ?>
@@ -360,47 +360,47 @@
 		</div>
 
 		<? if ($is_future): ?>
-			<div class="st_card st_empty">Бұл кезең әлі басталған жоқ.</div>
+			<div class="st_card st_empty"><?=t::h('k:Бұл кезең әлі басталған жоқ.', 'Бұл кезең әлі басталған жоқ.')?></div>
 		<? else: ?>
 
 		<!-- негізгі сандар -->
 		<div class="st_kpis" id="st_kpis">
 			<div class="st_kpi" data-m="cnt">
-				<div class="st_kpi_h"><i class="fal fa-receipt"></i>Сатылым саны</div>
+				<div class="st_kpi_h"><i class="fal fa-receipt"></i><?=t::h('k:Сатылым саны', 'Сатылым саны')?></div>
 				<div class="st_kpi_v"><?=st_num($cnt)?> <?=st_delta($cnt, @$prv['cnt'])?></div>
 				<div class="st_kpi_s"><?=$prev_name?>: <?=st_num(@$prv['cnt'])?></div>
 			</div>
 			<div class="st_kpi st_kpi_main st_kpi_act" data-m="total">
-				<div class="st_kpi_h"><i class="fal fa-wallet"></i>Жалпы сумма</div>
+				<div class="st_kpi_h"><i class="fal fa-wallet"></i><?=t::h('k:Жалпы сумма', 'Жалпы сумма')?></div>
 				<div class="st_kpi_v"><?=st_money($total)?> <?=st_delta($total, @$prv['total'])?></div>
-				<div class="st_kpi_s"><? if ($mode == 'd'): ?><?=$prev_name?>: <?=st_money(@$prv['total'])?><? else: ?>күніне орташа: <?=st_money($per_day)?><? endif ?></div>
+				<div class="st_kpi_s"><? if ($mode == 'd'): ?><?=$prev_name?>: <?=st_money(@$prv['total'])?><? else: ?><?=t::h('k:күніне орташа:', 'күніне орташа:')?> <?=st_money($per_day)?><? endif ?></div>
 			</div>
 			<div class="st_kpi" data-m="avg">
-				<div class="st_kpi_h"><i class="fal fa-shopping-basket"></i>Орташа чек</div>
+				<div class="st_kpi_h"><i class="fal fa-shopping-basket"></i><?=t::h('k:Орташа чек', 'Орташа чек')?></div>
 				<div class="st_kpi_v"><?=st_money($avg)?> <?=st_delta($avg, $prv_avg)?></div>
 				<div class="st_kpi_s"><?=$prev_name?>: <?=st_money($prv_avg)?></div>
 			</div>
 			<div class="st_kpi" data-m="otk">
-				<div class="st_kpi_h"><i class="fal fa-ban"></i>Бас тарту</div>
-				<div class="st_kpi_v"><?=st_num(@$otk['cnt'])?> <span class="st_kpi_vs"><?=st_money(@$otk['total'])?><?=(@$otk['kept'] ? ' · бізде қалды '.st_money($otk['kept']) : '')?></span></div>
+				<div class="st_kpi_h"><i class="fal fa-ban"></i><?=t::h('k:Бас тарту', 'Бас тарту')?></div>
+				<div class="st_kpi_v"><?=st_num(@$otk['cnt'])?> <span class="st_kpi_vs"><?=st_money(@$otk['total'])?><?=(@$otk['kept'] ? t::w('k: · бізде қалды ', ' · бізде қалды ').st_money($otk['kept']) : '')?></span></div>
 				<div class="st_kpi_s"><?=$prev_name?>: <?=st_num(@$otk_prv['cnt'])?></div>
 			</div>
 		</div>
 
 		<? if (@$future['cnt']): ?>
-			<div class="st_note"><i class="fal fa-clock"></i>Алдағы тапсырыстар: <b><?=st_num($future['cnt'])?></b> тапсырыс, <b><?=st_money($future['total'])?></b>. Олар уақыты келгенде есепке қосылады.</div>
+			<div class="st_note"><i class="fal fa-clock"></i><?=t::h('k:Алдағы тапсырыстар:', 'Алдағы тапсырыстар:')?> <b><?=st_num($future['cnt'])?></b> <?=t::h('k:тапсырыс', 'тапсырыс')?>, <b><?=st_money($future['total'])?></b>. <?=t::h('k:Олар уақыты келгенде есепке қосылады.', 'Олар уақыты келгенде есепке қосылады.')?></div>
 		<? endif ?>
 		<? if ($is_current): ?>
-			<div class="st_note st_note_l">Салыстыру: <?=$prev_name?>дың осы уақытқа дейінгі бөлігімен.</div>
+			<div class="st_note st_note_l"><?=sprintf(t::h('k:Салыстыру: %s', 'Салыстыру: %sдың осы уақытқа дейінгі бөлігімен.'), $prev_name)?></div>
 		<? endif ?>
 
 		<!-- график -->
 		<div class="st_card">
 			<div class="st_card_h">
-				<div><?=$mode=='d'?'Сағат бойынша':($mode=='m'||$mode=='w'?'Күндер бойынша':'Айлар бойынша')?> <span id="st_g_m" class="st_g_m"></span></div>
+				<div><?=$mode=='d'?t::w('k:Сағат бойынша', 'Сағат бойынша'):($mode=='m'||$mode=='w'?t::w('k:Күндер бойынша', 'Күндер бойынша'):t::w('k:Айлар бойынша', 'Айлар бойынша'))?> <span id="st_g_m" class="st_g_m"></span></div>
 				<div class="st_card_hr">
-					<? if ($trend): ?><div class="st_card_hs st_trend_lg"><span></span>Тренд: <?=$trend['pct'] > 0 ? 'өсу +'.$trend['pct'].'%' : ($trend['pct'] < 0 ? 'төмендеу '.$trend['pct'].'%' : 'тұрақты')?></div><? endif ?>
-					<? if ($best !== null && $g_max): ?><div class="st_card_hs" id="st_g_best">Ең жақсы: <?=$series[$best]['name']?>, <?=st_money($g_max)?></div><? endif ?>
+					<? if ($trend): ?><div class="st_card_hs st_trend_lg"><span></span><?=t::h('k:Тренд:', 'Тренд:')?> <?=$trend['pct'] > 0 ? t::w('k:өсу +', 'өсу +').$trend['pct'].'%' : ($trend['pct'] < 0 ? t::w('k:төмендеу ', 'төмендеу ').$trend['pct'].'%' : t::w('k:тұрақты~2', 'тұрақты'))?></div><? endif ?>
+					<? if ($best !== null && $g_max): ?><div class="st_card_hs" id="st_g_best"><?=t::h('k:Ең жақсы:', 'Ең жақсы:')?> <?=$series[$best]['name']?>, <?=st_money($g_max)?></div><? endif ?>
 				</div>
 			</div>
 			<div class="st_chart st_chart_<?=$mode?>" id="st_chart">
@@ -414,7 +414,7 @@
 							<div class="st_col_f" style="height:<?=$g_max ? max($s['total'] ? 2 : 0, round($s['total'] / $g_max * 100)) : 0?>%"></div>
 						</div>
 						<div class="st_col_l"><?=$s['label']?></div>
-						<div class="st_tip"><b><?=$s['name']?></b><span><?=st_money($s['total'])?></span><span><?=st_num($s['cnt'])?> сатылым</span><span>орташа: <?=st_money($s['cnt'] ? $s['total'] / $s['cnt'] : 0)?></span><span>отказ: <?=st_num(@$s['otk'])?></span></div>
+						<div class="st_tip"><b><?=$s['name']?></b><span><?=st_money($s['total'])?></span><span><?=st_num($s['cnt'])?> <?=t::h('k:сатылым', 'сатылым')?></span><span><?=t::h('k:орташа:', 'орташа:')?> <?=st_money($s['cnt'] ? $s['total'] / $s['cnt'] : 0)?></span><span><?=t::h('k:отказ:', 'отказ:')?> <?=st_num(@$s['otk'])?></span></div>
 					</a>
 				<? endforeach ?>
 			</div>
@@ -425,7 +425,7 @@
 
 			<!-- төлем түрлері -->
 			<div class="st_card">
-				<div class="st_card_h"><div>Төлем түрлері</div></div>
+				<div class="st_card_h"><div><?=t::h('k:Төлем түрлері', 'Төлем түрлері')?></div></div>
 				<? if ($pay_sum): ?>
 					<div class="st_stack">
 						<? foreach ($pays as $p): if (!$p['val']) continue; ?>
@@ -443,8 +443,8 @@
 					<? endforeach ?>
 					<? if ($ret['total']): ?>
 					<div class="st_li st_li_sub">
-						<div class="st_li_n"><i class="fal fa-undo"></i>Қайтарулар (шегерілген)</div>
-						<div class="st_li_p"><?=st_num($ret['n'])?> шт</div>
+						<div class="st_li_n"><i class="fal fa-undo"></i><?=t::h('k:Қайтарулар (шегерілген)', 'Қайтарулар (шегерілген)')?></div>
+						<div class="st_li_p"><?=st_num($ret['n'])?> <?=t::h('k:шт', 'шт')?></div>
 						<div class="st_li_v">−<?=st_money($ret['total'])?></div>
 					</div>
 					<? endif ?>
@@ -454,12 +454,12 @@
 			<? if ($by_branch): ?>
 				<!-- точкалар -->
 				<div class="st_card">
-					<div class="st_card_h"><div>Точкалар</div></div>
+					<div class="st_card_h"><div><?=t::h('k:Точкалар', 'Точкалар')?></div></div>
 					<div class="st_list">
 						<? foreach ($by_branch as $id => $b): ?>
 							<a class="st_li st_li_bar" href="?<?=$q_period?>&branch=<?=$id?>">
 								<div class="st_li_n"><i class="fal fa-store"></i><?=$b['name']?></div>
-								<div class="st_li_p"><?=st_num($b['cnt'])?> шт</div>
+								<div class="st_li_p"><?=st_num($b['cnt'])?> <?=t::h('k:шт', 'шт')?></div>
 								<div class="st_li_v"><?=st_money($b['total'])?></div>
 								<div class="st_li_line"><div style="width:<?=$total ? round($b['total'] / $total * 100, 1) : 0?>%"></div></div>
 							</a>
@@ -471,7 +471,7 @@
 			<? if ($mode != 'd'): ?>
 			<!-- апта күндері -->
 			<div class="st_card">
-				<div class="st_card_h"><div>Апта күндері</div><div class="st_card_hs">күніне орташа сумма</div></div>
+				<div class="st_card_h"><div><?=t::h('k:Апта күндері', 'Апта күндері')?></div><div class="st_card_hs"><?=t::h('k:күніне орташа сумма', 'күніне орташа сумма')?></div></div>
 				<div class="st_list">
 					<? foreach ($wdays as $w): ?>
 						<div class="st_li st_li_bar">
@@ -489,20 +489,20 @@
 
 		<!-- тауарлар -->
 		<div class="st_card">
-			<div class="st_card_h"><div>Ең көп сатылған 10 тауар</div></div>
+			<div class="st_card_h"><div><?=t::h('k:Ең көп сатылған 10 тауар', 'Ең көп сатылған 10 тауар')?></div></div>
 			<? if ($top): ?>
 				<div class="st_list">
 					<? foreach ($top as $i => $tp): ?>
 						<div class="st_li st_li_bar">
 							<div class="st_li_n"><span class="st_rank"><?=$i + 1?></span><?=htmlspecialchars(trim(strip_tags(html_entity_decode($tp['name_kz'] ?: ($tp['name_ru'] ?: '#'.$tp['product_id'])))))?><?=htmlspecialchars(pbr::lbl('', @$tp['br'], $f_branch))?></div>
-							<div class="st_li_p"><?=st_num($tp['qty'])?> шт</div>
+							<div class="st_li_p"><?=st_num($tp['qty'])?> <?=t::h('k:шт', 'шт')?></div>
 							<div class="st_li_v"><?=st_money($tp['total'])?></div>
 							<div class="st_li_line"><div style="width:<?=round($tp['total'] / $top_max * 100, 1)?>%"></div></div>
 						</div>
 					<? endforeach ?>
 				</div>
 			<? else: ?>
-				<div class="st_empty">Бұл кезеңде сатылым жоқ.</div>
+				<div class="st_empty"><?=t::h('k:Бұл кезеңде сатылым жоқ.', 'Бұл кезеңде сатылым жоқ.')?></div>
 			<? endif ?>
 		</div>
 

@@ -37,7 +37,7 @@
 	// site setting
 	$menu_name = 'products';
 	$pod_menu_name = 'catalog';
-	$page_name = 'Каталог';
+	$page_name = t::w('k:Каталог', 'Каталог');
 	$page_key = 'Catalog';
 	$css = ['products/main', 'products/catalog'];
 	$js = ['products/main', 'products/catalog'];
@@ -49,7 +49,7 @@
 		<div class="ucours_t">
 			<div class="ucours_tl">
 				<div class="ucours_tm">
-					<div class="btn btn_cl ctg_add_pop"><i class="fal fa-plus"></i><span>Каталог қосу</span></div>
+					<div class="btn btn_cl ctg_add_pop"><i class="fal fa-plus"></i><span><?=t::h('k:Каталог қосу', 'Каталог қосу')?></span></div>
 				</div>
 			</div>
 		</div>
@@ -73,8 +73,8 @@
 				.ctg_brf{ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; } .ctg_brb{ display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #eef4ff; color: #2f5bd3; } .ctg_brb_all{ background: #eefaf4; color: #08794b; }
 				.ctg_c .ctg_gh{ display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; padding: 8px 14px; border-radius: 10px; background: #eef4ff; color: #2f5bd3; font-size: 15px; font-weight: 700; } .ctg_c .ctg_gh i{ color: #2f5bd3; } .ctg_gh small{ font-weight: 500; color: #8a93a0; font-size: 12px; }</style>
 			<? endif ?>
-			<div class="ctg_hint"><i class="fal fa-arrows-alt-v"></i><span>Ретін ауыстыру үшін жолды сүйреңіз немесе ↑ ↓ басыңыз. Рет өзі сақталады.</span></div>
-			<? if ($rec_on): ?><div class="ctg_hint"><i class="fas fa-star" style="color:#f5a700"></i><span>QR мәзірде тек ★ белгіленген санаттар мен тағамдар көрінеді, олар «Тағы қосасыз ба?» ұсынысына да шығады. Жеке тағамды <a href="/products/">Тағамдар</a> бетінде белгілеуге болады. Ештеңе белгіленбесе, мәзірде барлық тағам көрінеді.</span></div><? endif ?>
+			<div class="ctg_hint"><i class="fal fa-arrows-alt-v"></i><span><?=t::h('k:Ретін ауыстыру үшін жолды сүйреңіз немесе ↑ ↓ басыңыз. Рет өзі сақталады.', 'Ретін ауыстыру үшін жолды сүйреңіз немесе ↑ ↓ басыңыз. Рет өзі сақталады.')?></span></div>
+			<? if ($rec_on): ?><div class="ctg_hint"><i class="fas fa-star" style="color:#f5a700"></i><span><?=t::h('k:QR мәзірде тек ★ белгіленген санаттар мен тағамдар көрінеді, олар «Тағы қосасыз ба?» ұсынысына да шығады. Жеке тағамды', 'QR мәзірде тек ★ белгіленген санаттар мен тағамдар көрінеді, олар «Тағы қосасыз ба?» ұсынысына да шығады. Жеке тағамды')?> <a href="/products/"><?=t::h('k:Тағамдар', 'Тағамдар')?></a> <?=t::h('k:бетінде белгілеуге болады. Ештеңе белгіленбесе, мәзірде барлық тағам көрінеді.', 'бетінде белгілеуге болады. Ештеңе белгіленбесе, мәзірде барлық тағам көрінеді.')?></span></div><? endif ?>
 
 			<? if ($groups): ?>
 				<? foreach ($groups as $gk => $gl): ?>
@@ -87,30 +87,30 @@
 							<div class="ctg_num"><?=$n?></div>
 							<div class="ctg_clr" style="background:<?=htmlspecialchars($c['color'] ?: '#666')?>"></div>
 							<? $ci = $ctg_img($c); ?>
-							<div class="ctg_pic<?=($ci ? ' ctg_pic_img' : '')?>" title="QR мәзірдегі суреті"<?=($ci ? ' style="background-image:url('.htmlspecialchars($ci).')"' : '')?>><?=($ci ? '' : (!empty($c['icon']) ? htmlspecialchars($c['icon']) : '<span class="ctg_pic_auto">'.$ctg_guess($c['name_kz'].' '.$c['name_ru']).'</span>'))?></div>
+							<div class="ctg_pic<?=($ci ? ' ctg_pic_img' : '')?>" title="<?=t::h('k:QR мәзірдегі суреті', 'QR мәзірдегі суреті')?>"<?=($ci ? ' style="background-image:url('.htmlspecialchars($ci).')"' : '')?>><?=($ci ? '' : (!empty($c['icon']) ? htmlspecialchars($c['icon']) : '<span class="ctg_pic_auto">'.$ctg_guess($c['name_kz'].' '.$c['name_ru']).'</span>'))?></div>
 							<div class="ctg_name">
 								<div class="ctg_name_kz"><?=htmlspecialchars($c['name_kz'])?></div>
 								<? if ($c['name_ru'] && $c['name_ru'] != $c['name_kz']): ?><div class="ctg_name_ru"><?=htmlspecialchars($c['name_ru'])?></div><? endif ?>
 							</div>
-							<div class="ctg_cnt"><?=$pr_ct?> тағам</div>
+							<div class="ctg_cnt"><?=$pr_ct?> <?=t::h('k:тағам', 'тағам')?></div>
 							<div class="ctg_btns">
-								<? if ($rec_on): ?><div class="ctg_b ctg_rec<?=($c['recommend'] ? ' ctg_rec_on' : '')?>" title="Бүкіл санатты QR мәзірде көрсету"><i class="fa<?=($c['recommend'] ? 's' : 'l')?> fa-star"></i></div><? endif ?>
-								<div class="ctg_b ctg_up" title="Жоғары"><i class="fal fa-arrow-up"></i></div>
-								<div class="ctg_b ctg_down" title="Төмен"><i class="fal fa-arrow-down"></i></div>
-								<div class="ctg_b ctg_edit" title="Өзгерту"
+								<? if ($rec_on): ?><div class="ctg_b ctg_rec<?=($c['recommend'] ? ' ctg_rec_on' : '')?>" title="<?=t::h('k:Бүкіл санатты QR мәзірде көрсету', 'Бүкіл санатты QR мәзірде көрсету')?>"><i class="fa<?=($c['recommend'] ? 's' : 'l')?> fa-star"></i></div><? endif ?>
+								<div class="ctg_b ctg_up" title="<?=t::h('k:Жоғары', 'Жоғары')?>"><i class="fal fa-arrow-up"></i></div>
+								<div class="ctg_b ctg_down" title="<?=t::h('k:Төмен', 'Төмен')?>"><i class="fal fa-arrow-down"></i></div>
+								<div class="ctg_b ctg_edit" title="<?=t::h('k:Өзгерту', 'Өзгерту')?>"
 									data-name-kz="<?=htmlspecialchars($c['name_kz'])?>"
 									data-name-ru="<?=htmlspecialchars($c['name_ru'])?>"
 									data-color="<?=htmlspecialchars($c['color'] ?: '#666666')?>"
 									data-icon="<?=htmlspecialchars((string)@$c['icon'])?>"
 									data-img="<?=htmlspecialchars($ctg_img($c))?>" data-br="<?=htmlspecialchars((string)@$c['branch_id'])?>"><i class="fal fa-pen"></i></div>
-								<div class="ctg_b ctg_b_red ctg_del" title="Архивке" data-cnt="<?=$pr_ct?>"><i class="fal fa-archive"></i></div>
+								<div class="ctg_b ctg_b_red ctg_del" title="<?=t::h('k:Архивке', 'Архивке')?>" data-cnt="<?=$pr_ct?>"><i class="fal fa-archive"></i></div>
 							</div>
 						</div>
 					<? endforeach ?>
 				</div>
 				<? endforeach ?>
 			<? else: ?>
-				<div class="ds_nr"><i class="fal fa-ghost"></i><p>Каталог әлі жоқ</p></div>
+				<div class="ds_nr"><i class="fal fa-ghost"></i><p><?=t::h('k:Каталог әлі жоқ', 'Каталог әлі жоқ')?></p></div>
 			<? endif ?>
 		</div>
 
@@ -121,19 +121,19 @@
 		<div class="pop_bl_a ctg_back"></div>
 		<div class="pop_bl_c">
 			<div class="head_c">
-				<h4 class="ctg_title">Каталог қосу</h4>
+				<h4 class="ctg_title"><?=t::h('k:Каталог қосу', 'Каталог қосу')?></h4>
 				<div class="btn btn_dd ctg_back"><i class="fal fa-times"></i></div>
 			</div>
 			<div class="pop_bl_cl">
 				<div class="form_c">
 					<div class="form_im">
-						<div class="form_span">Атауы (қазақша):</div>
-						<input type="text" class="form_txt ctg_name_kz_in" placeholder="Мысалы: Сеттер">
+						<div class="form_span"><?=t::h('k:Атауы (қазақша):', 'Атауы (қазақша):')?></div>
+						<input type="text" class="form_txt ctg_name_kz_in" placeholder="<?=t::h('k:Мысалы: Сеттер', 'Мысалы: Сеттер')?>">
 						<i class="fal fa-text form_icon"></i>
 					</div>
 					<div class="form_im">
-						<div class="form_span">Атауы (орысша):</div>
-						<input type="text" class="form_txt ctg_name_ru_in" placeholder="Бос қалса, қазақшасы жазылады">
+						<div class="form_span"><?=t::h('k:Атауы (орысша):', 'Атауы (орысша):')?></div>
+						<input type="text" class="form_txt ctg_name_ru_in" placeholder="<?=t::h('k:Бос қалса, қазақшасы жазылады', 'Бос қалса, қазақшасы жазылады')?>">
 						<i class="fal fa-text form_icon"></i>
 					</div>
 					<? if ($pbon): ?>
@@ -146,7 +146,7 @@
 					</div>
 					<? endif ?>
 					<div class="form_im">
-						<div class="form_span">Түсі (кассадағы батырма):</div>
+						<div class="form_span"><?=t::h('k:Түсі (кассадағы батырма):', 'Түсі (кассадағы батырма):')?></div>
 						<div class="ctg_colors">
 							<? foreach (['#698cc8','#6ac0f3','#7d6dad','#a2d246','#e7707d','#E3B505','#0EA768','#1f75a8','#666666'] as $clr): ?>
 								<div class="ctg_color" data-color="<?=$clr?>" style="background:<?=$clr?>"></div>
@@ -157,25 +157,25 @@
 				</div>
 				<div class="form_c">
 					<div class="form_im">
-						<div class="form_span">Мәзірдегі суреті (QR мәзір, клиент сайты):</div>
+						<div class="form_span"><?=t::h('k:Мәзірдегі суреті (QR мәзір, клиент сайты):', 'Мәзірдегі суреті (QR мәзір, клиент сайты):')?></div>
 						<div class="ctg_pv_row">
 							<div class="ctg_pv"></div>
 							<div class="ctg_pv_btns">
-								<label class="btn btn_cl ctg_img_up"><i class="fal fa-image"></i><span>Фото жүктеу</span><input type="file" accept="image/jpeg,image/png,image/webp" class="ctg_img_in" hidden></label>
-								<div class="btn btn_dd ctg_img_del" hidden><i class="fal fa-trash"></i><span>Фотоны өшіру</span></div>
+								<label class="btn btn_cl ctg_img_up"><i class="fal fa-image"></i><span><?=t::h('k:Фото жүктеу', 'Фото жүктеу')?></span><input type="file" accept="image/jpeg,image/png,image/webp" class="ctg_img_in" hidden></label>
+								<div class="btn btn_dd ctg_img_del" hidden><i class="fal fa-trash"></i><span><?=t::h('k:Фотоны өшіру', 'Фотоны өшіру')?></span></div>
 							</div>
 						</div>
-						<div class="ctg_small">Фото болса, мәзірде фото шығады. Фото жоқ болса, таңдалған иконка шығады. Ештеңе таңдалмаса, иконка атауына қарай өзі қойылады.</div>
+						<div class="ctg_small"><?=t::h('k:Фото болса, мәзірде фото шығады. Фото жоқ болса, таңдалған иконка шығады. Ештеңе таңдалмаса, иконка атауына қарай өзі қойылады.', 'Фото болса, мәзірде фото шығады. Фото жоқ болса, таңдалған иконка шығады. Ештеңе таңдалмаса, иконка атауына қарай өзі қойылады.')?></div>
 						<div class="ctg_icons">
-							<div class="ctg_icon ctg_icon_auto" data-icon="" title="Өзі таңдайды">Авто</div>
+							<div class="ctg_icon ctg_icon_auto" data-icon="" title="<?=t::h('k:Өзі таңдайды', 'Өзі таңдайды')?>"><?=t::h('k:Авто', 'Авто')?></div>
 							<div class="ctg_icon" data-icon="🍣">🍣</div><div class="ctg_icon" data-icon="🍕">🍕</div><div class="ctg_icon" data-icon="🍔">🍔</div><div class="ctg_icon" data-icon="🌯">🌯</div><div class="ctg_icon" data-icon="🍟">🍟</div><div class="ctg_icon" data-icon="🌭">🌭</div><div class="ctg_icon" data-icon="🍜">🍜</div><div class="ctg_icon" data-icon="🍝">🍝</div><div class="ctg_icon" data-icon="🍛">🍛</div><div class="ctg_icon" data-icon="🍚">🍚</div><div class="ctg_icon" data-icon="🍤">🍤</div><div class="ctg_icon" data-icon="🥗">🥗</div><div class="ctg_icon" data-icon="🍲">🍲</div><div class="ctg_icon" data-icon="🥘">🥘</div><div class="ctg_icon" data-icon="🍗">🍗</div><div class="ctg_icon" data-icon="🥩">🥩</div><div class="ctg_icon" data-icon="🍖">🍖</div><div class="ctg_icon" data-icon="🥟">🥟</div><div class="ctg_icon" data-icon="🐟">🐟</div><div class="ctg_icon" data-icon="🥪">🥪</div><div class="ctg_icon" data-icon="🌮">🌮</div><div class="ctg_icon" data-icon="🥙">🥙</div><div class="ctg_icon" data-icon="🍳">🍳</div><div class="ctg_icon" data-icon="🥞">🥞</div><div class="ctg_icon" data-icon="🥖">🥖</div><div class="ctg_icon" data-icon="🥐">🥐</div><div class="ctg_icon" data-icon="🍰">🍰</div><div class="ctg_icon" data-icon="🎂">🎂</div><div class="ctg_icon" data-icon="🧁">🧁</div><div class="ctg_icon" data-icon="🍩">🍩</div><div class="ctg_icon" data-icon="🍪">🍪</div><div class="ctg_icon" data-icon="🥧">🥧</div><div class="ctg_icon" data-icon="🍨">🍨</div><div class="ctg_icon" data-icon="🍦">🍦</div><div class="ctg_icon" data-icon="☕">☕</div><div class="ctg_icon" data-icon="🍵">🍵</div><div class="ctg_icon" data-icon="🧃">🧃</div><div class="ctg_icon" data-icon="🥤">🥤</div><div class="ctg_icon" data-icon="🍹">🍹</div><div class="ctg_icon" data-icon="🍺">🍺</div><div class="ctg_icon" data-icon="🥫">🥫</div><div class="ctg_icon" data-icon="🍱">🍱</div>
-							<input type="text" class="ctg_icon_in" maxlength="8" placeholder="басқа" title="Кез келген эмодзи қоюға болады">
+							<input type="text" class="ctg_icon_in" maxlength="8" placeholder="<?=t::h('k:басқа~2', 'басқа')?>" title="<?=t::h('k:Кез келген эмодзи қоюға болады', 'Кез келген эмодзи қоюға болады')?>">
 						</div>
 					</div>
 				</div>
 				<div class="form_c">
 					<div class="form_im">
-						<div class="btn ctg_save" data-id=""><i class="far fa-check"></i><span>Сақтау</span></div>
+						<div class="btn ctg_save" data-id=""><i class="far fa-check"></i><span><?=t::h('k:Сақтау', 'Сақтау')?></span></div>
 					</div>
 				</div>
 			</div>

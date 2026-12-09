@@ -36,7 +36,7 @@
                   </td>
                   <td class="td_other"><div class="uc_uin_other"><?=product::product_warehouses($pr_d['id'])?></div></td>
                   <td class="td_other">
-                     <div class="uc_uin_other pitem_updq_pop cursor_p fr_number3" data-id="<?=$item_id?>"><?=product::pr_item_quantity($item_id)?> шт</div>
+                     <div class="uc_uin_other pitem_updq_pop cursor_p fr_number3" data-id="<?=$item_id?>"><?=product::pr_item_quantity($item_id)?> <?=t::h('k:шт', 'шт')?></div>
                   </td>
                </tr>
             <? endwhile ?>
@@ -77,7 +77,7 @@
                      </td>
                      <td class="td_other"><div class="uc_uin_other"><?=product::product_warehouses($pr_d['id'])?></div></td>
                      <td class="td_other">
-                        <div class="uc_uin_other pitem_updq_pop cursor_p fr_number3" data-id="<?=$item_id?>"><?=product::pr_item_quantity($item_id)?> шт</div>
+                        <div class="uc_uin_other pitem_updq_pop cursor_p fr_number3" data-id="<?=$item_id?>"><?=product::pr_item_quantity($item_id)?> <?=t::h('k:шт', 'шт')?></div>
                      </td>
                   </tr>
                <? endwhile ?>

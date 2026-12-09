@@ -69,7 +69,7 @@
 		// Әдемі күн: 23 қаз 2026, 14:05
 		public static function dt($v, $time = true) {
 			if (!$v || substr($v, 0, 4) == '0000') return '—';
-			$m = ['', 'қаң', 'ақп', 'нау', 'сәу', 'мам', 'мау', 'шіл', 'там', 'қыр', 'қаз', 'қар', 'жел'];
+			$m = ['', t::w('k:қаң~2', 'қаң'), t::w('k:ақп~2', 'ақп'), t::w('k:нау~2', 'нау'), t::w('k:сәу~2', 'сәу'), t::w('k:мам~2', 'мам'), t::w('k:мау~2', 'мау'), t::w('k:шіл~2', 'шіл'), t::w('k:там~2', 'там'), t::w('k:қыр~2', 'қыр'), t::w('k:қаз~2', 'қаз'), t::w('k:қар~2', 'қар'), t::w('k:жел~2', 'жел')];
 			$t = strtotime($v);
 			$s = date('j', $t).' '.$m[(int)date('n', $t)];
 			if (date('Y', $t) != date('Y')) $s .= ' '.date('Y', $t);
@@ -77,15 +77,15 @@
 			return $s;
 		}
 		public static function month($ym) {
-			$m = ['', 'Қаң', 'Ақп', 'Нау', 'Сәу', 'Мам', 'Мау', 'Шіл', 'Там', 'Қыр', 'Қаз', 'Қар', 'Жел'];
+			$m = ['', t::w('k:Қаң', 'Қаң'), t::w('k:Ақп', 'Ақп'), t::w('k:Нау', 'Нау'), t::w('k:Сәу', 'Сәу'), t::w('k:Мам', 'Мам'), t::w('k:Мау', 'Мау'), t::w('k:Шіл', 'Шіл'), t::w('k:Там', 'Там'), t::w('k:Қыр', 'Қыр'), t::w('k:Қаз', 'Қаз'), t::w('k:Қар', 'Қар'), t::w('k:Жел', 'Жел')];
 			return $m[(int)substr($ym, 5, 2)];
 		}
 		public static function ago($v) {
 			if (!$v) return '';
 			$d = (int)floor((time() - strtotime($v)) / 86400);
-			if ($d <= 0) return 'бүгін';
-			if ($d == 1) return 'кеше';
-			return $d.' күн бұрын';
+			if ($d <= 0) return t::w('k:бүгін', 'бүгін');
+			if ($d == 1) return t::w('k:кеше', 'кеше');
+			return $d.t::w('k: күн бұрын', ' күн бұрын');
 		}
 		public static function sum($v) { return number_format((int)$v, 0, '', ' ').' ₸'; }
 
@@ -117,11 +117,11 @@
 		// Сегмент (барлық уақыт бойынша)
 		public static function segment($c) {
 			$cnt = (int)$c['orders_cnt'];
-			if ($c['archive']) return ['archive', 'Архив'];
-			if ($cnt >= 2 && $c['last_dt'] && strtotime($c['last_dt']) < time() - 30 * 86400) return ['sleep', 'Ұйықтап қалған'];
-			if ($cnt >= 5) return ['loyal', 'Тұрақты'];
-			if ($cnt >= 2) return ['back', 'Қайта келген'];
-			return ['new', 'Жаңа'];
+			if ($c['archive']) return ['archive', t::w('k:Архив', 'Архив')];
+			if ($cnt >= 2 && $c['last_dt'] && strtotime($c['last_dt']) < time() - 30 * 86400) return ['sleep', t::w('k:Ұйықтап қалған', 'Ұйықтап қалған')];
+			if ($cnt >= 5) return ['loyal', t::w('k:Тұрақты', 'Тұрақты')];
+			if ($cnt >= 2) return ['back', t::w('k:Қайта келген', 'Қайта келген')];
+			return ['new', t::w('k:Жаңа', 'Жаңа')];
 		}
 
 		// Тапсырыстарды клиенттерге байланыстыру және кэшті жаңарту
@@ -188,17 +188,17 @@
 			$ad = $today;
 			if (preg_match('/^20\d{2}-\d{2}-\d{2}$/', (string)@$_GET['d']) && strtotime($_GET['d'])) $ad = date('Y-m-d', strtotime($_GET['d']));
 			$at = strtotime($ad);
-			$ml = ['', 'қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
-			$mn = ['', 'Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'];
+			$ml = ['', t::w('k:қаңтар~2', 'қаңтар'), t::w('k:ақпан~2', 'ақпан'), t::w('k:наурыз~2', 'наурыз'), t::w('k:сәуір~2', 'сәуір'), t::w('k:мамыр~2', 'мамыр'), t::w('k:маусым~2', 'маусым'), t::w('k:шілде~2', 'шілде'), t::w('k:тамыз~2', 'тамыз'), t::w('k:қыркүйек~2', 'қыркүйек'), t::w('k:қазан~2', 'қазан'), t::w('k:қараша~2', 'қараша'), t::w('k:желтоқсан~2', 'желтоқсан')];
+			$mn = ['', t::w('k:Қаңтар', 'Қаңтар'), t::w('k:Ақпан', 'Ақпан'), t::w('k:Наурыз', 'Наурыз'), t::w('k:Сәуір', 'Сәуір'), t::w('k:Мамыр', 'Мамыр'), t::w('k:Маусым', 'Маусым'), t::w('k:Шілде', 'Шілде'), t::w('k:Тамыз', 'Тамыз'), t::w('k:Қыркүйек', 'Қыркүйек'), t::w('k:Қазан', 'Қазан'), t::w('k:Қараша', 'Қараша'), t::w('k:Желтоқсан', 'Желтоқсан')];
 			if ($p == 'd') {
 				$f = $t = $ad;
 				$prev = date('Y-m-d', strtotime('-1 day', $at)); $next = date('Y-m-d', strtotime('+1 day', $at));
-				$title = intval(date('j', $at)).' '.$ml[intval(date('n', $at))].($ad == $today ? ' · бүгін' : '');
+				$title = intval(date('j', $at)).' '.$ml[intval(date('n', $at))].($ad == $today ? t::w('k: · бүгін', ' · бүгін') : '');
 			} elseif ($p == 'w') {
 				$ws = strtotime('-'.(intval(date('N', $at)) - 1).' day', $at); $we = strtotime('+6 day', $ws);
 				$f = date('Y-m-d', $ws); $t = date('Y-m-d', $we);
 				$prev = date('Y-m-d', strtotime('-7 day', $ws)); $next = date('Y-m-d', strtotime('+7 day', $ws));
-				$title = intval(date('j', $ws)).(date('n', $ws) != date('n', $we) ? ' '.$ml[intval(date('n', $ws))] : '').' – '.intval(date('j', $we)).' '.$ml[intval(date('n', $we))].($today >= $f && $today <= $t ? ' · осы апта' : '');
+				$title = intval(date('j', $ws)).(date('n', $ws) != date('n', $we) ? ' '.$ml[intval(date('n', $ws))] : '').' – '.intval(date('j', $we)).' '.$ml[intval(date('n', $we))].($today >= $f && $today <= $t ? t::w('k: · осы апта', ' · осы апта') : '');
 			} elseif ($p == 'm') {
 				$f = date('Y-m-01', $at); $t = date('Y-m-t', $at);
 				$prev = date('Y-m-d', strtotime("$f -1 month")); $next = date('Y-m-d', strtotime("$f +1 month"));
@@ -206,7 +206,7 @@
 			} else {
 				$yy = date('Y', $at); $f = "$yy-01-01"; $t = "$yy-12-31";
 				$prev = ($yy - 1).'-01-01'; $next = ($yy + 1).'-01-01';
-				$title = $yy.' жыл';
+				$title = $yy.t::w('k: жыл', ' жыл');
 			}
 			return [
 				'p' => $p, 'from' => $f, 'to' => $t, 'title' => $title, 'prev' => $prev, 'next' => $next,

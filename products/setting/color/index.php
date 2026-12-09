@@ -25,7 +25,7 @@
 
 			<div class="">
 				<div class="">
-					<div class="btn"><i class="fal fa-plus"></i><span>Добавить цвет</span></div>
+					<div class="btn"><i class="fal fa-plus"></i><span><?=t::h('k:Добавить цвет', 'Добавить цвет')?></span></div>
 				</div>
 			</div>
 
@@ -34,15 +34,15 @@
 				<div class="uc_us">
 					<div class="uc_usi"><i class="fal fa-search"></i></div>
 					<div class="uc_usn">
-						<input type="text" placeholder="Поиск" class="sub_user_search_in">
+						<input type="text" placeholder="<?=t::h('k:Поиск', 'Поиск')?>" class="sub_user_search_in">
 					</div>
 				</div>
 				<div class="uc_uh">
 					<div class="uc_uh2">
 						<div class="uc_uh_number">#</div>
-						<div class="uc_uh_name">Название</div>
-						<div class="uc_uh_other">Коды</div>
-						<div class="uc_uh_other">Цветы</div>
+						<div class="uc_uh_name"><?=t::h('k:Название', 'Название')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Коды', 'Коды')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Цветы', 'Цветы')?></div>
 					</div>
 					<div class="uc_uh_cn"></div>
 				</div>
@@ -70,10 +70,10 @@
 			</div>
 
 		<?php else: ?>
-			<div class="ds_nr"><i class="fal fa-ghost"></i><p>НЕТ</p></div>
+			<div class="ds_nr"><i class="fal fa-ghost"></i><p><?=t::h('k:НЕТ', 'НЕТ')?></p></div>
 			<div class="">
 				<div class="">
-					<div class="btn"><i class="fal fa-plus"></i><span>Добавить цвет</span></div>
+					<div class="btn"><i class="fal fa-plus"></i><span><?=t::h('k:Добавить цвет', 'Добавить цвет')?></span></div>
 				</div>
 			</div>
 		<?php endif ?>

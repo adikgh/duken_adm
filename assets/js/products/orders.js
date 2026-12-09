@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -168,7 +169,7 @@ $(document).ready(function() {
                
             } else {
                if (data == 'yes') location.reload();
-               else if (data == 0) mess('Вам необходимо заполнить все поля')
+               else if (data == 0) mess(tw("k:Вам необходимо заполнить все поля", 'Вам необходимо заполнить все поля'))
             }
             console.log(data);
          },

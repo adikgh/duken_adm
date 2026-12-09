@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // Файлды браузерден тікелей Google Drive-қа жүктеу. Хостингке файл түспейді, базада тек сілтемесі.
 // gdUpload(file, kind) → Promise { ok, file: {id, name, url} } немесе { ok: 0, err, msg }
 (function () {
@@ -29,7 +30,7 @@
 				method: 'POST', headers: { Authorization: 'Bearer ' + t.token }, body: fd
 			}).then(function (r) {
 				if (r.status == 401) { delete ticket[kind]; }
-				return r.json().then(function (j) { if (!r.ok || !j.id) throw { ok: 0, msg: 'Drive-қа жүктелмеді (' + r.status + ')' }; return j; });
+				return r.json().then(function (j) { if (!r.ok || !j.id) throw { ok: 0, msg: tw("k:Drive-қа жүктелмеді (", 'Drive-қа жүктелмеді (') + r.status + ')' }; return j; });
 			});
 		}).then(function (j) {
 			return post('/files/get.php?register', { kind: kind, drive_id: j.id });
@@ -37,7 +38,7 @@
 			if (!d.ok) throw d;
 			return d;
 		}).catch(function (e) {
-			return e && e.ok === 0 ? e : { ok: 0, err: 'net', msg: 'Байланыс қатесі' + (e && e.message ? ': ' + e.message : '') };
+			return e && e.ok === 0 ? e : { ok: 0, err: 'net', msg: tw("k:Байланыс қатесі", 'Байланыс қатесі') + (e && e.message ? ': ' + e.message : '') };
 		});
 	};
 	window.gdLink = function (ids, kind, refId) {

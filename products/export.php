@@ -15,9 +15,9 @@
 	header('Content-Disposition: attachment; filename="tauarlar_'.date('Y-m-d').'.csv"');
 	header('Cache-Control: no-store');
 	$o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF");
-	$head = ['Атауы', 'Санат', 'Штрихкод', 'Артикул', 'Өлшем', 'Сатып алу бағасы', 'Сату бағасы'];
-	if ($pl_opt) $head[] = 'Көтерме баға';
-	$head[] = 'Қалдық';
+	$head = [t::w('k:Атауы', 'Атауы'), t::w('k:Санат', 'Санат'), t::w('k:Штрихкод', 'Штрихкод'), t::w('k:Артикул', 'Артикул'), t::w('k:Өлшем', 'Өлшем'), t::w('k:Сатып алу бағасы', 'Сатып алу бағасы'), t::w('k:Сату бағасы', 'Сату бағасы')];
+	if ($pl_opt) $head[] = t::w('k:Көтерме баға', 'Көтерме баға');
+	$head[] = t::w('k:Қалдық', 'Қалдық');
 	fputcsv($o, $head, ';');
 	for ($off = 0; ; $off += 1000) {
 		$rows = pl::rows($cmp, $q, $cat, $arh, $off, 1000);

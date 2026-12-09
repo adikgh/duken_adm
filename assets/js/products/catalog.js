@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // каталог беті: қосу, өзгерту, рет, өшіру
 $(document).ready(function() {
 
@@ -31,14 +32,14 @@ $(document).ready(function() {
 	// фото: санат бар болса бірден жүктеледі, жаңа санатқа «Сақтау»-дан кейін
 	function ctgUpload(id, file, done) {
 		var fd = new FormData(); fd.append('id', id); fd.append('file', file);
-		mess('Фото жүктелуде..');
+		mess(tw("k:Фото жүктелуде..", 'Фото жүктелуде..'));
 		$.ajax({ url: '/products/catalog/get.php?img', type: 'POST', data: fd, processData: false, contentType: false, dataType: 'json',
 			success: function (r) {
-				if (r && r.ok) { ctgImg = r.url; ctgFile = null; ctgPreview(); mess('Фото сақталды'); }
-				else mess(r && r.err == 'type' ? 'Тек JPG, PNG не WEBP' : (r && r.err == 'size' ? 'Файл тым үлкен (15 МБ-қа дейін)' : 'Фото сақталмады!'));
+				if (r && r.ok) { ctgImg = r.url; ctgFile = null; ctgPreview(); mess(tw("k:Фото сақталды", 'Фото сақталды')); }
+				else mess(r && r.err == 'type' ? tw("k:Тек JPG, PNG не WEBP", 'Тек JPG, PNG не WEBP') : (r && r.err == 'size' ? tw("k:Файл тым үлкен (15 МБ-қа дейін)", 'Файл тым үлкен (15 МБ-қа дейін)') : tw("k:Фото сақталмады!", 'Фото сақталмады!')));
 				if (done) done();
 			},
-			error: function () { mess('Фото сақталмады!'); if (done) done(); } });
+			error: function () { mess(tw("k:Фото сақталмады!", 'Фото сақталмады!')); if (done) done(); } });
 	}
 	$('.ctg_img_in').on('change', function(){
 		var f = this.files && this.files[0], id = $('.ctg_save').attr('data-id');
@@ -52,12 +53,12 @@ $(document).ready(function() {
 		var id = $('.ctg_save').attr('data-id');
 		if (!id) { ctgFile = null; ctgImg = ''; ctgPreview(); return; }
 		$.ajax({ url: '/products/catalog/get.php?img_del', type: 'POST', data: { id: id }, dataType: 'json',
-			success: function (r) { if (r && r.ok) { ctgImg = ''; ctgPreview(); mess('Фото өшірілді'); } else mess('Қате!'); } });
+			success: function (r) { if (r && r.ok) { ctgImg = ''; ctgPreview(); mess(tw("k:Фото өшірілді", 'Фото өшірілді')); } else mess(tw("k:Қате!", 'Қате!')); } });
 	});
 
 	// попап ашу / жабу
 	function ctgOpen(id, kz, ru, color, icon, img) {
-		$('.ctg_title').text(id ? 'Каталогты өзгерту' : 'Каталог қосу');
+		$('.ctg_title').text(id ? tw("k:Каталогты өзгерту", 'Каталогты өзгерту') : tw("k:Каталог қосу", 'Каталог қосу'));
 		$('.ctg_save').attr('data-id', id || '');
 		$('.ctg_name_kz_in').val(kz || '');
 		$('.ctg_name_ru_in').val(ru || '');
@@ -87,20 +88,20 @@ $(document).ready(function() {
 	// сақтау
 	$('.ctg_save').on('click', function(){
 		var btn = $(this);
-		if ($.trim($('.ctg_name_kz_in').val()) == '') { mess('Атауын жазыңыз'); return; }
+		if ($.trim($('.ctg_name_kz_in').val()) == '') { mess(tw("k:Атауын жазыңыз", 'Атауын жазыңыз')); return; }
 		$.ajax({
 			url: '/products/catalog/get.php?save', type: 'POST', dataType: 'html',
 			data: { id: btn.attr('data-id'), name_kz: $('.ctg_name_kz_in').val(), name_ru: $('.ctg_name_ru_in').val(), color: ctgColor, icon: ctgIcon, branch: $('.ctg_br_in').length ? $('.ctg_br_in').val() : null },
-			beforeSend: function(){ mess('Сақталуда..') },
+			beforeSend: function(){ mess(tw("k:Сақталуда..", 'Сақталуда..')) },
 			success: function(data){
 				if (String(data).indexOf('yes') === 0) {
 					var nid = String(data).split(':')[1];
-					var fin = function () { mess('Сақталды'); ctgChanged = false; ctgClose(); ajx('.ctg_c') };
+					var fin = function () { mess(tw("k:Сақталды", 'Сақталды')); ctgChanged = false; ctgClose(); ajx('.ctg_c') };
 					if (ctgFile && nid) ctgUpload(nid, ctgFile, fin); else fin();
 				}
-				else { mess('Сақталмады: ' + $('<div>').text(String(data).replace(/^error:?\s*/, '') || 'белгісіз қате').html(), 'err'); console.log(data) }
+				else { mess(tw("k:Сақталмады: ", 'Сақталмады: ') + $('<div>').text(String(data).replace(/^error:?\s*/, '') || tw("k:белгісіз қате", 'белгісіз қате')).html(), 'err'); console.log(data) }
 			},
-			error: function () { mess('Байланыс қатесі, қайта көріңіз', 'err') },
+			error: function () { mess(tw("k:Байланыс қатесі, қайта көріңіз", 'Байланыс қатесі, қайта көріңіз'), 'err') },
 		});
 	});
 	$('.ctg_name_kz_in, .ctg_name_ru_in').on('keydown', function(e){ if (e.key == 'Enter') $('.ctg_save').click() });
@@ -109,14 +110,14 @@ $(document).ready(function() {
 	$('html').on('click', '.ctg_del', function(){
 		var b = $(this), row = b.closest('.ctg_i');
 		var cnt = Number(b.attr('data-cnt'));
-		ask('Каталогты архивке жіберейік пе?' + (cnt > 0 ? '<br>Ішіндегі ' + cnt + ' тауар «Каталогсыз» тобына түседі.' : '') + '<br>Толық өшпейді.', function(){ $.ajax({
+		ask(tw("k:Каталогты архивке жіберейік пе?", 'Каталогты архивке жіберейік пе?') + (cnt > 0 ? tw("k:<br>Ішіндегі ", '<br>Ішіндегі ') + cnt + tw("k: тауар «Каталогсыз» тобына түседі.", ' тауар «Каталогсыз» тобына түседі.') : '') + tw("k:<br>Толық өшпейді.", '<br>Толық өшпейді.'), function(){ $.ajax({
 			url: '/products/catalog/get.php?delete', type: 'POST', dataType: 'html',
 			data: { id: row.attr('data-id') },
 			success: function(data){
-				if (data == 'yes') { var lst = row.closest('.ctg_list'); row.remove(); ctgRenumber(); ctgSaveSort(lst); mess('Архивке жіберілді', 'ok') }
-				else { mess('Қате!'); console.log(data) }
+				if (data == 'yes') { var lst = row.closest('.ctg_list'); row.remove(); ctgRenumber(); ctgSaveSort(lst); mess(tw("k:Архивке жіберілді", 'Архивке жіберілді'), 'ok') }
+				else { mess(tw("k:Қате!", 'Қате!')); console.log(data) }
 			},
-		}) }, { ok: 'Архивке' });
+		}) }, { ok: tw("k:Архивке", 'Архивке') });
 	});
 
 	// рет: әр точканың санаттары бөлек тізім (.ctg_list), реті тек сол топ ішінде (1..N), басқа топқа өтпейді
@@ -132,8 +133,8 @@ $(document).ready(function() {
 			$.ajax({
 				url: '/products/catalog/get.php?sort', type: 'POST', dataType: 'html',
 				data: { ids: ids },
-				success: function(data){ if (data == 'yes') mess('Рет сақталды'); else { mess('Рет сақталмады!'); console.log(data) } },
-				error: function(){ mess('Рет сақталмады!') },
+				success: function(data){ if (data == 'yes') mess(tw("k:Рет сақталды", 'Рет сақталды')); else { mess(tw("k:Рет сақталмады!", 'Рет сақталмады!')); console.log(data) } },
+				error: function(){ mess(tw("k:Рет сақталмады!", 'Рет сақталмады!')) },
 			});
 		}, 300);
 	}
@@ -147,11 +148,11 @@ $(document).ready(function() {
 			data: { id: b.closest('.ctg_i').attr('data-id'), on: on ? 1 : '' },
 			success: function(data){
 				b.removeClass('ctg_rec_busy');
-				if (data != 'yes') { mess('Сақталмады!'); return }
+				if (data != 'yes') { mess(tw("k:Сақталмады!", 'Сақталмады!')); return }
 				b.toggleClass('ctg_rec_on', on).find('i').attr('class', (on ? 'fas' : 'fal') + ' fa-star');
-				mess(on ? 'Санат QR мәзірге қосылды' : 'Санат QR мәзірден алынды');
+				mess(on ? tw("k:Санат QR мәзірге қосылды", 'Санат QR мәзірге қосылды') : tw("k:Санат QR мәзірден алынды", 'Санат QR мәзірден алынды'));
 			},
-			error: function(){ b.removeClass('ctg_rec_busy'); mess('Сақталмады!') },
+			error: function(){ b.removeClass('ctg_rec_busy'); mess(tw("k:Сақталмады!", 'Сақталмады!')) },
 		});
 	});
 	$('html').on('click', '.ctg_up', function(){

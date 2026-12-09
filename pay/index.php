@@ -49,7 +49,7 @@
 	$wa = preg_replace('/\D/', '', (string)$pay_wa);
 	if (strlen($wa) == 11 && $wa[0] == '8') $wa = '7' . substr($wa, 1);
 	$wa_show = strlen($wa) == 11 ? '8 (' . substr($wa, 1, 3) . ') ' . substr($wa, 4, 3) . '-' . substr($wa, 7, 2) . '-' . substr($wa, 9, 2) : $wa;
-	$wa_text = 'Сәлеметсіз бе, Berik Duken төлемінің чегін жіберемін. Компания: ' . (string)@$c['name'];
+	$wa_text = t::w('k:Сәлеметсіз бе, Berik Duken төлемінің чегін жіберемін. Компания: ', 'Сәлеметсіз бе, Berik Duken төлемінің чегін жіберемін. Компания: ') . (string)@$c['name'];
 	$wa_url = $wa ? 'https://wa.me/' . $wa . '?text=' . rawurlencode($wa_text) : '';
 
 	// site setting

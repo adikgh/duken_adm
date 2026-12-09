@@ -62,13 +62,13 @@
             <div class="ucours_tm">
                <div class="btn btn_cl product_add_pop">
                   <i class="fal fa-plus"></i>
-                  <span>Добавить товар</span>
+                  <span><?=t::h('k:Добавить товар', 'Добавить товар')?></span>
                </div>
             </div>
          </div>
          <? if ($page_all > 1): ?>
             <div class="ucours_tr">
-               <div class="ucours_trn">Страница: <?=$page?>/<?=$page_all?></div>
+               <div class="ucours_trn"><?=t::h('k:Страница:', 'Страница:')?> <?=$page?>/<?=$page_all?></div>
                <div class="ucours_trnc">
                   <a class="ucours_trnci <?=($page>1?'':'ucours_trnci_ds')?>" href="<?=$url_full?>&page=<?=$page-1?>"><i class="fal fa-angle-left"></i></a>
                   <a class="ucours_trnci <?=($page<$page_all?'':'ucours_trnci_ds')?>" href="<?=$url_full?>&page=<?=$page+1?>"><i class="fal fa-angle-right"></i></a>
@@ -81,17 +81,17 @@
       <div class="uc_u">
          <div class="uc_us">
             <div class="form_im uc_usn">
-               <input type="text" placeholder="Поиск" class="#product_search">
+               <input type="text" placeholder="<?=t::h('k:Поиск', 'Поиск')?>" class="#product_search">
                <i class="fal fa-search form_icon"></i>
             </div>
          </div>
          <div class="uc_uh">
             <div class="uc_uh2">
                <div class="uc_uh_number">#</div>
-               <div class="uc_uh_name">Наименование</div>
-					<div class="uc_uh_other">Цвет и размер</div>
-               <div class="uc_uh_other">Цена продажи</div>
-               <div class="uc_uh_other">Количество</div>
+               <div class="uc_uh_name"><?=t::h('k:Наименование', 'Наименование')?></div>
+					<div class="uc_uh_other"><?=t::h('k:Цвет и размер', 'Цвет и размер')?></div>
+               <div class="uc_uh_other"><?=t::h('k:Цена продажи', 'Цена продажи')?></div>
+               <div class="uc_uh_other"><?=t::h('k:Количество', 'Количество')?></div>
             </div>
             <div class="uc_uh_cn"></div>
          </div>
@@ -117,7 +117,7 @@
                            </div>
                         </a>
 								<div class="uc_uin_other"><?=(product::pr_color($item_d['color_id']))['name_ru']?>, <?=(product::pr_size($item_d['size_id']))['name']?></div>
-								<div class="uc_uin_other"><?=($item_d['price']?$item_d['price'].' ₸':'<m>Цена не указана</m>')?></div>
+								<div class="uc_uin_other"><?=($item_d['price']?$item_d['price'].' ₸':t::w('k:<m>Цена не указана</m>', '<m>Цена не указана</m>'))?></div>
                         <div class="uc_uin_calc">
 									<div class="uc_uin_calc2" data-id="<?=$view_d['id']?>" data-quantity="<?=$view_d['quantity']?>">
 										<div class="uc_uin_calc_m pitem_minus"><i class="fal fa-minus"></i></div>
@@ -131,15 +131,15 @@
 								<div class="menu_c uc_uibs">
 									<a class="menu_ci" target="_blank" href="/products/item/view/?id=<?=$item_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-external-link"></i></div>
-										<div class="menu_cih">Открыть товар</div>
+										<div class="menu_cih"><?=t::h('k:Открыть товар', 'Открыть товар')?></div>
 									</a>
 									<div class="menu_ci product2_add_pop" data-id="<?=$pr_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-clone"></i></div>
-										<div class="menu_cih">Дублировать товар</div>
+										<div class="menu_cih"><?=t::h('k:Дублировать товар', 'Дублировать товар')?></div>
 									</div>
 									<div class="menu_ci uc_uib_del pitem_btn_delete" data-id="<?=$view_d['id']?>">
 										<div class="menu_cin"><i class="fal fa-trash-alt"></i></div>
-										<div class="menu_cih">Удалить товар</div>
+										<div class="menu_cih"><?=t::h('k:Удалить товар', 'Удалить товар')?></div>
 									</div>
 								</div>
 							</div>
@@ -147,7 +147,7 @@
 					<? endwhile ?>
 				</div>
          <? else: ?>
-            <div class="ds_nr"><i class="fal fa-ghost"></i><p>НЕТ</p></div>
+            <div class="ds_nr"><i class="fal fa-ghost"></i><p><?=t::h('k:НЕТ', 'НЕТ')?></p></div>
          <? endif ?>
       </div>
 

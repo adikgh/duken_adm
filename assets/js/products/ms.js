@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
    // add quantity
 	$('.product_quantity_add_pop').click(function(){
 		$('.product_quantity_add_block').addClass('pop_bl_act');
@@ -18,7 +19,7 @@
             } else console.log(data);
          },
          beforeSend: function(){ },
-         error: function(data){ mess('Ошибка..') }
+         error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
       })
 	})
 	$('.product_quantity_add_back').click(function(){
@@ -49,10 +50,10 @@
                } else console.log(data);
             },
             beforeSend: function(){ },
-            error: function(data){ mess('Ошибка..') }
+            error: function(data){ mess(tw("k:Ошибка..", 'Ошибка..')) }
          })
 
-      } else console.log('Тандау');
+      } else console.log(tw("k:Тандау", 'Тандау'));
 
          // var color = '<div class="form_table_ii">' + $('.color').html() + '</div>'; $('.color').html($('.color').data('txt')); $('.color').data('val', '');
          // var size = '<div class="form_table_ii">' + $('.size').html() + '</div>'; $('.size').html($('.size').data('txt')); $('.size').data('val', '');

@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -84,8 +85,8 @@ $(document).ready(function() {
 			beforeSend: function(){ },
 			error: function(data){ },
 			success: function(data){
-				if (data == 'yes') mess('Успешно')
-				else mess('Ошибка!'); console.log(data);
+				if (data == 'yes') mess(tw("k:Успешно", 'Успешно'))
+				else mess(tw("k:Ошибка!", 'Ошибка!')); console.log(data);
 			},
 		})
 	})
@@ -94,27 +95,27 @@ $(document).ready(function() {
 	// delete
 	$('html').on('click', '.pr_btn_delete', function() {
 		btn = $(this)
-		ask('Тауарды архивке жіберейік пе?<br>Ол толық өшпейді.', function(){ $.ajax({
+		ask(tw("k:Тауарды архивке жіберейік пе?<br>Ол толық өшпейді.", 'Тауарды архивке жіберейік пе?<br>Ол толық өшпейді.'), function(){ $.ajax({
 			url: "/products/get.php?product_delete",
 			type: "POST",
 			dataType: "html",
 			data: ({ id: btn.attr('data-id'), }),
 			success: function(data){
 				if (data == 'yes') {
-					mess('Архивке жіберілді', 'ok')
+					mess(tw("k:Архивке жіберілді", 'Архивке жіберілді'), 'ok')
 					ajxReload(btn)
-				} else { mess('Қате!'); console.log(data); }
+				} else { mess(tw("k:Қате!", 'Қате!')); console.log(data); }
 			},
 			beforeSend: function(){ },
 			error: function(data){ }
-		}) }, { ok: 'Архивке' })
+		}) }, { ok: tw("k:Архивке", 'Архивке') })
 	})
 
 
    // product_img_add
 	$("html").on('change', '.product_img', function(){
 		tfile = $(this)
-		if (window.FormData === undefined) mess('Бұл формат келмейді')
+		if (window.FormData === undefined) mess(tw("k:Бұл формат келмейді", 'Бұл формат келмейді'))
 		else {
 			var formData = new FormData();
 			formData.append('file', $(this)[0].files[0]);
@@ -182,15 +183,15 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') {
-						mess('Сақталды')
+						mess(tw("k:Сақталды", 'Сақталды'))
 						$('.product_add_block, .product2_add_block').removeClass('pop_bl_act'); $('#html').removeClass('ovr_h')
 						ajxReload('.pr_page')
-					} else mess(data == 'branch' ? 'Точканы таңдаңыз' : (String(data).indexOf('limit:') === 0 || String(data).indexOf('bc:') === 0 ? $('<div>').text(String(data).slice(String(data).indexOf(':') + 1)).html() : 'Ошибка!')); console.log(data);
+					} else mess(data == 'branch' ? tw("k:Точканы таңдаңыз", 'Точканы таңдаңыз') : (String(data).indexOf('limit:') === 0 || String(data).indexOf('bc:') === 0 ? $('<div>').text(String(data).slice(String(data).indexOf(':') + 1)).html() : tw("k:Ошибка!", 'Ошибка!'))); console.log(data);
 				},
-				beforeSend: function(){ mess('Отправка..') },
+				beforeSend: function(){ mess(tw("k:Отправка..", 'Отправка..')) },
 				error: function(data){ }
 			})
-		} else mess('Введите свой данный')
+		} else mess(tw("k:Введите свой данный", 'Введите свой данный'))
 	})
 
 
@@ -222,7 +223,7 @@ $(document).ready(function() {
 	$('html').on('click', '.dpr_img_add', function(){ $(this).siblings('.dpr_img').click() })
 	$('html').on('click', '.dproduct_add', function() {		
 		if ($('.dpr_article').attr('data-sel') != 1) {
-			if ($('.dpr_article').attr('data-sel') != 1) mess('Введите свой данный')
+			if ($('.dpr_article').attr('data-sel') != 1) mess(tw("k:Введите свой данный", 'Введите свой данный'))
 		} else {
 			$.ajax({
 				url: "/products/get.php?product_add",
@@ -240,12 +241,12 @@ $(document).ready(function() {
 				}),
 				success: function(data){
 					if (data == 'yes') {
-						mess('Сақталды')
+						mess(tw("k:Сақталды", 'Сақталды'))
 						$('.product_add_block, .product2_add_block').removeClass('pop_bl_act'); $('#html').removeClass('ovr_h')
 						ajxReload('.pr_page')
-					} else mess(data == 'branch' ? 'Точканы таңдаңыз' : (String(data).indexOf('limit:') === 0 ? String(data).slice(6) : 'Ошибка!')); console.log(data);
+					} else mess(data == 'branch' ? tw("k:Точканы таңдаңыз", 'Точканы таңдаңыз') : (String(data).indexOf('limit:') === 0 ? String(data).slice(6) : tw("k:Ошибка!", 'Ошибка!'))); console.log(data);
 				},
-				beforeSend: function(){ mess('Отправка..') },
+				beforeSend: function(){ mess(tw("k:Отправка..", 'Отправка..')) },
 				error: function(data){ }
 			})
 		}

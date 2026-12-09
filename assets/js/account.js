@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // Аккаунт поп-апы: мәзірдегі «Аккаунт» басқанда ашылады. Аты-жөнін сақтау, парольді ауыстыру.
 (function () {
 	if (window.acpReady) return; window.acpReady = 1;
@@ -31,8 +32,8 @@
 		btn.classList.add('acp_wait');
 		return fetch('/acc/get.php?' + what, { method: 'POST', body: d })
 			.then(function (r) { return r.json(); })
-			.catch(function () { return { ok: false, msg: 'Байланыс қатесі, қайта көріңіз' }; })
-			.then(function (r) { btn.classList.remove('acp_wait'); mess(r.msg || 'Қате', r.ok ? 'ok' : 'err'); return r; });
+			.catch(function () { return { ok: false, msg: tw("k:Байланыс қатесі, қайта көріңіз", 'Байланыс қатесі, қайта көріңіз') }; })
+			.then(function (r) { btn.classList.remove('acp_wait'); mess(r.msg || tw("k:Қате", 'Қате'), r.ok ? 'ok' : 'err'); return r; });
 	}
 
 	$(document).on('submit', '.acp_prof', function (e) {
@@ -49,7 +50,7 @@
 	$(document).on('submit', '.acp_pass', function (e) {
 		e.preventDefault();
 		var f = this;
-		if (f.elements['new'].value !== f.elements.new2.value) return mess('Жаңа парольдер сәйкес емес', 'err');
+		if (f.elements['new'].value !== f.elements.new2.value) return mess(tw("k:Жаңа парольдер сәйкес емес", 'Жаңа парольдер сәйкес емес'), 'err');
 		send(f, 'pass').then(function (r) { if (r.ok) { f.reset(); close(); } });
 	});
 

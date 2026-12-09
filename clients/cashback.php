@@ -12,7 +12,7 @@
 	$msg = '';
 
 	if ($ready && $_SERVER['REQUEST_METHOD'] == 'POST') {
-		if (!hash_equals($_SESSION['csrf'], (string)@$_POST['csrf'])) $msg = 'Бетті жаңартып, қайта көріңіз';
+		if (!hash_equals($_SESSION['csrf'], (string)@$_POST['csrf'])) $msg = t::w('k:Бетті жаңартып, қайта көріңіз', 'Бетті жаңартып, қайта көріңіз');
 		else {
 			$old = loyalty::cfg($cmp);
 			$on = !empty($_POST['cashback_on']);
@@ -44,7 +44,7 @@
 			header('location: /clients/cashback.php?saved=1'); exit;
 		}
 	}
-	if (@$_GET['saved']) $msg = 'Сақталды';
+	if (@$_GET['saved']) $msg = t::w('k:Сақталды', 'Сақталды');
 
 	$cfg = loyalty::cfg($cmp);
 	if ($ready) loyalty::sync($cmp);
@@ -84,13 +84,13 @@
 			$pm_rows[] = $r;
 		}
 	}
-	$pm_mn = ['01' => 'Қаңтар', '02' => 'Ақпан', '03' => 'Наурыз', '04' => 'Сәуір', '05' => 'Мамыр', '06' => 'Маусым', '07' => 'Шілде', '08' => 'Тамыз', '09' => 'Қыркүйек', '10' => 'Қазан', '11' => 'Қараша', '12' => 'Желтоқсан'];
-	$tnames = ['earn' => 'Түсті', 'spend' => 'Жұмсалды', 'cancel' => 'Қайтарылды (статус)', 'refund' => 'Клиентке қайтты', 'ret_back' => 'Қайтару: кэшбэк қайтты', 'ret_earn' => 'Қайтару: түскені алынды', 'manual' => 'Қолмен'];
+	$pm_mn = ['01' => t::w('k:Қаңтар', 'Қаңтар'), '02' => t::w('k:Ақпан', 'Ақпан'), '03' => t::w('k:Наурыз', 'Наурыз'), '04' => t::w('k:Сәуір', 'Сәуір'), '05' => t::w('k:Мамыр', 'Мамыр'), '06' => t::w('k:Маусым', 'Маусым'), '07' => t::w('k:Шілде', 'Шілде'), '08' => t::w('k:Тамыз', 'Тамыз'), '09' => t::w('k:Қыркүйек', 'Қыркүйек'), '10' => t::w('k:Қазан', 'Қазан'), '11' => t::w('k:Қараша', 'Қараша'), '12' => t::w('k:Желтоқсан', 'Желтоқсан')];
+	$tnames = ['earn' => t::w('k:Түсті', 'Түсті'), 'spend' => t::w('k:Жұмсалды', 'Жұмсалды'), 'cancel' => t::w('k:Қайтарылды (статус)', 'Қайтарылды (статус)'), 'refund' => t::w('k:Клиентке қайтты', 'Клиентке қайтты'), 'ret_back' => t::w('k:Қайтару: кэшбэк қайтты', 'Қайтару: кэшбэк қайтты'), 'ret_earn' => t::w('k:Қайтару: түскені алынды', 'Қайтару: түскені алынды'), 'manual' => t::w('k:Қолмен', 'Қолмен')];
 
 	// site setting
 	$menu_name = 'clients';
-	$page_name = 'Кэшбэк';
-	$page_back = ['/clients/', 'Клиенттер'];
+	$page_name = t::w('k:Кэшбэк', 'Кэшбэк');
+	$page_back = ['/clients/', t::w('k:Клиенттер', 'Клиенттер')];
 	$css = ['clients', 'loyalty'];
 	$js = ['loyalty'];
 ?>
@@ -99,7 +99,7 @@
 <div class="bl_c cl_page lc_page">
 
 	<? if (!$ready): ?>
-		<div class="cl_box"><div class="cl_empty">Базаға кэшбэк кестелері әлі қосылмаған (berik_cashback.sql).</div></div>
+		<div class="cl_box"><div class="cl_empty"><?=t::h('k:Базаға кэшбэк кестелері әлі қосылмаған (berik_cashback.sql).', 'Базаға кэшбэк кестелері әлі қосылмаған (berik_cashback.sql).')?></div></div>
 	<? else: ?>
 
 	<? if ($msg): ?><div class="lc_msg"><?=htmlspecialchars($msg)?></div><? endif ?>
@@ -109,110 +109,110 @@
 
 		<div class="cl_box lc_set lc_tg<?=($cfg['cashback'] ? '' : ' lc_off')?>">
 			<div class="cl_box_h">
-				<div><i class="fal fa-coins"></i> Кэшбэк</div>
-				<label class="lc_sw"><input type="hidden" name="cashback_on" value="0"><input type="checkbox" name="cashback_on" value="1"<?=($cfg['cashback'] ? ' checked' : '')?>><i></i><span class="lc_sw_t"><?=($cfg['cashback'] ? 'Қосулы' : 'Өшірулі')?></span></label>
+				<div><i class="fal fa-coins"></i> <?=t::h('k:Кэшбэк', 'Кэшбэк')?></div>
+				<label class="lc_sw"><input type="hidden" name="cashback_on" value="0"><input type="checkbox" name="cashback_on" value="1"<?=($cfg['cashback'] ? ' checked' : '')?>><i></i><span class="lc_sw_t"><?=($cfg['cashback'] ? t::w('k:Қосулы', 'Қосулы') : t::w('k:Өшірулі', 'Өшірулі'))?></span></label>
 			</div>
-			<div class="lc_off_note">Кэшбэк өшірулі. Қосу үшін ауыстырғышты басып, «Сақтау» басыңыз.</div>
+			<div class="lc_off_note"><?=t::h('k:Кэшбэк өшірулі. Қосу үшін ауыстырғышты басып, «Сақтау» басыңыз.', 'Кэшбэк өшірулі. Қосу үшін ауыстырғышты басып, «Сақтау» басыңыз.')?></div>
 
 			<div class="lc_body">
 				<div class="lc_row">
-					<label class="cl_lbl">Кэшбэк пайызы</label>
+					<label class="cl_lbl"><?=t::h('k:Кэшбэк пайызы', 'Кэшбэк пайызы')?></label>
 					<div class="lc_num"><input type="number" name="cashback_percent" class="cl_inp" min="0" max="50" step="0.5" value="<?=$fmt($cfg['percent'] ?: 1)?>"><span>%</span></div>
-					<div class="cl_small">Сатылым аяқталғанда клиентке тауар сомасының осынша пайызы түседі.</div>
+					<div class="cl_small"><?=t::h('k:Сатылым аяқталғанда клиентке тауар сомасының осынша пайызы түседі.', 'Сатылым аяқталғанда клиентке тауар сомасының осынша пайызы түседі.')?></div>
 				</div>
 
 				<? if (loyalty::steps_on()): $sl = $steps; $sl[] = ['from' => '', 'percent' => '']; $sl[] = ['from' => '', 'percent' => '']; ?>
 				<div class="lc_row lc_tg lc_tg_sm<?=($steps ? '' : ' lc_off')?>">
-					<label class="lc_sw lc_sw_sm"><input type="hidden" name="steps_on" value="0"><input type="checkbox" name="steps_on" value="1"<?=($steps ? ' checked' : '')?>><i></i><span>Сома бойынша сатылар</span></label>
+					<label class="lc_sw lc_sw_sm"><input type="hidden" name="steps_on" value="0"><input type="checkbox" name="steps_on" value="1"<?=($steps ? ' checked' : '')?>><i></i><span><?=t::h('k:Сома бойынша сатылар', 'Сома бойынша сатылар')?></span></label>
 					<div class="lc_body">
 					<div class="lc_steps">
 						<? foreach ($sl as $i => $sv): ?>
 						<div class="lc_step">
-							<span>Тауар сомасы</span>
+							<span><?=t::h('k:Тауар сомасы', 'Тауар сомасы')?></span>
 							<div class="lc_num lc_num_sum"><input type="number" name="step[<?=$i?>][from]" class="cl_inp" min="0" value="<?=$sv['from']?>" placeholder="0"></div>
-							<span>₸-дан бастап</span>
+							<span>₸-<?=t::h('k:дан бастап', 'дан бастап')?></span>
 							<i class="fal fa-arrow-right"></i>
 							<div class="lc_num"><input type="number" name="step[<?=$i?>][percent]" class="cl_inp" min="0" max="50" step="0.5" value="<?=($sv['percent'] === '' ? '' : $fmt($sv['percent']))?>"><span>%</span></div>
 						</div>
 						<? endforeach ?>
 					</div>
-					<div class="cl_small">Сатылым неғұрлым үлкен болса, соғұрлым көп пайыз беріледі.</div>
+					<div class="cl_small"><?=t::h('k:Сатылым неғұрлым үлкен болса, соғұрлым көп пайыз беріледі.', 'Сатылым неғұрлым үлкен болса, соғұрлым көп пайыз беріледі.')?></div>
 					</div>
-					<div class="lc_off_note">Барлық тапсырысқа бір пайыз.</div>
+					<div class="lc_off_note"><?=t::h('k:Барлық тапсырысқа бір пайыз.', 'Барлық тапсырысқа бір пайыз.')?></div>
 				</div>
 				<? endif ?>
 
 				<? if (loyalty::paymax_on()): $pmv = [0, 10, 20, 30, 50]; $pm = (int)$cfg['pay_max']; $pm_x = !in_array($pm, $pmv); ?>
 				<div class="lc_row">
-					<label class="cl_lbl">Кэшбэкпен ең көбі қанша төлеуге болады</label>
+					<label class="cl_lbl"><?=t::h('k:Кэшбэкпен ең көбі қанша төлеуге болады', 'Кэшбэкпен ең көбі қанша төлеуге болады')?></label>
 					<div class="lc_chips">
 						<input type="hidden" name="cashback_pay_max" value="<?=$pm?>">
-						<? foreach ($pmv as $v): ?><button type="button" class="lc_chip<?=(!$pm_x && $pm == $v ? ' lc_chip_on' : '')?>" data-v="<?=$v?>"><?=($v ? $v.'%' : 'Шексіз')?></button><? endforeach ?>
-						<button type="button" class="lc_chip lc_chip_x<?=($pm_x ? ' lc_chip_on' : '')?>" data-v="x">Басқа</button>
+						<? foreach ($pmv as $v): ?><button type="button" class="lc_chip<?=(!$pm_x && $pm == $v ? ' lc_chip_on' : '')?>" data-v="<?=$v?>"><?=($v ? $v.'%' : t::w('k:Шексіз', 'Шексіз'))?></button><? endforeach ?>
+						<button type="button" class="lc_chip lc_chip_x<?=($pm_x ? ' lc_chip_on' : '')?>" data-v="x"><?=t::h('k:Басқа', 'Басқа')?></button>
 						<div class="lc_num lc_pm_x"<?=($pm_x ? '' : ' hidden')?>><input type="number" class="cl_inp" min="1" max="99" value="<?=($pm_x ? $pm : '')?>" placeholder="25"><span>%</span></div>
 					</div>
-					<div class="cl_small">Сатылым сомасының үлесі; мысалы 30% болса, 10 000 ₸-ның 3 000 ₸-сы ғана кэшбэкпен.</div>
+					<div class="cl_small"><?=t::h('k:Сатылым сомасының үлесі; мысалы 30% болса, 10 000 ₸-ның 3 000 ₸-сы ғана кэшбэкпен.', 'Сатылым сомасының үлесі; мысалы 30% болса, 10 000 ₸-ның 3 000 ₸-сы ғана кэшбэкпен.')?></div>
 				</div>
 				<? endif ?>
 
-				<? if ($cfg['cashback'] && $cfg['from']): ?><div class="cl_small">Басталды: <?=clients::dt($cfg['from'])?></div><? endif ?>
+				<? if ($cfg['cashback'] && $cfg['from']): ?><div class="cl_small"><?=t::h('k:Басталды:', 'Басталды:')?> <?=clients::dt($cfg['from'])?></div><? endif ?>
 			</div>
-			<div class="lc_save"><button type="submit" class="cl_btn cl_btn_green"><i class="fal fa-check"></i> Сақтау</button></div>
+			<div class="lc_save"><button type="submit" class="cl_btn cl_btn_green"><i class="fal fa-check"></i> <?=t::h('k:Сақтау', 'Сақтау')?></button></div>
 		</div>
 	</form>
 
 	<div class="cl_cards cl_cards_3 lc_cards">
-		<div class="cl_card"><div class="cl_card_h">Клиенттердегі кэшбэк</div><div class="cl_card_v cl_c_green"><?=clients::sum($st['balance'])?></div><div class="cl_card_s"><?=$st['clients']?> клиентте</div></div>
-		<div class="cl_card"><div class="cl_card_h">Осы айда түсті</div><div class="cl_card_v"><?=clients::sum($st['earn_m'])?></div></div>
-		<div class="cl_card"><div class="cl_card_h">Осы айда жұмсалды</div><div class="cl_card_v"><?=clients::sum($st['spend_m'])?></div></div>
+		<div class="cl_card"><div class="cl_card_h"><?=t::h('k:Клиенттердегі кэшбэк', 'Клиенттердегі кэшбэк')?></div><div class="cl_card_v cl_c_green"><?=clients::sum($st['balance'])?></div><div class="cl_card_s"><?=$st['clients']?> <?=t::h('k:клиентте', 'клиентте')?></div></div>
+		<div class="cl_card"><div class="cl_card_h"><?=t::h('k:Осы айда түсті', 'Осы айда түсті')?></div><div class="cl_card_v"><?=clients::sum($st['earn_m'])?></div></div>
+		<div class="cl_card"><div class="cl_card_h"><?=t::h('k:Осы айда жұмсалды', 'Осы айда жұмсалды')?></div><div class="cl_card_v"><?=clients::sum($st['spend_m'])?></div></div>
 	</div>
 
 	<div class="cl_box cl_table lc_tbl lc_paid">
-		<div class="cl_box_h"><div><i class="fal fa-coins"></i> Кэшбэкпен төленген тапсырыстар</div>
+		<div class="cl_box_h"><div><i class="fal fa-coins"></i> <?=t::h('k:Кэшбэкпен төленген тапсырыстар', 'Кэшбэкпен төленген тапсырыстар')?></div>
 			<div class="lc_mnav" data-ajx-nav=".lc_page"><a href="/clients/cashback.php?m=<?=$pm_prev?>">‹</a> <b><?=$pm_mn[substr($pm_m, 5, 2)].' '.substr($pm_m, 0, 4)?></b> <a href="/clients/cashback.php?m=<?=$pm_next?>">›</a></div></div>
-		<div class="cl_small lc_tbl_s">Барлығы <?=$pm_tot['n']?> тапсырыс · кэшбэкпен <b><?=clients::sum($pm_tot['cb'])?></b> · тапсырыстар сомасы <?=clients::sum($pm_tot['sum'])?><?=($pm_tot['sum'] ? ' · үлесі '.round($pm_tot['cb'] * 100 / $pm_tot['sum'], 1).'%' : '')?><?=($cfg['pay_max'] ? ' · шек '.$cfg['pay_max'].'%' : '')?></div>
+		<div class="cl_small lc_tbl_s"><?=t::h('k:Барлығы', 'Барлығы')?> <?=$pm_tot['n']?> <?=t::h('k:тапсырыс · кэшбэкпен', 'тапсырыс · кэшбэкпен')?> <b><?=clients::sum($pm_tot['cb'])?></b> · <?=t::h('k:тапсырыстар сомасы', 'тапсырыстар сомасы')?> <?=clients::sum($pm_tot['sum'])?><?=($pm_tot['sum'] ? t::w('k: · үлесі ', ' · үлесі ').round($pm_tot['cb'] * 100 / $pm_tot['sum'], 1).'%' : '')?><?=($cfg['pay_max'] ? t::w('k: · шек ', ' · шек ').$cfg['pay_max'].'%' : '')?></div>
 		<div class="cl_tr cl_th">
-			<div class="cl_td">Күні</div>
-			<div class="cl_td cl_td_name">Клиент</div>
-			<div class="cl_td">Чек</div>
-			<div class="cl_td lc_r">Сомасы</div>
-			<div class="cl_td lc_r">Кэшбэкпен</div>
-			<div class="cl_td lc_r">Үлесі</div>
+			<div class="cl_td"><?=t::h('k:Күні', 'Күні')?></div>
+			<div class="cl_td cl_td_name"><?=t::h('k:Клиент', 'Клиент')?></div>
+			<div class="cl_td"><?=t::h('k:Чек', 'Чек')?></div>
+			<div class="cl_td lc_r"><?=t::h('k:Сомасы', 'Сомасы')?></div>
+			<div class="cl_td lc_r"><?=t::h('k:Кэшбэкпен', 'Кэшбэкпен')?></div>
+			<div class="cl_td lc_r"><?=t::h('k:Үлесі', 'Үлесі')?></div>
 		</div>
 		<? foreach ($pm_rows as $r): ?>
 			<div class="cl_tr<?=($r['bad'] ? ' lc_bad' : '')?>">
-				<div class="cl_td" data-h="Күні"><?=clients::dt($r['ins_dt'])?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Күні', 'Күні')?>"><?=clients::dt($r['ins_dt'])?></div>
 				<div class="cl_td cl_td_name"><? if ($r['client_id']): ?><a href="/clients/item.php?id=<?=$r['client_id']?>"><?=($r['name'] ? htmlspecialchars($r['name']) : clients::phone_view($r['phone']))?></a><? else: ?>—<? endif ?></div>
-				<div class="cl_td" data-h="Чек">#<?=htmlspecialchars($r['number'])?><?=($r['bad'] ? ' <small>бас тартылды, кэшбэк қайтты</small>' : '')?><?=((int)$r['pay_prepay'] > 0 ? ' <small>алдын ала төлем '.clients::sum($r['pay_prepay']).'</small>' : '')?></div>
-				<div class="cl_td lc_r" data-h="Сомасы"><?=clients::sum($r['full'])?></div>
-				<div class="cl_td lc_r" data-h="Кэшбэкпен"><b><?=clients::sum($r['pay_cashback'])?></b></div>
-				<div class="cl_td lc_r" data-h="Үлесі"><?=($r['full'] ? round($r['pay_cashback'] * 100 / $r['full']) : 0)?>%</div>
+				<div class="cl_td" data-h="<?=t::h('k:Чек', 'Чек')?>">#<?=htmlspecialchars($r['number'])?><?=($r['bad'] ? t::w('k: <small>бас тартылды, кэшбэк қайтты</small>', ' <small>бас тартылды, кэшбэк қайтты</small>') : '')?><?=((int)$r['pay_prepay'] > 0 ? t::w('k: <small>алдын ала төлем ', ' <small>алдын ала төлем ').clients::sum($r['pay_prepay']).'</small>' : '')?></div>
+				<div class="cl_td lc_r" data-h="<?=t::h('k:Сомасы', 'Сомасы')?>"><?=clients::sum($r['full'])?></div>
+				<div class="cl_td lc_r" data-h="<?=t::h('k:Кэшбэкпен', 'Кэшбэкпен')?>"><b><?=clients::sum($r['pay_cashback'])?></b></div>
+				<div class="cl_td lc_r" data-h="<?=t::h('k:Үлесі', 'Үлесі')?>"><?=($r['full'] ? round($r['pay_cashback'] * 100 / $r['full']) : 0)?>%</div>
 			</div>
 		<? endforeach ?>
-		<? if (!$pm_rows): ?><div class="cl_empty">Бұл айда кэшбэкпен төлем болмаған</div><? endif ?>
+		<? if (!$pm_rows): ?><div class="cl_empty"><?=t::h('k:Бұл айда кэшбэкпен төлем болмаған', 'Бұл айда кэшбэкпен төлем болмаған')?></div><? endif ?>
 	</div>
 
 	<div class="cl_box cl_table lc_tbl">
-		<div class="cl_box_h"><div><i class="fal fa-list"></i> Соңғы қозғалыстар</div></div>
+		<div class="cl_box_h"><div><i class="fal fa-list"></i> <?=t::h('k:Соңғы қозғалыстар', 'Соңғы қозғалыстар')?></div></div>
 		<div class="cl_tr cl_th">
-			<div class="cl_td">Күні</div>
-			<div class="cl_td cl_td_name">Клиент</div>
-			<div class="cl_td">Чек</div>
-			<div class="cl_td">Түрі</div>
-			<div class="cl_td lc_r">Сома</div>
-			<div class="cl_td lc_r">Балансы</div>
+			<div class="cl_td"><?=t::h('k:Күні', 'Күні')?></div>
+			<div class="cl_td cl_td_name"><?=t::h('k:Клиент', 'Клиент')?></div>
+			<div class="cl_td"><?=t::h('k:Чек', 'Чек')?></div>
+			<div class="cl_td"><?=t::h('k:Түрі', 'Түрі')?></div>
+			<div class="cl_td lc_r"><?=t::h('k:Сома', 'Сома')?></div>
+			<div class="cl_td lc_r"><?=t::h('k:Балансы', 'Балансы')?></div>
 		</div>
 		<? $has = false; while ($moves && $k = mysqli_fetch_assoc($moves)): $has = true; ?>
 			<div class="cl_tr">
-				<div class="cl_td" data-h="Күні"><?=clients::dt($k['ins_dt'])?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Күні', 'Күні')?>"><?=clients::dt($k['ins_dt'])?></div>
 				<div class="cl_td cl_td_name"><a href="/clients/item.php?id=<?=$k['client_id']?>"><?=($k['name'] ? htmlspecialchars($k['name']) : clients::phone_view($k['phone']))?></a></div>
-				<div class="cl_td" data-h="Чек"><?=($k['number'] ? '#'.htmlspecialchars($k['number']) : '—')?></div>
-				<div class="cl_td" data-h="Түрі"><?=htmlspecialchars(@$tnames[$k['type']] ?: $k['type'])?></div>
-				<div class="cl_td lc_r" data-h="Сома"><b class="<?=($k['amount'] > 0 ? 'cl_c_green' : '')?>"><?=($k['amount'] > 0 ? '+' : '−').clients::sum(abs($k['amount']))?></b></div>
-				<div class="cl_td lc_r" data-h="Балансы"><?=clients::sum($k['balance_after'])?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Чек', 'Чек')?>"><?=($k['number'] ? '#'.htmlspecialchars($k['number']) : '—')?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Түрі', 'Түрі')?>"><?=htmlspecialchars(@$tnames[$k['type']] ?: $k['type'])?></div>
+				<div class="cl_td lc_r" data-h="<?=t::h('k:Сома', 'Сома')?>"><b class="<?=($k['amount'] > 0 ? 'cl_c_green' : '')?>"><?=($k['amount'] > 0 ? '+' : '−').clients::sum(abs($k['amount']))?></b></div>
+				<div class="cl_td lc_r" data-h="<?=t::h('k:Балансы', 'Балансы')?>"><?=clients::sum($k['balance_after'])?></div>
 			</div>
 		<? endwhile ?>
-		<? if (!$has): ?><div class="cl_empty">Әзірге жоқ</div><? endif ?>
+		<? if (!$has): ?><div class="cl_empty"><?=t::h('k:Әзірге жоқ', 'Әзірге жоқ')?></div><? endif ?>
 	</div>
 
 	<? endif ?>

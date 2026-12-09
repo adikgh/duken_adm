@@ -29,7 +29,7 @@
 	$q = function ($k, $v) { $g = $_GET; if ($v === '' || $v === null) unset($g[$k]); else $g[$k] = $v; return '/stock/'.($g ? '?'.http_build_query($g) : ''); };
 
 	$menu_name = 'stock';
-	$page_name = 'Склад';
+	$page_name = t::w('k:Склад', 'Склад');
 	$css = ['stock'];
 	$js = ['stock'];
 ?>
@@ -40,37 +40,37 @@
 	<? stk_tabs('index'); ?>
 
 	<div class="wb_cards">
-		<div class="wb_card"><div class="wb_card_h">Тауар түрі складта</div><div class="wb_card_v"><?=(int)$tot['n']?></div></div>
-		<div class="wb_card"><div class="wb_card_h">Сатып алу бағасымен</div><div class="wb_card_v"><?=stk::sum($tot['cost_sum'])?></div></div>
-		<div class="wb_card"><div class="wb_card_h">Сату бағасымен</div><div class="wb_card_v"><?=stk::sum($sell['s'])?></div></div>
-		<a class="wb_card wb_card_link" href="<?=stk::h($q('f', 'low'))?>"><div class="wb_card_h">Аз қалғандар</div><div class="wb_card_v <?=((int)$low['n'] ? 'wb_c_red' : '')?>"><?=(int)$low['n']?></div><div class="wb_card_s">ең аз қалдықтан төмен</div></a>
+		<div class="wb_card"><div class="wb_card_h"><?=t::h('k:Тауар түрі складта', 'Тауар түрі складта')?></div><div class="wb_card_v"><?=(int)$tot['n']?></div></div>
+		<div class="wb_card"><div class="wb_card_h"><?=t::h('k:Сатып алу бағасымен', 'Сатып алу бағасымен')?></div><div class="wb_card_v"><?=stk::sum($tot['cost_sum'])?></div></div>
+		<div class="wb_card"><div class="wb_card_h"><?=t::h('k:Сату бағасымен', 'Сату бағасымен')?></div><div class="wb_card_v"><?=stk::sum($sell['s'])?></div></div>
+		<a class="wb_card wb_card_link" href="<?=stk::h($q('f', 'low'))?>"><div class="wb_card_h"><?=t::h('k:Аз қалғандар', 'Аз қалғандар')?></div><div class="wb_card_v <?=((int)$low['n'] ? 'wb_c_red' : '')?>"><?=(int)$low['n']?></div><div class="wb_card_s"><?=t::h('k:ең аз қалдықтан төмен', 'ең аз қалдықтан төмен')?></div></a>
 	</div>
 
 	<form class="wb_bar" method="get" action="/stock/">
 		<div class="wb_range">
 			<select class="wb_inp" name="wh" onchange="this.form.submit()">
-				<option value="0">Барлық склад</option>
+				<option value="0"><?=t::h('k:Барлық склад', 'Барлық склад')?></option>
 				<? foreach ($whs as $w): ?><option value="<?=$w['id']?>" <?=($wh == $w['id'] ? 'selected' : '')?>><?=stk::h($w['name'])?></option><? endforeach ?>
 			</select>
-			<input class="wb_inp wb_search" type="search" name="s" value="<?=stk::h($s)?>" placeholder="Тауар атауы">
+			<input class="wb_inp wb_search" type="search" name="s" value="<?=stk::h($s)?>" placeholder="<?=t::h('k:Тауар атауы', 'Тауар атауы')?>">
 			<? if ($f): ?><input type="hidden" name="f" value="<?=stk::h($f)?>"><? endif ?>
 		</div>
 		<div class="wb_tabs">
-			<a class="wb_tab <?=(!$f ? 'wb_tab_act' : '')?>" href="<?=stk::h($q('f', ''))?>">Барлығы</a>
-			<a class="wb_tab <?=($f == 'in' ? 'wb_tab_act' : '')?>" href="<?=stk::h($q('f', 'in'))?>">Барлары</a>
-			<a class="wb_tab <?=($f == 'low' ? 'wb_tab_act' : '')?>" href="<?=stk::h($q('f', 'low'))?>">Аз қалғандар</a>
-			<a class="wb_tab <?=($f == 'neg' ? 'wb_tab_act' : '')?>" href="<?=stk::h($q('f', 'neg'))?>">Минуста</a>
+			<a class="wb_tab <?=(!$f ? 'wb_tab_act' : '')?>" href="<?=stk::h($q('f', ''))?>"><?=t::h('k:Барлығы', 'Барлығы')?></a>
+			<a class="wb_tab <?=($f == 'in' ? 'wb_tab_act' : '')?>" href="<?=stk::h($q('f', 'in'))?>"><?=t::h('k:Барлары', 'Барлары')?></a>
+			<a class="wb_tab <?=($f == 'low' ? 'wb_tab_act' : '')?>" href="<?=stk::h($q('f', 'low'))?>"><?=t::h('k:Аз қалғандар', 'Аз қалғандар')?></a>
+			<a class="wb_tab <?=($f == 'neg' ? 'wb_tab_act' : '')?>" href="<?=stk::h($q('f', 'neg'))?>"><?=t::h('k:Минуста', 'Минуста')?></a>
 		</div>
 	</form>
 
 	<div class="wb_box wb_table">
 		<div class="wb_tr wb_th">
-			<div class="wb_td wb_td_name">Тауар</div>
-			<div class="wb_td wb_td_unit">Өлшемі</div>
-			<div class="wb_td">Қалдық</div>
-			<div class="wb_td">Сатып алу</div>
-			<div class="wb_td">Сату бағасы</div>
-			<div class="wb_td">Ең аз қалдық</div>
+			<div class="wb_td wb_td_name"><?=t::h('k:Тауар', 'Тауар')?></div>
+			<div class="wb_td wb_td_unit"><?=t::h('k:Өлшемі', 'Өлшемі')?></div>
+			<div class="wb_td"><?=t::h('k:Қалдық', 'Қалдық')?></div>
+			<div class="wb_td"><?=t::h('k:Сатып алу', 'Сатып алу')?></div>
+			<div class="wb_td"><?=t::h('k:Сату бағасы', 'Сату бағасы')?></div>
+			<div class="wb_td"><?=t::h('k:Ең аз қалдық', 'Ең аз қалдық')?></div>
 			<div class="wb_td wb_td_x"></div>
 		</div>
 		<? foreach ($rows as $r): $qty = (float)$r['qty']; $min = (float)$r['p_min']; $cost = (float)$r['cost'] ?: (float)$r['cost_price']; ?>
@@ -79,15 +79,15 @@
 					<div class="wb_name"><?=stk::h(stk::pname($r))?></div>
 					<div class="wb_small"><?=stk::h($r['cat_kz'] ?: $r['cat_ru'])?></div>
 				</div>
-				<div class="wb_td wb_td_unit" data-h="Өлшемі"><?=stk::h($r['unit'] ?: 'дана')?></div>
-				<div class="wb_td" data-h="Қалдық"><b class="<?=($qty < 0 ? 'wb_c_red' : ($min > 0 && $qty <= $min ? 'wb_c_orange' : ''))?>"><?=stk::qty($qty)?></b></div>
-				<div class="wb_td" data-h="Сатып алу"><?=($cost > 0 ? stk::sum($cost) : '<span class="wb_small">—</span>')?></div>
-				<div class="wb_td" data-h="Сату бағасы"><?=stk::sum($r['price'])?></div>
-				<div class="wb_td" data-h="Ең аз қалдық"><input class="wb_inp stk_min" type="number" min="0" step="any" value="<?=($min > 0 ? stk::h(stk::qty($min)) : '')?>" placeholder="—" data-id="<?=$r['id']?>" aria-label="Ең аз қалдық"></div>
-				<div class="wb_td wb_td_x"><a class="wb_ic" title="Журнал" href="/stock/moves.php?p=<?=$r['id']?><?=($wh ? '&wh='.$wh : '')?>"><i class="fal fa-history"></i></a></div>
+				<div class="wb_td wb_td_unit" data-h="<?=t::h('k:Өлшемі', 'Өлшемі')?>"><?=stk::h($r['unit'] ?: t::w('k:дана', 'дана'))?></div>
+				<div class="wb_td" data-h="<?=t::h('k:Қалдық', 'Қалдық')?>"><b class="<?=($qty < 0 ? 'wb_c_red' : ($min > 0 && $qty <= $min ? 'wb_c_orange' : ''))?>"><?=stk::qty($qty)?></b></div>
+				<div class="wb_td" data-h="<?=t::h('k:Сатып алу', 'Сатып алу')?>"><?=($cost > 0 ? stk::sum($cost) : '<span class="wb_small">—</span>')?></div>
+				<div class="wb_td" data-h="<?=t::h('k:Сату бағасы', 'Сату бағасы')?>"><?=stk::sum($r['price'])?></div>
+				<div class="wb_td" data-h="<?=t::h('k:Ең аз қалдық', 'Ең аз қалдық')?>"><input class="wb_inp stk_min" type="number" min="0" step="any" value="<?=($min > 0 ? stk::h(stk::qty($min)) : '')?>" placeholder="—" data-id="<?=$r['id']?>" aria-label="<?=t::h('k:Ең аз қалдық', 'Ең аз қалдық')?>"></div>
+				<div class="wb_td wb_td_x"><a class="wb_ic" title="<?=t::h('k:Журнал', 'Журнал')?>" href="/stock/moves.php?p=<?=$r['id']?><?=($wh ? '&wh='.$wh : '')?>"><i class="fal fa-history"></i></a></div>
 			</div>
 		<? endforeach ?>
-		<? if (!$rows): ?><div class="wb_empty"><i class="fal fa-boxes-alt"></i><div><?=($s !== '' || $f ? 'Ештеңе табылмады' : 'Тауар әлі жоқ. Алдымен тауар қосып, приемка жасаңыз.')?></div></div><? endif ?>
+		<? if (!$rows): ?><div class="wb_empty"><i class="fal fa-boxes-alt"></i><div><?=($s !== '' || $f ? t::w('k:Ештеңе табылмады', 'Ештеңе табылмады') : t::w('k:Тауар әлі жоқ. Алдымен тауар қосып, приемка жасаңыз.', 'Тауар әлі жоқ. Алдымен тауар қосып, приемка жасаңыз.'))?></div></div><? endif ?>
 	</div>
 
 </div>

@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // start jquery
 $(document).ready(function() {
 
@@ -68,9 +69,9 @@ $(document).ready(function() {
       elem = btn.parents('.uc_ui')
       quantity = btn.attr('data-val')
       if (quantity < elem.data('quantity')) { } else {
-         mess('Больше нет');
+         mess(tw("k:Больше нет", 'Больше нет'));
          quantity = elem.data('quantity')
-         btn.val(elem.data('quantity') + ' шт')
+         btn.val(elem.data('quantity') + tw("k: шт", ' шт'))
          btn.attr('data-val', elem.data('quantity'))
       }
 		
@@ -90,7 +91,7 @@ $(document).ready(function() {
                console.log(btn.attr('data-val'));
             },
          })
-      } else mess('Введите свой данный')
+      } else mess(tw("k:Введите свой данный", 'Введите свой данный'))
 	})
 
 
@@ -108,13 +109,13 @@ $(document).ready(function() {
             }),
             success: function(data){ 
                if (data == 'yes') location.reload();
-               else if (data == 0) mess('Товар уже не осталось');  
+               else if (data == 0) mess(tw("k:Товар уже не осталось", 'Товар уже не осталось'));  
                else console.log(data);
             },
             beforeSend: function(){ },
             error: function(data){ }
          })
-      } else mess('Больше нет');
+      } else mess(tw("k:Больше нет", 'Больше нет'));
 	})
 
 
@@ -135,7 +136,7 @@ $(document).ready(function() {
          error: function(data){ },
          success: function(data){ 
             if (data == 'yes') location.reload();
-            else if (data == 0) mess('Товар уже не осталось');
+            else if (data == 0) mess(tw("k:Товар уже не осталось", 'Товар уже не осталось'));
             else console.log(data);
          },
       })
@@ -176,7 +177,7 @@ $(document).ready(function() {
          error: function(data){ },
          success: function(data){ 
             if (data == 'yes') location.reload();
-            else if (data == 0) mess('Товар уже не осталось');
+            else if (data == 0) mess(tw("k:Товар уже не осталось", 'Товар уже не осталось'));
             else console.log(data);
             console.log('ss');
          },
@@ -277,11 +278,11 @@ $(document).ready(function() {
             data: ({ id: btn.parent().data('id'), }),
             success: function(data){ 
                if (data == 'yes') location.reload();
-               else if (data == 0) mess('Товар уже не осталось');  
+               else if (data == 0) mess(tw("k:Товар уже не осталось", 'Товар уже не осталось'));  
                else console.log(data);
             },
             beforeSend: function(){ },
             error: function(data){ }
          })
-      } else mess('Больше нет');
+      } else mess(tw("k:Больше нет", 'Больше нет'));
 	})

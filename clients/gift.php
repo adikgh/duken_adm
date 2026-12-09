@@ -15,7 +15,7 @@
 	$msg = '';
 
 	if ($ready && $_SERVER['REQUEST_METHOD'] == 'POST') {
-		if (!hash_equals($_SESSION['csrf'], (string)@$_POST['csrf'])) $msg = 'Бетті жаңартып, қайта көріңіз';
+		if (!hash_equals($_SESSION['csrf'], (string)@$_POST['csrf'])) $msg = t::w('k:Бетті жаңартып, қайта көріңіз', 'Бетті жаңартып, қайта көріңіз');
 		else {
 			$old = loyalty::cfg($cmp);
 			$on = !empty($_POST['gift_on']);
@@ -60,7 +60,7 @@
 			header('location: /clients/gift.php'.$q); exit;
 		}
 	}
-	if (@$_GET['saved']) $msg = $_GET['saved'] == 2 ? 'Сақталды. Сыйлық қосылуы үшін кемі бір сыйлық толтырыңыз' : 'Сақталды';
+	if (@$_GET['saved']) $msg = $_GET['saved'] == 2 ? t::w('k:Сақталды. Сыйлық қосылуы үшін кемі бір сыйлық толтырыңыз', 'Сақталды. Сыйлық қосылуы үшін кемі бір сыйлық толтырыңыз') : t::w('k:Сақталды', 'Сақталды');
 
 	$cfg = loyalty::cfg($cmp);
 	if ($ready) loyalty::sync($cmp);
@@ -87,13 +87,13 @@
 	}
 
 	// Қазақша реттік жұрнақ: 5-ші, 6-шы, 10-шы, 20-шы, 50-ші
-	$ord = function ($n) { $n = (int)$n; if ($n <= 0) return '-ші'; if ($n % 100 == 0) return '-ші'; $d = $n % 10;
+	$ord = function ($n) { $n = (int)$n; if (t::lang() != 'kz') return ''; if ($n <= 0) return '-ші'; if ($n % 100 == 0) return '-ші'; $d = $n % 10;
 		if ($d) return in_array($d, [6, 9]) ? '-шы' : '-ші'; return in_array(($n % 100) / 10, [5, 7, 8]) ? '-ші' : '-шы'; };
 
 	// site setting
 	$menu_name = 'clients';
-	$page_name = 'Сыйлық';
-	$page_back = ['/clients/', 'Клиенттер'];
+	$page_name = t::w('k:Сыйлық', 'Сыйлық');
+	$page_back = ['/clients/', t::w('k:Клиенттер', 'Клиенттер')];
 	$css = ['clients', 'loyalty'];
 	$js = ['loyalty'];
 ?>
@@ -102,7 +102,7 @@
 <div class="bl_c cl_page lc_page">
 
 	<? if (!$ready): ?>
-		<div class="cl_box"><div class="cl_empty">Базаға кэшбэк кестелері әлі қосылмаған (berik_cashback.sql).</div></div>
+		<div class="cl_box"><div class="cl_empty"><?=t::h('k:Базаға кэшбэк кестелері әлі қосылмаған (berik_cashback.sql).', 'Базаға кэшбэк кестелері әлі қосылмаған (berik_cashback.sql).')?></div></div>
 	<? else: ?>
 
 	<? if ($msg): ?><div class="lc_msg"><?=htmlspecialchars($msg)?></div><? endif ?>
@@ -112,80 +112,80 @@
 
 		<div class="cl_box lc_set lc_tg<?=($sw ? '' : ' lc_off')?>">
 			<div class="cl_box_h">
-				<div><i class="fal fa-gift"></i> Әр N-ші тапсырысқа сыйлық</div>
-				<label class="lc_sw"><input type="hidden" name="gift_on" value="0"><input type="checkbox" name="gift_on" value="1"<?=($sw ? ' checked' : '')?>><i></i><span class="lc_sw_t"><?=($sw ? 'Қосулы' : 'Өшірулі')?></span></label>
+				<div><i class="fal fa-gift"></i> <?=t::h('k:Әр N-ші тапсырысқа сыйлық', 'Әр N-ші тапсырысқа сыйлық')?></div>
+				<label class="lc_sw"><input type="hidden" name="gift_on" value="0"><input type="checkbox" name="gift_on" value="1"<?=($sw ? ' checked' : '')?>><i></i><span class="lc_sw_t"><?=($sw ? t::w('k:Қосулы', 'Қосулы') : t::w('k:Өшірулі', 'Өшірулі'))?></span></label>
 			</div>
-			<div class="lc_off_note">Сыйлық өшірулі.<?=($paused ? ' Сыйлықтар сақталып тұр, қосқанда қайта іске қосылады.' : ' Қосу үшін ауыстырғышты басып, «Сақтау» басыңыз.')?></div>
+			<div class="lc_off_note"><?=t::h('k:Сыйлық өшірулі.', 'Сыйлық өшірулі.')?><?=($paused ? t::w('k: Сыйлықтар сақталып тұр, қосқанда қайта іске қосылады.', ' Сыйлықтар сақталып тұр, қосқанда қайта іске қосылады.') : t::w('k: Қосу үшін ауыстырғышты басып, «Сақтау» басыңыз.', ' Қосу үшін ауыстырғышты басып, «Сақтау» басыңыз.'))?></div>
 
 			<div class="lc_body">
 			<? if ($tiers_on): ?>
 				<div class="lc_tiers">
-					<div class="lc_tier lc_tier_h"><div>Әр нешінші</div><div>Сыйлық атауы</div><div>Тегін тауар</div><div>Саны</div><div>Не жеңілдік</div><div>Ең көбі, ₸</div><div></div></div>
+					<div class="lc_tier lc_tier_h"><div><?=t::h('k:Әр нешінші', 'Әр нешінші')?></div><div><?=t::h('k:Сыйлық атауы', 'Сыйлық атауы')?></div><div><?=t::h('k:Тегін тауар', 'Тегін тауар')?></div><div><?=t::h('k:Саны', 'Саны')?></div><div><?=t::h('k:Не жеңілдік', 'Не жеңілдік')?></div><div><?=t::h('k:Ең көбі, ₸', 'Ең көбі, ₸')?></div><div></div></div>
 					<? foreach ($tl as $i => $t): $hp = $t['product_id'] > 0; ?>
-					<? if (!$t['id']): ?><div class="lc_tier_cap"><i class="fal fa-plus"></i> Жаңа сыйлық қосу</div><? endif ?>
+					<? if (!$t['id']): ?><div class="lc_tier_cap"><i class="fal fa-plus"></i> <?=t::h('k:Жаңа сыйлық қосу', 'Жаңа сыйлық қосу')?></div><? endif ?>
 					<div class="lc_tier<?=($t['id'] ? '' : ' lc_tier_new')?><?=($hp ? ' lc_tier_prod' : '')?>">
 						<input type="hidden" name="tier[<?=$i?>][id]" value="<?=(int)$t['id']?>">
 						<div class="lc_num"><input type="number" name="tier[<?=$i?>][every]" class="cl_inp lc_t_every" min="2" max="500" value="<?=$t['every']?>" placeholder="N"><span class="lc_t_ord"><?=$ord($t['every'])?></span></div>
-						<input type="text" name="tier[<?=$i?>][name]" class="cl_inp" maxlength="255" value="<?=htmlspecialchars((string)$t['name'])?>" placeholder="<?=($t['id'] ? '' : 'Мысалы: Цезарь тегін')?>">
+						<input type="text" name="tier[<?=$i?>][name]" class="cl_inp" maxlength="255" value="<?=htmlspecialchars((string)$t['name'])?>" placeholder="<?=($t['id'] ? '' : t::w('k:Мысалы: Цезарь тегін', 'Мысалы: Цезарь тегін'))?>">
 						<select name="tier[<?=$i?>][product_id]" class="cl_inp lc_t_prod">
-							<option value="0">— тауарсыз (жеңілдік) —</option>
+							<option value="0">— <?=t::h('k:тауарсыз (жеңілдік) —', 'тауарсыз (жеңілдік) —')?></option>
 							<? if ($t['product_id'] && !in_array($t['product_id'], array_column($prods, 'id'))): $pa = mysqli_fetch_assoc(db::query("select name_kz, name_ru from product where id = '".(int)$t['product_id']."'")); ?>
-								<option value="<?=(int)$t['product_id']?>" selected><?=htmlspecialchars(($pa ? ($pa['name_kz'] ?: $pa['name_ru']) : '#'.$t['product_id']).' (тізімде жоқ)')?></option>
+								<option value="<?=(int)$t['product_id']?>" selected><?=htmlspecialchars(($pa ? ($pa['name_kz'] ?: $pa['name_ru']) : '#'.$t['product_id']).t::w('k: (тізімде жоқ)', ' (тізімде жоқ)'))?></option>
 							<? endif ?>
 							<? foreach ($prods as $p): ?><option value="<?=$p['id']?>"<?=($p['id'] == $t['product_id'] ? ' selected' : '')?>><?=htmlspecialchars($p['name_kz'] ?: $p['name_ru'])?> · <?=(int)$p['price']?> ₸</option><? endforeach ?>
 						</select>
 						<input type="number" name="tier[<?=$i?>][quantity]" class="cl_inp lc_t_q" min="1" max="20" value="<?=max(1, (int)$t['quantity'])?>"<?=($hp ? '' : ' disabled')?>>
 						<div class="lc_num"><input type="number" name="tier[<?=$i?>][discount_percent]" class="cl_inp lc_t_d" min="0" max="100" value="<?=($t['discount_percent'] ?: '')?>"<?=($hp ? ' disabled' : '')?>><span>%</span></div>
-						<input type="number" name="tier[<?=$i?>][discount_max]" class="cl_inp lc_t_d" min="0" value="<?=($t['discount_max'] ?: '')?>" placeholder="шексіз"<?=($hp ? ' disabled' : '')?>>
-						<? if ($t['id']): ?><input type="hidden" name="tier[<?=$i?>][del]" value="0" class="lc_del_v"><button type="button" class="lc_del" aria-label="Сыйлықты жою"><i class="fal fa-trash"></i></button>
-						<div class="lc_del_note">Сақтағанда жойылады · <a href="#" class="lc_undo">Қайтару</a></div><? else: ?><div></div><? endif ?>
+						<input type="number" name="tier[<?=$i?>][discount_max]" class="cl_inp lc_t_d" min="0" value="<?=($t['discount_max'] ?: '')?>" placeholder="<?=t::h('k:шексіз~2', 'шексіз')?>"<?=($hp ? ' disabled' : '')?>>
+						<? if ($t['id']): ?><input type="hidden" name="tier[<?=$i?>][del]" value="0" class="lc_del_v"><button type="button" class="lc_del" aria-label="<?=t::h('k:Сыйлықты жою', 'Сыйлықты жою')?>"><i class="fal fa-trash"></i></button>
+						<div class="lc_del_note"><?=t::h('k:Сақтағанда жойылады ·', 'Сақтағанда жойылады ·')?> <a href="#" class="lc_undo"><?=t::h('k:Қайтару', 'Қайтару')?></a></div><? else: ?><div></div><? endif ?>
 					</div>
 					<? endforeach ?>
 				</div>
-				<label class="lc_chk"><input type="checkbox" name="gift_reset" value="1"> Санауды бүгіннен бастау (жаңа ай)</label>
-				<div class="cl_small">Мысалы 5 жазсаңыз, клиенттің әр 5-ші тапсырысына сыйлық беріледі. <span class="lc_q" tabindex="0">?<span>Бас тартылған тапсырыстар саналмайды. Бір тапсырысқа бірнеше сыйлық сәйкес келсе, үлкені беріледі. Тауар таңдалса, ол тапсырысқа 0 ₸ болып қосылады; таңдалмаса, жеңілдік беріледі. Жою үшін себетті белгілеп сақтаңыз.</span></span></div>
+				<label class="lc_chk"><input type="checkbox" name="gift_reset" value="1"> <?=t::h('k:Санауды бүгіннен бастау (жаңа ай)', 'Санауды бүгіннен бастау (жаңа ай)')?></label>
+				<div class="cl_small"><?=t::h('k:Мысалы 5 жазсаңыз, клиенттің әр 5-ші тапсырысына сыйлық беріледі.', 'Мысалы 5 жазсаңыз, клиенттің әр 5-ші тапсырысына сыйлық беріледі.')?> <span class="lc_q" tabindex="0">?<span><?=t::h('k:Бас тартылған тапсырыстар саналмайды. Бір тапсырысқа бірнеше сыйлық сәйкес келсе, үлкені беріледі. Тауар таңдалса, ол та~c678dd', 'Бас тартылған тапсырыстар саналмайды. Бір тапсырысқа бірнеше сыйлық сәйкес келсе, үлкені беріледі. Тауар таңдалса, ол тапсырысқа 0 ₸ болып қосылады; таңдалмаса, жеңілдік беріледі. Жою үшін себетті белгілеп сақтаңыз.')?></span></span></div>
 			<? else: $t0 = @$cfg['tiers'][0]; ?>
 				<div class="lc_row">
-					<label class="cl_lbl">Нешінші тапсырыс тегін сыйлықпен</label>
-					<div class="lc_num"><input type="number" name="gift_every" class="cl_inp" min="0" max="100" value="<?=(int)@$t0['every']?>"><span>-ші</span></div>
+					<label class="cl_lbl"><?=t::h('k:Нешінші тапсырыс тегін сыйлықпен', 'Нешінші тапсырыс тегін сыйлықпен')?></label>
+					<div class="lc_num"><input type="number" name="gift_every" class="cl_inp" min="0" max="100" value="<?=(int)@$t0['every']?>"><span>-<?=t::h('k:ші', 'ші')?></span></div>
 				</div>
 				<div class="lc_row">
-					<label class="cl_lbl">Сыйлық</label>
-					<input type="text" name="gift_name" class="cl_inp lc_w_name" maxlength="255" value="<?=htmlspecialchars((string)@$t0['name'])?>" placeholder="Мысалы: Пепперони тегін">
+					<label class="cl_lbl"><?=t::h('k:Сыйлық', 'Сыйлық')?></label>
+					<input type="text" name="gift_name" class="cl_inp lc_w_name" maxlength="255" value="<?=htmlspecialchars((string)@$t0['name'])?>" placeholder="<?=t::h('k:Мысалы: Пепперони тегін', 'Мысалы: Пепперони тегін')?>">
 				</div>
-				<label class="lc_chk"><input type="checkbox" name="gift_reset" value="1"> Санауды бүгіннен бастау (жаңа ай)</label>
+				<label class="lc_chk"><input type="checkbox" name="gift_reset" value="1"> <?=t::h('k:Санауды бүгіннен бастау (жаңа ай)', 'Санауды бүгіннен бастау (жаңа ай)')?></label>
 			<? endif ?>
-				<? if ($cfg['gift'] && $cfg['gift_from']): ?><div class="cl_small">Санау басталды: <?=clients::dt($cfg['gift_from'])?></div><? endif ?>
+				<? if ($cfg['gift'] && $cfg['gift_from']): ?><div class="cl_small"><?=t::h('k:Санау басталды:', 'Санау басталды:')?> <?=clients::dt($cfg['gift_from'])?></div><? endif ?>
 			</div>
-			<div class="lc_save"><button type="submit" class="cl_btn cl_btn_green"><i class="fal fa-check"></i> Сақтау</button></div>
+			<div class="lc_save"><button type="submit" class="cl_btn cl_btn_green"><i class="fal fa-check"></i> <?=t::h('k:Сақтау', 'Сақтау')?></button></div>
 		</div>
 	</form>
 
 	<div class="cl_cards cl_cards_3 lc_cards">
-		<div class="cl_card"><div class="cl_card_h">Осы айда берілді</div><div class="cl_card_v cl_c_green"><?=$st['gifts_m']?></div><div class="cl_card_s">сыйлық</div></div>
-		<div class="cl_card"><div class="cl_card_h">Барлығы берілді</div><div class="cl_card_v"><?=$st['gifts']?></div><div class="cl_card_s">сыйлық</div></div>
-		<div class="cl_card"><div class="cl_card_h">Белсенді сыйлық түрі</div><div class="cl_card_v"><?=$st['tiers']?></div><div class="cl_card_s"><?=($cfg['gift'] ? 'қосулы' : 'өшірулі')?></div></div>
+		<div class="cl_card"><div class="cl_card_h"><?=t::h('k:Осы айда берілді', 'Осы айда берілді')?></div><div class="cl_card_v cl_c_green"><?=$st['gifts_m']?></div><div class="cl_card_s"><?=t::h('k:сыйлық~2', 'сыйлық')?></div></div>
+		<div class="cl_card"><div class="cl_card_h"><?=t::h('k:Барлығы берілді', 'Барлығы берілді')?></div><div class="cl_card_v"><?=$st['gifts']?></div><div class="cl_card_s"><?=t::h('k:сыйлық~2', 'сыйлық')?></div></div>
+		<div class="cl_card"><div class="cl_card_h"><?=t::h('k:Белсенді сыйлық түрі', 'Белсенді сыйлық түрі')?></div><div class="cl_card_v"><?=$st['tiers']?></div><div class="cl_card_s"><?=($cfg['gift'] ? t::w('k:қосулы~2', 'қосулы') : t::w('k:өшірулі~2', 'өшірулі'))?></div></div>
 	</div>
 
 	<div class="cl_box cl_table lc_tbl lc_gtbl">
-		<div class="cl_box_h"><div><i class="fal fa-list"></i> Соңғы берілген сыйлықтар</div></div>
+		<div class="cl_box_h"><div><i class="fal fa-list"></i> <?=t::h('k:Соңғы берілген сыйлықтар', 'Соңғы берілген сыйлықтар')?></div></div>
 		<div class="cl_tr cl_th">
-			<div class="cl_td">Күні</div>
-			<div class="cl_td cl_td_name">Клиент</div>
-			<div class="cl_td">Чек</div>
-			<div class="cl_td">Сыйлық</div>
-			<div class="cl_td lc_r">Нешінші</div>
+			<div class="cl_td"><?=t::h('k:Күні', 'Күні')?></div>
+			<div class="cl_td cl_td_name"><?=t::h('k:Клиент', 'Клиент')?></div>
+			<div class="cl_td"><?=t::h('k:Чек', 'Чек')?></div>
+			<div class="cl_td"><?=t::h('k:Сыйлық', 'Сыйлық')?></div>
+			<div class="cl_td lc_r"><?=t::h('k:Нешінші', 'Нешінші')?></div>
 		</div>
 		<? $has = false; while ($last && $g = mysqli_fetch_assoc($last)): $has = true; ?>
 			<div class="cl_tr">
-				<div class="cl_td" data-h="Күні"><?=clients::dt($g['ins_dt'])?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Күні', 'Күні')?>"><?=clients::dt($g['ins_dt'])?></div>
 				<div class="cl_td cl_td_name"><a href="/clients/item.php?id=<?=$g['client_id']?>"><?=($g['name'] ? htmlspecialchars($g['name']) : clients::phone_view($g['phone']))?></a></div>
-				<div class="cl_td" data-h="Чек"><?=($g['number'] ? '#'.htmlspecialchars($g['number']) : '—')?></div>
-				<div class="cl_td" data-h="Сыйлық"><?=htmlspecialchars((string)$g['gift_name'])?><?=((int)$g['discount'] > 0 ? ' <small>−'.clients::sum($g['discount']).'</small>' : '')?></div>
-				<div class="cl_td lc_r" data-h="Нешінші"><?=($g['order_no'] ? (int)$g['order_no'].$ord($g['order_no']) : '—')?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Чек', 'Чек')?>"><?=($g['number'] ? '#'.htmlspecialchars($g['number']) : '—')?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Сыйлық', 'Сыйлық')?>"><?=htmlspecialchars((string)$g['gift_name'])?><?=((int)$g['discount'] > 0 ? ' <small>−'.clients::sum($g['discount']).'</small>' : '')?></div>
+				<div class="cl_td lc_r" data-h="<?=t::h('k:Нешінші', 'Нешінші')?>"><?=($g['order_no'] ? (int)$g['order_no'].$ord($g['order_no']) : '—')?></div>
 			</div>
 		<? endwhile ?>
-		<? if (!$has): ?><div class="cl_empty">Әзірге жоқ</div><? endif ?>
+		<? if (!$has): ?><div class="cl_empty"><?=t::h('k:Әзірге жоқ', 'Әзірге жоқ')?></div><? endif ?>
 	</div>
 
 	<? endif ?>

@@ -14,9 +14,9 @@
 				<div class="uc_uh">
 					<div class="uc_uh2">
 						<div class="uc_uh_number">#</div>
-						<div class="uc_uh_name">Склад</div>
-						<div class="uc_uh_other">Количество</div>
-						<div class="uc_uh_other">Комментарий</div>
+						<div class="uc_uh_name"><?=t::h('k:Склад', 'Склад')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Количество', 'Количество')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Комментарий', 'Комментарий')?></div>
 					</div>
 					<div class="uc_uh_cn"></div>
 					<? if (mysqli_num_rows($pitem) > 1): ?> <div class="uc_uh_cn"></div> <? endif ?>
@@ -46,7 +46,7 @@
 				<div class="uc_ub">
 					<div class="btn btn_k view_add_pop">
 						<i class="far fa-layer-plus"></i>
-						<span>Добавить количество на новый склад</span>
+						<span><?=t::h('k:Добавить количество на новый склад', 'Добавить количество на новый склад')?></span>
 					</div>
 				</div>
 			</div>

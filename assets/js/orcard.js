@@ -1,3 +1,4 @@
+var tw = function (k, d) { return (typeof window.w == 'function' && window.w(k, d)) || (window.bw && window.bw[k]) || d };
 // Тапсырыс карточкасы кассадағыдай: тип батырмалары, статус/курьер тізімі, статус тарихы, отказ терезесі
 $(function () {
 	function ph(p){ p = String(p || '').replace(/\D/g, ''); if (p.length == 11) p = p.substr(1); return p.length == 10 ? '8 (' + p.substr(0,3) + ') ' + p.substr(3,3) + '-' + p.substr(6,2) + '-' + p.substr(8,2) : p }
@@ -89,9 +90,9 @@ function or_ask(o, onOk, onCancel) {
 	var sum = o.kind == 'sum', esc = function(t){ return $('<div>').text(t || '').html() }
 	var bg = $('<div class="oask_bg"><div class="oask' + (sum ? ' oask_sum' : ' oask_ref') + '">'
 		+ '<div class="oask_h"><span class="oask_ic"><i class="far ' + (sum ? 'fa-wallet' : 'fa-ban') + '"></i></span><div><b>' + esc(o.title) + '</b>' + (o.text ? '<small>' + esc(o.text) + '</small>' : '') + '</div><span class="oask_x"><i class="far fa-times"></i></span></div>'
-		+ (sum ? '<div class="oask_in_w"><input type="tel" class="oask_in" inputmode="numeric" placeholder="0"><span>тг</span></div>'
-		       : '<div class="oask_q"></div><textarea class="oask_in" rows="3" placeholder="Себебін жазыңыз..."></textarea>')
-		+ '<div class="oask_err"></div><div class="oask_btns"><span class="oask_no">Бас тарту</span><span class="oask_ok">' + esc(o.ok || 'Растау') + '</span></div></div></div>').appendTo('body')
+		+ (sum ? tw("k:<div class=\"oask_in_w\"><input type=\"tel\" class=\"oask_in\" inputmode=\"numeric\" placeholder=\"0\"><span>тг</span></div>", '<div class="oask_in_w"><input type="tel" class="oask_in" inputmode="numeric" placeholder="0"><span>тг</span></div>')
+		       : tw("k:<div class=\"oask_q\"></div><textarea class=\"oask_in\" rows=\"3\" placeholder=\"Себебін жазыңыз...\"></textarea>", '<div class="oask_q"></div><textarea class="oask_in" rows="3" placeholder="Себебін жазыңыз..."></textarea>'))
+		+ tw("k:<div class=\"oask_err\"></div><div class=\"oask_btns\"><span class=\"oask_no\">Бас тарту</span><span class=\"oask_ok\">", '<div class="oask_err"></div><div class="oask_btns"><span class="oask_no">Бас тарту</span><span class="oask_ok">') + esc(o.ok || tw("k:Растау", 'Растау')) + '</span></div></div></div>').appendTo('body')
 	var inp = bg.find('.oask_in'), fmt = function(v){ v = String(v || '').replace(/\D/g, ''); return v ? (+v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '' }
 	if (sum) { inp.val(fmt(o.value)); inp.on('input', function(){ inp.val(fmt(inp.val())) }) }
 	$.each(o.quick || [], function(i, q){ $('<span class="oask_qb"></span>').text(q).appendTo(bg.find('.oask_q')) })
@@ -100,7 +101,7 @@ function or_ask(o, onOk, onCancel) {
 	var close = function(ok){
 		if (done) return
 		var v = $.trim(inp.val())
-		if (ok && !sum && !v) { bg.find('.oask_err').text('Себебін жазыңыз'); inp.focus(); return }
+		if (ok && !sum && !v) { bg.find('.oask_err').text(tw("k:Себебін жазыңыз", 'Себебін жазыңыз')); inp.focus(); return }
 		done = true; bg.removeClass('oask_on'); setTimeout(function(){ bg.remove() }, 180)
 		if (ok) onOk(sum ? v.replace(/\D/g, '') || '0' : v); else if (onCancel) onCancel()
 	}

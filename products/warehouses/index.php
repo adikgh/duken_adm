@@ -28,7 +28,7 @@
 
 			<!-- <div class="">
 				<div class="">
-					<div class="btn"><i class="fal fa-plus"></i><span>Добавить категория</span></div>
+					<div class="btn"><i class="fal fa-plus"></i><span><?=t::h('k:Добавить категория', 'Добавить категория')?></span></div>
 				</div>
 			</div> -->
 
@@ -36,17 +36,17 @@
 			<div class="uc_u">
 				<div class="uc_us">
 					<div class="uc_usn">
-						<input type="text" placeholder="Поиск" class="sub_user_search_in">
+						<input type="text" placeholder="<?=t::h('k:Поиск', 'Поиск')?>" class="sub_user_search_in">
 						<i class="fal fa-search form_icon"></i>
 					</div>
 				</div>
 				<div class="uc_uh">
 					<div class="uc_uh2">
 						<div class="uc_uh_number">#</div>
-						<div class="uc_uh_name">Название</div>
-						<div class="uc_uh_other">Тип</div>
-						<!-- <div class="uc_uh_other">Коды</div> -->
-						<!-- <div class="uc_uh_other">Цветы</div> -->
+						<div class="uc_uh_name"><?=t::h('k:Название', 'Название')?></div>
+						<div class="uc_uh_other"><?=t::h('k:Тип', 'Тип')?></div>
+						<!-- <div class="uc_uh_other"><?=t::h('k:Коды', 'Коды')?></div> -->
+						<!-- <div class="uc_uh_other"><?=t::h('k:Цветы', 'Цветы')?></div> -->
 					</div>
 					<!-- <div class="uc_uh_cn"></div> -->
 				</div>
@@ -71,7 +71,7 @@
 				</div>
 			</div>
 
-		<? else: ?> <div class="ds_nr"><i class="fal fa-ghost"></i><p>НЕТ</p></div> <? endif ?>
+		<? else: ?> <div class="ds_nr"><i class="fal fa-ghost"></i><p><?=t::h('k:НЕТ', 'НЕТ')?></p></div> <? endif ?>
 
 	</div>
 

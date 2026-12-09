@@ -92,12 +92,12 @@
 		return '/clients/'.($g ? '?'.http_build_query($g) : '');
 	}
 
-	$p_names = ['d' => 'Күндік', 'w' => 'Апталық', 'm' => 'Айлық', 'y' => 'Жылдық'];
-	$seg_names = ['' => 'Барлығы', 'new' => 'Жаңа', 'back' => 'Қайта келген', 'loyal' => 'Тұрақты', 'sleep' => 'Ұйықтап қалған', 'archive' => 'Архив'];
+	$p_names = ['d' => t::w('k:Күндік', 'Күндік'), 'w' => t::w('k:Апталық', 'Апталық'), 'm' => t::w('k:Айлық', 'Айлық'), 'y' => t::w('k:Жылдық', 'Жылдық')];
+	$seg_names = ['' => t::w('k:Барлығы', 'Барлығы'), 'new' => t::w('k:Жаңа', 'Жаңа'), 'back' => t::w('k:Қайта келген', 'Қайта келген'), 'loyal' => t::w('k:Тұрақты', 'Тұрақты'), 'sleep' => t::w('k:Ұйықтап қалған', 'Ұйықтап қалған'), 'archive' => t::w('k:Архив', 'Архив')];
 
 	// site setting
 	$menu_name = 'clients';
-	$page_name = 'Клиенттер';
+	$page_name = t::w('k:Клиенттер', 'Клиенттер');
 	$css = ['clients'];
 	$js = ['clients'];
 ?>
@@ -114,10 +114,10 @@
 			<? endforeach ?>
 		</div>
 		<div class="cl_nav">
-			<a class="cl_nav_b" href="<?=cl_url(['p' => $per['p'], 'd' => $per['prev'], 'page' => null])?>" title="Алдыңғы"><i class="far fa-chevron-left"></i></a>
+			<a class="cl_nav_b" href="<?=cl_url(['p' => $per['p'], 'd' => $per['prev'], 'page' => null])?>" title="<?=t::h('k:Алдыңғы', 'Алдыңғы')?>"><i class="far fa-chevron-left"></i></a>
 			<div class="cl_nav_t"><?=$per['title']?></div>
 			<? if ($per['is_next']): ?>
-				<a class="cl_nav_b" href="<?=cl_url(['p' => $per['p'], 'd' => $per['next'], 'page' => null])?>" title="Келесі"><i class="far fa-chevron-right"></i></a>
+				<a class="cl_nav_b" href="<?=cl_url(['p' => $per['p'], 'd' => $per['next'], 'page' => null])?>" title="<?=t::h('k:Келесі', 'Келесі')?>"><i class="far fa-chevron-right"></i></a>
 			<? else: ?>
 				<span class="cl_nav_b cl_nav_off"><i class="far fa-chevron-right"></i></span>
 			<? endif ?>
@@ -133,8 +133,8 @@
 		</div>
 		<? if (loyalty::on()): ?>
 			<div class="cl_gos">
-				<a class="cl_go" href="/clients/cashback.php"><i class="fal fa-coins"></i><span>Кэшбэк</span><i class="far fa-chevron-right cl_go_ar"></i></a>
-				<a class="cl_go" href="/clients/gift.php"><i class="fal fa-gift"></i><span>Сыйлық</span><i class="far fa-chevron-right cl_go_ar"></i></a>
+				<a class="cl_go" href="/clients/cashback.php"><i class="fal fa-coins"></i><span><?=t::h('k:Кэшбэк', 'Кэшбэк')?></span><i class="far fa-chevron-right cl_go_ar"></i></a>
+				<a class="cl_go" href="/clients/gift.php"><i class="fal fa-gift"></i><span><?=t::h('k:Сыйлық', 'Сыйлық')?></span><i class="far fa-chevron-right cl_go_ar"></i></a>
 			</div>
 		<? endif ?>
 	</div>
@@ -142,42 +142,42 @@
 	<!-- Карточкалар -->
 	<div class="cl_cards">
 		<div class="cl_card">
-			<div class="cl_card_h">Белсенді клиенттер</div>
+			<div class="cl_card_h"><?=t::h('k:Белсенді клиенттер', 'Белсенді клиенттер')?></div>
 			<div class="cl_card_v"><?=number_format((int)$st['act'], 0, '', ' ')?></div>
-			<div class="cl_card_s">базада барлығы <?=number_format((int)$base['total'], 0, '', ' ')?></div>
+			<div class="cl_card_s"><?=t::h('k:базада барлығы', 'базада барлығы')?> <?=number_format((int)$base['total'], 0, '', ' ')?></div>
 		</div>
 		<div class="cl_card">
-			<div class="cl_card_h">Жаңа клиенттер</div>
+			<div class="cl_card_h"><?=t::h('k:Жаңа клиенттер', 'Жаңа клиенттер')?></div>
 			<div class="cl_card_v cl_c_green"><?=number_format((int)$st['nw'], 0, '', ' ')?></div>
-			<div class="cl_card_s">алғаш рет тапсырыс берді</div>
+			<div class="cl_card_s"><?=t::h('k:алғаш рет тапсырыс берді', 'алғаш рет тапсырыс берді')?></div>
 		</div>
 		<div class="cl_card">
-			<div class="cl_card_h">Қайта келгендер</div>
+			<div class="cl_card_h"><?=t::h('k:Қайта келгендер', 'Қайта келгендер')?></div>
 			<div class="cl_card_v cl_c_blue"><?=number_format($back, 0, '', ' ')?></div>
-			<div class="cl_card_s"><?=($st['act'] ? round($back * 100 / $st['act']) : 0)?>% белсенділердің ішінде</div>
+			<div class="cl_card_s"><?=($st['act'] ? round($back * 100 / $st['act']) : 0)?>% <?=t::h('k:белсенділердің ішінде', 'белсенділердің ішінде')?></div>
 		</div>
 		<div class="cl_card">
-			<div class="cl_card_h">Орташа чек</div>
+			<div class="cl_card_h"><?=t::h('k:Орташа чек', 'Орташа чек')?></div>
 			<div class="cl_card_v"><?=clients::sum($avg)?></div>
-			<div class="cl_card_s"><?=number_format((int)$st['cnt'], 0, '', ' ')?> тапсырыс, <?=clients::sum($st['s'])?></div>
+			<div class="cl_card_s"><?=number_format((int)$st['cnt'], 0, '', ' ')?> <?=t::h('k:тапсырыс', 'тапсырыс')?>, <?=clients::sum($st['s'])?></div>
 		</div>
 		<div class="cl_card">
-			<div class="cl_card_h">Телефонмен тапсырыс</div>
+			<div class="cl_card_h"><?=t::h('k:Телефонмен тапсырыс', 'Телефонмен тапсырыс')?></div>
 			<div class="cl_card_v"><?=$share?>%</div>
-			<div class="cl_card_s">барлық <?=number_format($all_cnt, 0, '', ' ')?> тапсырыстың ішінде</div>
+			<div class="cl_card_s"><?=t::h('k:барлық', 'барлық')?> <?=number_format($all_cnt, 0, '', ' ')?> <?=t::h('k:тапсырыстың ішінде', 'тапсырыстың ішінде')?></div>
 		</div>
 		<a class="cl_card cl_card_link" href="<?=cl_url(['seg' => 'sleep', 'page' => null])?>">
-			<div class="cl_card_h">Ұйықтап қалған</div>
+			<div class="cl_card_h"><?=t::h('k:Ұйықтап қалған', 'Ұйықтап қалған')?></div>
 			<div class="cl_card_v cl_c_red"><?=number_format((int)$base['sleep'], 0, '', ' ')?></div>
-			<div class="cl_card_s">30 күннен көп келмеген</div>
+			<div class="cl_card_s">30 <?=t::h('k:күннен көп келмеген', 'күннен көп келмеген')?></div>
 		</a>
 	</div>
 
 	<!-- 12 ай -->
 	<div class="cl_box">
 		<div class="cl_box_h">
-			<div>Соңғы 12 ай</div>
-			<div class="cl_legend"><span class="cl_lg cl_lg_new"></span>Жаңа <span class="cl_lg cl_lg_back"></span>Қайта келген</div>
+			<div><?=t::h('k:Соңғы 12 ай', 'Соңғы 12 ай')?></div>
+			<div class="cl_legend"><span class="cl_lg cl_lg_new"></span><?=t::h('k:Жаңа', 'Жаңа')?> <span class="cl_lg cl_lg_back"></span><?=t::h('k:Қайта келген', 'Қайта келген')?></div>
 		</div>
 		<div class="cl_chart">
 			<? foreach ($months as $ym => $m): ?>
@@ -203,9 +203,9 @@
 		</div>
 		<form class="cl_range" method="get" action="/clients/" data-ajx=".cl_page">
 			<? foreach (['p', 'd', 'seg', 'sort', 'branch'] as $k): if (@$_GET[$k]): ?><input type="hidden" name="<?=$k?>" value="<?=htmlspecialchars($_GET[$k])?>"><? endif; endforeach ?>
-			<input type="text" name="q" value="<?=htmlspecialchars($q)?>" class="cl_inp cl_search" placeholder="Телефон, аты немесе мекенжай">
-			<select class="cl_inp" onchange="ajxGo(this.value, '.cl_page')" data-icon="fa-sort-amount-down" title="Сұрыптау">
-				<? foreach (['sum' => 'Сома бойынша', 'cnt' => 'Чек саны', 'last' => 'Соңғы келгені', 'new' => 'Жаңалары'] as $k => $v): ?>
+			<input type="text" name="q" value="<?=htmlspecialchars($q)?>" class="cl_inp cl_search" placeholder="<?=t::h('k:Телефон, аты немесе мекенжай', 'Телефон, аты немесе мекенжай')?>">
+			<select class="cl_inp" onchange="ajxGo(this.value, '.cl_page')" data-icon="fa-sort-amount-down" title="<?=t::h('k:Сұрыптау', 'Сұрыптау')?>">
+				<? foreach (['sum' => t::w('k:Сома бойынша', 'Сома бойынша'), 'cnt' => t::w('k:Чек саны', 'Чек саны'), 'last' => t::w('k:Соңғы келгені', 'Соңғы келгені'), 'new' => t::w('k:Жаңалары', 'Жаңалары')] as $k => $v): ?>
 					<option value="<?=cl_url(['sort' => $k, 'page' => null])?>" <?=($sort == $k ? 'selected' : '')?>><?=$v?></option>
 				<? endforeach ?>
 			</select>
@@ -216,15 +216,15 @@
 	<div class="cl_box cl_table">
 		<div class="cl_tr cl_th">
 			<div class="cl_td cl_td_n">#</div>
-			<div class="cl_td cl_td_name">Клиент</div>
+			<div class="cl_td cl_td_name"><?=t::h('k:Клиент', 'Клиент')?></div>
 			<? if ($in_period): ?>
-				<div class="cl_td">Кезеңде</div>
+				<div class="cl_td"><?=t::h('k:Кезеңде', 'Кезеңде')?></div>
 			<? endif ?>
-			<div class="cl_td">Чек саны</div>
-			<div class="cl_td">Жалпы сома</div>
-			<div class="cl_td">Орташа чек</div>
-			<div class="cl_td">Соңғы тапсырыс</div>
-			<div class="cl_td cl_td_seg">Сегмент</div>
+			<div class="cl_td"><?=t::h('k:Чек саны', 'Чек саны')?></div>
+			<div class="cl_td"><?=t::h('k:Жалпы сома', 'Жалпы сома')?></div>
+			<div class="cl_td"><?=t::h('k:Орташа чек', 'Орташа чек')?></div>
+			<div class="cl_td"><?=t::h('k:Соңғы тапсырыс', 'Соңғы тапсырыс')?></div>
+			<div class="cl_td cl_td_seg"><?=t::h('k:Сегмент', 'Сегмент')?></div>
 		</div>
 		<? $n = $off; $debt_map = clients::debts((int)$company); ?>
 		<? while ($c = mysqli_fetch_assoc($list)): $n++; ?>
@@ -232,21 +232,21 @@
 			<a class="cl_tr" href="/clients/item.php?id=<?=$c['id']?>">
 				<div class="cl_td cl_td_n"><?=$n?></div>
 				<div class="cl_td cl_td_name">
-					<div class="cl_name"><?=($c['name'] ? htmlspecialchars($c['name']) : clients::phone_view($c['phone']))?><? if (!empty($debt_map[(int)$c['id']])): ?> <span class="cl_small" style="color:#b42318;font-weight:700">· қарыз <?=clients::sum($debt_map[(int)$c['id']])?></span><? endif ?></div>
+					<div class="cl_name"><?=($c['name'] ? htmlspecialchars($c['name']) : clients::phone_view($c['phone']))?><? if (!empty($debt_map[(int)$c['id']])): ?> <span class="cl_small" style="color:#b42318;font-weight:700">· <?=t::h('k:қарыз~2', 'қарыз')?> <?=clients::sum($debt_map[(int)$c['id']])?></span><? endif ?></div>
 					<div class="cl_small"><?=($c['name'] ? clients::phone_view($c['phone']) : '')?><?=($c['address'] ? ($c['name'] ? ' · ' : '').htmlspecialchars(mb_strimwidth($c['address'], 0, 40, '…')) : '')?></div>
 				</div>
 				<? if ($in_period): ?>
-					<div class="cl_td" data-h="Кезеңде"><b><?=$c['pc']?></b> · <?=clients::sum($c['psum'])?></div>
+					<div class="cl_td" data-h="<?=t::h('k:Кезеңде', 'Кезеңде')?>"><b><?=$c['pc']?></b> · <?=clients::sum($c['psum'])?></div>
 				<? endif ?>
-				<div class="cl_td" data-h="Чек саны"><?=$c['orders_cnt']?></div>
-				<div class="cl_td" data-h="Жалпы сома"><b><?=clients::sum($c['total_sum'])?></b></div>
-				<div class="cl_td" data-h="Орташа чек"><?=clients::sum($c['orders_cnt'] ? $c['total_sum'] / $c['orders_cnt'] : 0)?></div>
-				<div class="cl_td" data-h="Соңғы"><?=clients::dt($c['last_dt'], false)?><div class="cl_small"><?=clients::ago($c['last_dt'])?></div></div>
+				<div class="cl_td" data-h="<?=t::h('k:Чек саны', 'Чек саны')?>"><?=$c['orders_cnt']?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Жалпы сома', 'Жалпы сома')?>"><b><?=clients::sum($c['total_sum'])?></b></div>
+				<div class="cl_td" data-h="<?=t::h('k:Орташа чек', 'Орташа чек')?>"><?=clients::sum($c['orders_cnt'] ? $c['total_sum'] / $c['orders_cnt'] : 0)?></div>
+				<div class="cl_td" data-h="<?=t::h('k:Соңғы', 'Соңғы')?>"><?=clients::dt($c['last_dt'], false)?><div class="cl_small"><?=clients::ago($c['last_dt'])?></div></div>
 				<div class="cl_td cl_td_seg"><span class="cl_seg cl_seg_<?=$sg[0]?>"><?=$sg[1]?></span></div>
 			</a>
 		<? endwhile ?>
 		<? if (!$found): ?>
-			<div class="cl_empty">Клиент табылмады</div>
+			<div class="cl_empty"><?=t::h('k:Клиент табылмады', 'Клиент табылмады')?></div>
 		<? endif ?>
 	</div>
 
@@ -255,7 +255,7 @@
 			<? for ($i = max(1, $page - 3); $i <= min($pages, $page + 3); $i++): ?>
 				<a class="cl_pg <?=($i == $page ? 'cl_pg_act' : '')?>" href="<?=cl_url(['page' => $i])?>"><?=$i?></a>
 			<? endfor ?>
-			<span class="cl_small">барлығы <?=$found?></span>
+			<span class="cl_small"><?=t::h('k:барлығы~2', 'барлығы')?> <?=$found?></span>
 		</div>
 	<? endif ?>
 

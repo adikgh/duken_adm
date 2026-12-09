@@ -31,7 +31,7 @@
 	$lo = lbl::opts([], true); $lt = $lo['t'];
 
 	$menu_name = 'printers';
-	$page_name = $is_adm ? 'Жапсырма принтері' : 'Принтерлер'; $page_key = $is_adm ? 'Label printer' : 'Printers';
+	$page_name = $is_adm ? t::w('k:Жапсырма принтері', 'Жапсырма принтері') : t::w('k:Принтерлер', 'Принтерлер'); $page_key = $is_adm ? 'Label printer' : 'Printers';
 	if ($is_adm) { $menu_name = 'products'; $pod_menu_name = 'printers'; } // мәзірде «Жапсырма басу» белгіленеді, бұл бет соның ішінен ашылады // админде Тауарлар мәзірінде, тек жапсырма принтері (чек принтері «Чек» бетінде)
 	$css = []; $js = [];
 ?>
