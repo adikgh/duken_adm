@@ -8,7 +8,7 @@
 
 	// site setting
 	$menu_name = 'main';
-	$page_title = 'Админге кіру'; // site_menu-дегі «Вход в кассу» орнына
+	$page_title = t::w('Admin sign-in', 'Админге кіру'); // site_menu-дегі «Вход в кассу» орнына
 	$site_set['menu'] = false;
 	$site_set['footer'] = false;
 	$css = ['sign'];
@@ -26,11 +26,11 @@
 					<span class="lg_name"><span>Berik <b>Duken</b></span><small>Admin</small></span>
 				</div>
 				<div class="lg_side_t">
-					<h2 class="lg_slogan">Кәсібіңізді бір жерден басқарыңыз</h2>
+					<h2 class="lg_slogan"><?=t::h('Manage your business in one place', 'Кәсібіңізді бір жерден басқарыңыз')?></h2>
 					<ul class="lg_feats">
-						<li><i class="fal fa-chart-line"></i><span>Аналитика мен статистика</span></li>
-						<li><i class="fal fa-cash-register"></i><span>Касса және склад есебі</span></li>
-						<li><i class="fal fa-receipt"></i><span>Сатылымдар мен тауарлар</span></li>
+						<li><i class="fal fa-chart-line"></i><span><?=t::h('Analytics and statistics', 'Аналитика мен статистика')?></span></li>
+						<li><i class="fal fa-cash-register"></i><span><?=t::h('Cashbox and stock accounting', 'Касса және склад есебі')?></span></li>
+						<li><i class="fal fa-receipt"></i><span><?=t::h('Sales and products', 'Сатылымдар мен тауарлар')?></span></li>
 					</ul>
 				</div>
 				<div class="lg_side_f">© Berik Duken, <?=date('Y')?></div>
@@ -40,13 +40,13 @@
 			<div class="lg_main">
 				<div class="usign_c">
 					<div class="lg_head">
-						<span class="lg_badge"><i class="far fa-shield-check"></i> Админ</span>
-						<h1 class="lg_h">Жүйеге кіру</h1>
-						<p class="lg_p">Телефон нөміріңіз бен парольді жазыңыз</p>
+						<span class="lg_badge"><i class="far fa-shield-check"></i> <?=t::h('Admin', 'Админ')?></span>
+						<h1 class="lg_h"><?=t::h('Sign in to the system', 'Жүйеге кіру')?></h1>
+						<p class="lg_p"><?=t::h('Enter your phone number and password', 'Телефон нөміріңіз бен парольді жазыңыз')?></p>
 					</div>
 					<? include "block/sign_form.php"; ?>
 				</div>
-				<a class="lg_made gprog_bl gp_made" href="https://gprog.kz" target="_blank" rel="noopener"><span>#gprog-та</span><span class="gprog_heart"><i class="fas fa-heart"></i></span><span>жасалған</span></a>
+				<a class="lg_made gprog_bl gp_made" href="https://gprog.kz" target="_blank" rel="noopener"><span><?=t::h('Made at gprog 1', '#gprog-та')?></span><span class="gprog_heart"><i class="fas fa-heart"></i></span><span><?=t::h('Made at gprog 2', 'жасалған')?></span></a>
 			</div>
 
 		</div>

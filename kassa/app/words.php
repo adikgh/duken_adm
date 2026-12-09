@@ -93,5 +93,8 @@ return [
 		'uz' => 'Printer yoqilganmi, qog‘ozi bormi tekshiring. «Баптаулар» oynasida to‘g‘ri printer tanlanganini qarab, «Тексеру чегі» ni bosing. Baribir chiqmasa, bizga C:\\ProgramData\\BerikKassa\\error.log faylini yuboring.',
 		'ky' => 'Принтер күйүкпү, кагазы барбы текшериңиз. «Баптаулар» терезесинде туура принтер тандалганын карап, «Тексеру чегі» басыңыз. Баары бир чыкпаса, бизге C:\\ProgramData\\BerikKassa\\error.log файлын жөнөтүңүз.',
 	],
+	'ka:Downloading' => ['kz' => 'Жүктеліп жатыр…', 'ru' => 'Загрузка…', 'en' => 'Downloading…', 'uz' => 'Yuklanmoqda…', 'ky' => 'Жүктөлүүдө…'],
+	'ka:gh wait' => ['kz' => 'GitHub-қа сұраныс… Бірнеше минут алуы мүмкін.', 'ru' => 'Запрос к GitHub… Это может занять несколько минут.', 'en' => 'Asking GitHub… This may take a few minutes.', 'uz' => 'GitHub’ga so‘rov… Bir necha daqiqa olishi mumkin.', 'ky' => 'GitHub’ка суроо… Бир нече мүнөт алышы мүмкүн.'],
+	'ka:No server reply' => ['kz' => 'Сервер жауап бермеді. Қайталаңыз.', 'ru' => 'Сервер не ответил. Повторите.', 'en' => 'The server did not respond. Try again.', 'uz' => 'Server javob bermadi. Qayta urinib ko‘ring.', 'ky' => 'Сервер жооп берген жок. Кайталаңыз.'],
 	'ka:No app yet' => ['kz' => 'Программа файлы әзірге жоқ. Бізге хабарласыңыз.', 'ru' => 'Файла программы пока нет. Напишите нам.', 'en' => 'The app file is not available yet. Please contact us.', 'uz' => 'Dastur fayli hozircha yo‘q. Bizga murojaat qiling.', 'ky' => 'Программанын файлы азырынча жок. Бизге кайрылыңыз.'],
 ];

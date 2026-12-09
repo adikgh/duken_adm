@@ -82,7 +82,7 @@
 	// Алдыңғы кезең (салыстыру үшін): күн → кеше, апта → өткен апта, ай → өткен ай, жыл → өткен жыл
 	$k_unit = ['d' => 'day', 'w' => 'week', 'm' => 'month', 'y' => 'year'][$k_mode];
 	$kp = kas::calc($company, $branch_id, $k_uid, date('Y-m-d H:i:s', strtotime($start_cdate.' -1 '.$k_unit)), $start_cdate)['all'];
-	$k_prev_name = ['d' => 'кеше', 'w' => 'өткен апта', 'm' => 'өткен ай', 'y' => 'өткен жыл'][$k_mode];
+	$k_prev_name = htmlspecialchars(['d' => t::w('yesterday', 'кеше'), 'w' => t::w('last week', 'өткен апта'), 'm' => t::w('last month', 'өткен ай'), 'y' => t::w('last year', 'өткен жыл')][$k_mode]);
 	$k_delta = function ($cur, $prev, $inv = false) {
 		if (!$prev) return '';
 		$p = (int)round(($cur - $prev) / abs($prev) * 100);
@@ -107,7 +107,7 @@
 
 	// site setting
 	$menu_name = 'kassa';
-	$page_name = 'Касса';
+	$page_name = t::w('Cashbox', 'Касса');
 	$page_key = 'Cashbox';
 	$site_set['view_dt'] = 1;
 	$css = ['stats', 'opiu', 'ksnap', 'kassa'];
@@ -119,7 +119,7 @@
 
 		<!-- сүзгі: кезең, күн (‹ ›), кассир, точка -->
 		<div class="uc_ui69 k_bar">
-			<div class="rnp_seg"><? foreach (['d' => 'Күн', 'w' => 'Апта', 'm' => 'Ай', 'y' => 'Жыл'] as $k => $n): ?><a class="rnp_seg_i<?=$k == $k_mode ? ' rnp_seg_act' : ''?>" href="<?=$k_url(['mode' => $k])?>"><?=$n?></a><? endforeach ?></div>
+			<div class="rnp_seg"><? foreach (['d' => t::h('Day', 'Күн'), 'w' => t::h('Week', 'Апта'), 'm' => t::h('Month', 'Ай'), 'y' => t::h('Year', 'Жыл')] as $k => $n): ?><a class="rnp_seg_i<?=$k == $k_mode ? ' rnp_seg_act' : ''?>" href="<?=$k_url(['mode' => $k])?>"><?=$n?></a><? endforeach ?></div>
 			<div><input class="form_dt on_sort_time" type="date" data-period="<?=$k_period?>" value="<?=date('Y-m-d', strtotime("$start_cdate"))?>"></div>
 			<? if (count($k_users) > 1 || $k_uid): ?>
 				<select class="k_cs" aria-label="<?=t::w('Cashier', 'Кассир')?>" onchange="location.href = this.value">

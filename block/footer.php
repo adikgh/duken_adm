@@ -8,13 +8,13 @@
 					<div class="footer_bl">© <?=$site['name']?>, 2026</div>
 					<div class="footer_br">
 						<a href="https://gprog.kz" target="_blank" class="gprog_bl">
-							<span>#gprog-та</span>
+							<span><?=t::h('Made at gprog 1', '#gprog-та')?></span>
 							<div class="gprog_heart"><i class="fas fa-heart"></i></div>
-							<span>жасалған</span>
+							<span><?=t::h('Made at gprog 2', 'жасалған')?></span>
 							<div class="gprog_ab">
 								<div class="gprog_lg"><div class="lazy_img" data-src="https://gprog.kz/assets/img/logo/logo.png"></div></div>
 								<div class="gprog_h">G prog</div>
-								<div class="gprog_p">Кәсіпті басқару, автоматтандыру</div>
+								<div class="gprog_p"><?=t::h('Business management and automation', 'Кәсіпті басқару, автоматтандыру')?></div>
 							</div>
 						</a>
 					</div>

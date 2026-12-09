@@ -92,7 +92,7 @@
 								<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?time=<?=$time_sort?>"><i class="fal fa-receipt"></i><span><?=t::w('Sales list', 'Сатылымдар')?></span></a>
 																<? $pm = @$pod_menu_name; $sk_self = strtok((string)@$_SERVER['SCRIPT_NAME'], '?'); $sk_t = (string)@$_GET['t'];
 									$sk_cur = $menu_name != 'stock' ? '' : ($sk_self == '/stock/docs.php' ? $sk_t : ['/stock/index.php' => 'index', '/stock/moves.php' => 'moves', '/stock/suppliers.php' => 'sup', '/stock/warehouses.php' => 'wh'][$sk_self] ?? '');
-									$sk_items = ['index' => ['/stock/', 'fa-boxes-alt', 'Қалдықтар'], 'receive' => ['/stock/docs.php?t=receive', 'fa-truck-loading', 'Приемка'], 'writeoff' => ['/stock/docs.php?t=writeoff', 'fa-trash-alt', 'Есептен шығару'], 'count' => ['/stock/docs.php?t=count', 'fa-clipboard-list-check', 'Түгендеу'], 'transfer' => ['/stock/docs.php?t=transfer', 'fa-exchange', 'Ауыстыру'], 'oprih' => ['/stock/docs.php?t=oprih', 'fa-plus-square', 'Оприходование'], 'supplier_return' => ['/stock/docs.php?t=supplier_return', 'fa-undo', 'Жеткізушіге қайтару'], 'moves' => ['/stock/moves.php', 'fa-history', 'Журнал'], 'sup' => ['/stock/suppliers.php', 'fa-truck', 'Жеткізушілер'], 'wh' => ['/stock/warehouses.php', 'fa-warehouse', 'Складтар']]; ?>
+									$sk_items = ['index' => ['/stock/', 'fa-boxes-alt', t::w('Stock balances', 'Қалдықтар')], 'receive' => ['/stock/docs.php?t=receive', 'fa-truck-loading', t::w('Receiving', 'Приемка')], 'writeoff' => ['/stock/docs.php?t=writeoff', 'fa-trash-alt', t::w('Write-off', 'Есептен шығару')], 'count' => ['/stock/docs.php?t=count', 'fa-clipboard-list-check', t::w('Stock count', 'Түгендеу')], 'transfer' => ['/stock/docs.php?t=transfer', 'fa-exchange', t::w('Stock transfer', 'Ауыстыру')], 'oprih' => ['/stock/docs.php?t=oprih', 'fa-plus-square', t::w('Stock posting', 'Оприходование')], 'supplier_return' => ['/stock/docs.php?t=supplier_return', 'fa-undo', t::w('Return to supplier', 'Жеткізушіге қайтару')], 'moves' => ['/stock/moves.php', 'fa-history', t::w('Movement log', 'Журнал')], 'sup' => ['/stock/suppliers.php', 'fa-truck', t::w('Suppliers', 'Жеткізушілер')], 'wh' => ['/stock/warehouses.php', 'fa-warehouse', t::w('Warehouses', 'Складтар')]]; ?>
 								<!-- Тауарлар мен Склад — бөлек мәзір (2026-12-09, иесінің шешімімен қайта бөлінді) -->
 								<div class="mp_dd <?=($menu_name=='products'?'mp_dd_act':'')?>">
 									<a class="mp_dd_t" href="/products/" tabindex="0"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
@@ -110,7 +110,7 @@
 								<div class="mp_dd <?=($menu_name=='stock'?'mp_dd_act':'')?>">
 									<a class="mp_dd_t" href="/stock/" tabindex="0"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
 									<div class="mp_dd_c">
-										<? foreach ($sk_items as $sk => $sx): ?><a class="mp_dd_i <?=($sk_cur === $sk ? 'mp_dd_i_act' : '')?>" href="<?=$sx[0]?>"><i class="fal <?=$sx[1]?>"></i><span><?=$sx[2]?></span></a><? endforeach ?>
+										<? foreach ($sk_items as $sk => $sx): ?><a class="mp_dd_i <?=($sk_cur === $sk ? 'mp_dd_i_act' : '')?>" href="<?=$sx[0]?>"><i class="fal <?=$sx[1]?>"></i><span><?=htmlspecialchars($sx[2])?></span></a><? endforeach ?>
 									</div>
 									<a class="mp_topi mp_dd_m <?=($menu_name=='stock'?'mp_topi_act':'')?>" href="/stock/"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span></a>
 								</div>
@@ -135,17 +135,17 @@
 						$kpa_code = ltrim((string)@$my_companies[$company]['code'], '#'); $kpa_link = $kpa_base.'/'.($kpa_code !== '' ? '?code='.rawurlencode($kpa_code) : ''); ?>
 					<div class="kpa" data-v="<?=htmlspecialchars($kpa_v)?>">
 						<button type="button" class="kpa_b" aria-haspopup="true" aria-expanded="false" title="<?=t::w('Download cash desk app', 'Касса программасын жүктеу')?>"><i class="fal fa-desktop"></i><i class="fas fa-arrow-down kpa_ar"></i><span class="kpa_dot"></span></button>
-						<div class="kpa_c" role="dialog" aria-label="Berik Duken касса">
-							<div class="kpa_h"><span class="kpa_ic"><i class="fal fa-cash-register"></i></span><div><b>Berik Duken касса</b><small><?=$kpa_v !== '' ? 'Windows · '.htmlspecialchars($kpa_v).' нұсқа' : 'Windows программасы'?></small></div></div>
-							<? if ($kpa): ?><a class="kpa_dl" href="/kassa/app/dl.php"><i class="far fa-arrow-to-bottom"></i> Windows үшін жүктеу<? if ($kpa['size']): ?> <small><?=number_format($kpa['size'] / 1048576, 1, ',', '')?> МБ</small><? endif ?></a>
-							<? else: ?><a class="kpa_dl" href="/kassa/app/"><i class="far fa-arrow-to-bottom"></i> Жүктеу беті</a><? endif ?>
-							<a class="kpa_web" href="<?=htmlspecialchars($kpa_link)?>" target="_blank" rel="noopener"><i class="fal fa-globe"></i> Веб кассаны ашу <i class="far fa-external-link kpa_ext"></i></a>
+						<div class="kpa_c" role="dialog" aria-label="<?=t::h('Berik Duken cash desk', 'Berik Duken касса')?>">
+							<div class="kpa_h"><span class="kpa_ic"><i class="fal fa-cash-register"></i></span><div><b><?=t::h('Berik Duken cash desk', 'Berik Duken касса')?></b><small><?=$kpa_v !== '' ? 'Windows · '.sprintf(t::h('Version %s', '%s нұсқа'), htmlspecialchars($kpa_v)) : t::h('ka:Windows app', 'Windows программасы')?></small></div></div>
+							<? if ($kpa): ?><a class="kpa_dl" href="/kassa/app/dl.php"><i class="far fa-arrow-to-bottom"></i> <?=t::h('Download for Windows', 'Windows үшін жүктеу')?><? if ($kpa['size']): ?> <small><?=sprintf(t::h('%s MB', '%s МБ'), number_format($kpa['size'] / 1048576, 1, ',', ''))?></small><? endif ?></a>
+							<? else: ?><a class="kpa_dl" href="/kassa/app/"><i class="far fa-arrow-to-bottom"></i> <?=t::h('Download page', 'Жүктеу беті')?></a><? endif ?>
+							<a class="kpa_web" href="<?=htmlspecialchars($kpa_link)?>" target="_blank" rel="noopener"><i class="fal fa-globe"></i> <?=t::h('Open web cash desk', 'Веб кассаны ашу')?> <i class="far fa-external-link kpa_ext"></i></a>
 							<ol class="kpa_st">
-								<li><span>1</span>Жүктеу</li>
-								<li><span>2</span>Орнату</li>
-								<li><span>3</span>Компания кодымен кіру<?=$kpa_code !== '' ? ': <b>'.htmlspecialchars($kpa_code).'</b>' : ''?></li>
+								<li><span>1</span><?=t::h('Download', 'Жүктеу')?></li>
+								<li><span>2</span><?=t::h('Install', 'Орнату')?></li>
+								<li><span>3</span><?=t::h('Sign in with the company code', 'Компания кодымен кіру')?><?=$kpa_code !== '' ? ': <b>'.htmlspecialchars($kpa_code).'</b>' : ''?></li>
 							</ol>
-							<a class="kpa_more" href="/kassa/app/">Толық нұсқаулық →</a>
+							<a class="kpa_more" href="/kassa/app/"><?=t::h('Full guide', 'Толық нұсқаулық')?> →</a>
 						</div>
 					</div>
 					<style>

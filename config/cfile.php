@@ -8,6 +8,8 @@ require_once __DIR__.'/sys_keys.php'; // GDRIVE_* кілттері: базада
 
 class cfile {
 	public static $err = '';
+	// интерфейс мәтіні (t жүктелмесе — қазақшасы)
+	private static function w($k, $d) { return class_exists('t', false) ? t::w($k, $d) : $d; }
 	const TOKEN = __DIR__.'/gdrive_token.php';
 	const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
@@ -62,7 +64,7 @@ class cfile {
 		$code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 		$e = curl_error($ch);
 		curl_close($ch);
-		if ($res === false) self::$err = 'Байланыс қатесі: '.$e;
+		if ($res === false) self::$err = sprintf(self::w('Connection error: %s', 'Байланыс қатесі: %s'), $e);
 		return [$code, $res];
 	}
 
@@ -73,7 +75,7 @@ class cfile {
 			'redirect_uri' => GDRIVE_REDIRECT, 'grant_type' => 'authorization_code',
 		]), ['Content-Type: application/x-www-form-urlencoded']);
 		$j = json_decode((string)$r, true);
-		if ($c != 200 || empty($j['refresh_token'])) { self::$err = 'Google жауабы: '.($j['error_description'] ?? $j['error'] ?? $c); return false; }
+		if ($c != 200 || empty($j['refresh_token'])) { self::$err = sprintf(self::w('Google response: %s', 'Google жауабы: %s'), $j['error_description'] ?? $j['error'] ?? $c); return false; }
 		$t = ['refresh_token' => $j['refresh_token'], 'access_token' => $j['access_token'], 'expires' => time() + (int)$j['expires_in'] - 60, 'folders' => [], 'email' => ''];
 		if (!empty($j['id_token'])) { $p = json_decode(base64_decode(strtr(explode('.', $j['id_token'])[1] ?? '', '-_', '+/')), true); $t['email'] = $p['email'] ?? ''; }
 		return self::tok_save($t);
@@ -88,14 +90,14 @@ class cfile {
 
 	private static function access() {
 		$t = self::tok();
-		if (empty($t['refresh_token'])) { self::$err = 'Google Drive қосылмаған'; return null; }
+		if (empty($t['refresh_token'])) { self::$err = self::w('Google Drive is not connected', 'Google Drive қосылмаған'); return null; }
 		if (!empty($t['access_token']) && $t['expires'] > time()) return $t['access_token'];
 		[$c, $r] = self::http('POST', 'https://oauth2.googleapis.com/token', http_build_query([
 			'refresh_token' => $t['refresh_token'], 'client_id' => GDRIVE_CLIENT_ID, 'client_secret' => GDRIVE_CLIENT_SECRET, 'grant_type' => 'refresh_token',
 		]), ['Content-Type: application/x-www-form-urlencoded']);
 		$j = json_decode((string)$r, true);
 		if ($c != 200 || empty($j['access_token'])) {
-			self::$err = 'Google Drive токені жаңармады: '.($j['error_description'] ?? $j['error'] ?? $c);
+			self::$err = sprintf(self::w('Google Drive token was not refreshed: %s', 'Google Drive токені жаңармады: %s'), $j['error_description'] ?? $j['error'] ?? $c);
 			if (($j['error'] ?? '') === 'invalid_grant') { $t['dead'] = date('Y-m-d H:i:s'); $t['dead_err'] = self::$err; unset($t['access_token']); self::tok_save($t); }
 			return null;
 		}
@@ -126,7 +128,7 @@ class cfile {
 			else {
 				[$c, $r] = self::api('POST', 'https://www.googleapis.com/drive/v3/files?fields=id', json_encode(['name' => $name, 'mimeType' => 'application/vnd.google-apps.folder', 'parents' => [$parent]], JSON_UNESCAPED_UNICODE));
 				$j = json_decode((string)$r, true);
-				if ($c != 200 || empty($j['id'])) { self::$err = 'Drive папкасы жасалмады ('.$c.')'; return null; }
+				if ($c != 200 || empty($j['id'])) { self::$err = sprintf(self::w('Drive folder was not created (%s)', 'Drive папкасы жасалмады (%s)'), $c); return null; }
 				$id = $j['id'];
 			}
 			$t = self::tok(); $t['folders'][$k] = $id; self::tok_save($t);
@@ -141,7 +143,7 @@ class cfile {
 			."\r\n--$b\r\nContent-Type: $mime\r\n\r\n".$bytes."\r\n--$b--";
 		[$c, $r] = self::api('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', $body, 'multipart/related; boundary='.$b);
 		$j = json_decode((string)$r, true);
-		if ($c != 200 || empty($j['id'])) { self::$err = self::$err ?: 'Drive-қа жүктелмеді ('.$c.')'; return null; }
+		if ($c != 200 || empty($j['id'])) { self::$err = self::$err ?: sprintf(self::w('Not uploaded to Drive (%s)', 'Drive-қа жүктелмеді (%s)'), $c); return null; }
 		return $j['id'];
 	}
 
@@ -168,7 +170,7 @@ class cfile {
 	// Браузер файлды Drive-қа өзі жүктеуі үшін: қысқа мерзімді токен (1 сағат, тек drive.file) және папка ID
 	public static function upload_ticket($kind, $cmp) {
 		self::$err = '';
-		if (!self::drive_on()) { self::$err = 'Google Drive қосылмаған'; return null; }
+		if (!self::drive_on()) { self::$err = self::w('Google Drive is not connected', 'Google Drive қосылмаған'); return null; }
 		$f = self::folder(self::kind_path($kind, $cmp));
 		$a = self::access();
 		if (!$f || !$a) return null;
@@ -181,31 +183,31 @@ class cfile {
 	public static function register($drive_id, $kind, $cmp, $ref_id = 0, $uid = 0) {
 		self::install(); self::$err = '';
 		$cmp = (int)$cmp;
-		if (!preg_match('/^[A-Za-z0-9_-]{10,100}$/', (string)$drive_id)) { self::$err = 'Файл ID қате'; return null; }
+		if (!preg_match('/^[A-Za-z0-9_-]{10,100}$/', (string)$drive_id)) { self::$err = self::w('Wrong file ID', 'Файл ID қате'); return null; }
 		[$c, $r] = self::api('GET', 'https://www.googleapis.com/drive/v3/files/'.$drive_id.'?fields=id,name,mimeType,size,parents');
 		$j = json_decode((string)$r, true);
-		if ($c != 200 || empty($j['id'])) { self::$err = 'Drive-та файл табылмады'; return null; }
+		if ($c != 200 || empty($j['id'])) { self::$err = self::w('File not found on Drive', 'Drive-та файл табылмады'); return null; }
 		$t = self::tok();
 		$mine = (bool)array_intersect($t['cmp'][$cmp] ?? [], $j['parents'] ?? []);
-		if (!$mine) { self::$err = 'Файл бұл компанияның папкасында емес'; return null; }
+		if (!$mine) { self::$err = self::w('The file is not in this company folder', 'Файл бұл компанияның папкасында емес'); return null; }
 		$ex = db::query("select id from company_file where company_id = '$cmp' and drive_id = '$drive_id'");
 		if ($ex && mysqli_num_rows($ex)) return self::get((int)mysqli_fetch_assoc($ex)['id'], $cmp);
 		$e = function ($v) { return "'".mysqli_real_escape_string(db::$connect, (string)$v)."'"; };
 		$name = preg_replace('/^\d{8}_\d{6}_/', '', $j['name']);
 		$ok = db::query("insert into company_file (company_id, kind, ref_id, storage, drive_id, name, mime, size, user_id) values ('$cmp', ".$e($kind).", '".(int)$ref_id."', 'gdrive', ".$e($drive_id).", ".$e($name).", ".$e($j['mimeType']).", '".(int)($j['size'] ?? 0)."', ".((int)$uid ?: 'NULL').")");
-		if (!$ok) { self::$err = 'Базаға жазылмады'; return null; }
+		if (!$ok) { self::$err = self::w('Not saved to the database', 'Базаға жазылмады'); return null; }
 		return self::get((int)mysqli_insert_id(db::$connect), $cmp);
 	}
 
 	// Сервердің өзі Drive-қа жүктейді (бұрынғы хостингтегі файлдарды көшіру үшін). $old — бұрынғы атауы, path-та сақталады
 	public static function put($bytes, $name, $mime, $kind, $cmp, $ref_id = 0, $uid = 0, $old = null) {
 		self::install(); self::$err = '';
-		if (!self::drive_on()) { self::$err = 'Google Drive қосылмаған'; return null; }
+		if (!self::drive_on()) { self::$err = self::w('Google Drive is not connected', 'Google Drive қосылмаған'); return null; }
 		$f = self::folder(self::kind_path($kind, $cmp)); if (!$f) return null;
 		$id = self::drive_upload($bytes, $name, $mime, $f); if (!$id) return null;
 		$e = function ($v) { return $v === null ? 'NULL' : "'".mysqli_real_escape_string(db::$connect, (string)$v)."'"; };
 		$ok = db::query("insert into company_file (company_id, kind, ref_id, storage, drive_id, path, name, mime, size, user_id) values ('".(int)$cmp."', ".$e($kind).", '".(int)$ref_id."', 'gdrive', ".$e($id).", ".$e($old).", ".$e($name).", ".$e($mime).", '".strlen($bytes)."', ".((int)$uid ?: 'NULL').")");
-		if (!$ok) { self::drive_delete($id); self::$err = 'Базаға жазылмады'; return null; }
+		if (!$ok) { self::drive_delete($id); self::$err = self::w('Not saved to the database', 'Базаға жазылмады'); return null; }
 		return self::get((int)mysqli_insert_id(db::$connect), $cmp);
 	}
 

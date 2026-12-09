@@ -1,11 +1,13 @@
 // Хабарлама кассадағыдай (2026-11-03)
 // Хабарлама (toast): оң жақ жоғарыдан жылжып шығады, × жабады, 4 сек кейін өзі кетеді, тышқан үстінде тұрса тоқтайды
 // Түрі мәтінге қарай: сәтті (жасыл), қате (қызыл), қалғаны ескерту (сары). Қажет болса: mess('...', 'ok' | 'err' | 'warn')
+// аударма: window.bw (footer) — сөз жоқ болса қазақшасы
+var tw = function (k, d) { return (window.bw && window.bw[k]) || d }
 function mess(e, type) {
    var txt = $('<div>').html(e).text()
    // «Сақталуда..», «Отправка..», «Фото жүктелуде..» — күту хабары: келесі хабар (нәтиже) шыққанда өзі жоғалады, екеуі қатар тұрмайды
    if (!type && /(\.\.|…)\s*$/.test(txt)) type = 'wait'
-   if (!type) type = /сәтті|cәтті|сақтал|көшірілді|успешно/i.test(txt) ? 'ok' : (/қате|ошибка|error|байланыс/i.test(txt) ? 'err' : 'warn')
+   if (!type) type = /сәтті|cәтті|сақтал|көшірілді|успешно|сохран|скопир|success|saved|copied|saqlan|muvaffaqiyat|nusxa|сактал|ийгилик|көчүрүлдү/i.test(txt) ? 'ok' : (/қате|ошибка|error|байланыс|xato|aloqa|ката|не удалось|failed/i.test(txt) ? 'err' : 'warn')
    var ico = { ok: 'fa-check-circle', err: 'fa-times-circle', warn: 'fa-exclamation-triangle', wait: 'fa-spinner fa-spin' }[type]
    var box = $('.tst_box'); if (!box.length) box = $('<div class="tst_box"></div>').appendTo('body')
    box.find('.tst_wait').remove()
@@ -36,7 +38,7 @@ function copytext(e) {
 	$tmp.val(e).select();
 	document.execCommand("copy");
 	$tmp.remove();
-   mess('Көшірілді');
+   mess(tw('Copied', 'Көшірілді'));
 }
 
 
@@ -65,8 +67,8 @@ function ask(q, yes, o) {
       inp = $('<input class="ask_in" autocomplete="off">').attr({ type: o.type || 'text', inputmode: o.mode || null, placeholder: o.ph || '' }).val(o.input == null ? '' : o.input)
       bg.find('.ask_q').after(inp)
    }
-   bg.find('.ask_no').text(o.no || 'Жоқ')
-   bg.find('.ask_ok').text(o.ok || 'Иә')
+   bg.find('.ask_no').text(o.no || tw('No', 'Жоқ'))
+   bg.find('.ask_ok').text(o.ok || tw('Yes', 'Иә'))
    $('body').append(bg)
    requestAnimationFrame(function(){ bg.addClass('ask_on') })
    function close(){ bg.removeClass('ask_on'); $(document).off('keydown.ask'); setTimeout(function(){ bg.remove() }, 200) }
@@ -84,7 +86,7 @@ $(document).on('submit', 'form[data-ask]', function (e) {
 })
 // Мән сұрау (prompt() орнына): askIn('Саны', 1, function (v) { ... }, { ok: 'Сақтау', mode: 'decimal' })
 function askIn(q, val, yes, o) {
-   o = $.extend({ ok: 'Сақтау', no: 'Болдырмау' }, o || {}); o.input = val == null ? '' : val
+   o = $.extend({ ok: tw('Save', 'Сақтау'), no: tw('Cancel', 'Болдырмау') }, o || {}); o.input = val == null ? '' : val
    ask(q, yes, o)
 }
 
@@ -95,7 +97,7 @@ function askIn(q, val, yes, o) {
 function ajx(sels, done, url) {
    return $.ajax({ url: url || location.href, type: 'GET', dataType: 'html', headers: { 'X-Ajx': '1' } })
       .done(function (html) { ajx.html = html; var doc = ajxDoc(html); ajxPut(doc, sels); if (done) done(doc) })
-      .fail(function () { mess('Байланыс қатесі, қайта көріңіз', 'err') })
+      .fail(function () { mess(tw('net_err', 'Байланыс қатесі, қайта көріңіз'), 'err') })
 }
 function ajxDoc(html) { return $('<div>').append($.parseHTML(html)) }
 // жаңа блоктарды орнына қою
@@ -145,7 +147,7 @@ $(document).on('submit', 'form[data-ajx]', function (e) {
    e.preventDefault()
    var f = this, sels = $(f).attr('data-ajx'), act = $(f).attr('action') || location.pathname + location.search
    var sb = e.originalEvent && e.originalEvent.submitter, q = sb && $(sb).attr('data-ask')
-   if (q && !sb._ok) return ask(q, function () { sb._ok = 1; f.requestSubmit(sb) }, { ok: $.trim($(sb).text()) || 'Иә', danger: $(sb).is('[data-ask-danger]') })
+   if (q && !sb._ok) return ask(q, function () { sb._ok = 1; f.requestSubmit(sb) }, { ok: $.trim($(sb).text()) || tw('Yes', 'Иә'), danger: $(sb).is('[data-ask-danger]') })
    if (sb) sb._ok = 0
    if ((f.getAttribute('method') || 'get').toLowerCase() != 'post') return ajxGo(act.split('?')[0] + '?' + $(f).serialize(), sels)
    var fd = new FormData(f); if (sb && sb.name) fd.append(sb.name, sb.value || '')
@@ -159,9 +161,9 @@ $(document).on('submit', 'form[data-ajx]', function (e) {
          // сервер басқа адреске жіберсе (мысалы жаңа ревизия ?id=5), адрес жолы да соған ауысады
          var u = xr && xr.responseURL
          if (u && u.split('#')[0] != location.href.split('#')[0]) { if (!history.state || !history.state.ajx) history.replaceState({ ajx: sels }, '', location.href); history.pushState({ ajx: sels }, '', u) }
-         ajxPut(doc, sels); mess(t || 'Сақталды')
+         ajxPut(doc, sels); mess(t || tw('Saved', 'Сақталды'))
       })
-      .fail(function () { mess('Байланыс қатесі, қайта көріңіз', 'err') })
+      .fail(function () { mess(tw('net_err', 'Байланыс қатесі, қайта көріңіз'), 'err') })
       .always(function () { btn.prop('disabled', false) })
 })
 

@@ -99,14 +99,14 @@
 	// Точка ауыстырғышы (Статистика бетіндегідей)
 	function rnp_branch_seg($branches, $fb, $q_period) {
 		if (count($branches) < 2) return '';
-		$h = '<div class="rnp_seg rnp_seg_sub"><a class="rnp_seg_i'.(!$fb ? ' rnp_seg_act' : '').'" href="?'.htmlspecialchars($q_period).'">Барлығы</a>';
+		$h = '<div class="rnp_seg rnp_seg_sub"><a class="rnp_seg_i'.(!$fb ? ' rnp_seg_act' : '').'" href="?'.htmlspecialchars($q_period).'">'.t::h('All', 'Барлығы').'</a>';
 		foreach ($branches as $id => $n) $h .= '<a class="rnp_seg_i'.($fb == $id ? ' rnp_seg_act' : '').'" href="?'.htmlspecialchars($q_period).'&branch='.$id.'">'.htmlspecialchars($n).'</a>';
 		return $h.'</div>';
 	}
 
 	// Дүкен: бір сату арнасы — касса (тапсырыс түрі ескерілмейді, opiu/index.php бәрін 2-ге жинайды)
 	function rnp_channels() {
-		return [2 => 'Касса сатылымы'];
+		return [2 => t::w('pnl:Kassa sales', 'Касса сатылымы')];
 	}
 
 	// $types — компанияда бар тапсырыс түрлері (сатылымы бар)
@@ -117,63 +117,63 @@
 		// ---------- Сатылым ----------
 		$s = []; $c = [];
 		foreach ($types as $t) { $s[] = 's_t'.$t; $c[] = 'c_t'.$t; }
-		$r[] = ['k' => 'sales', 'n' => 'Жалпы сатылым', 't' => 'sum', 'of' => $s, 'fmt' => 'm', 'st' => 'hd_g'];
-		$r[] = ['k' => 'orders', 'n' => 'Чек саны', 't' => 'sum', 'of' => $c, 'fmt' => 'c', 'st' => 'b'];
-		$r[] = ['k' => 'avg', 'n' => 'Орташа чек', 't' => 'calc', 'f' => ['div', 'sales', 'orders'], 'fmt' => 'm', 'st' => 'b'];
+		$r[] = ['k' => 'sales', 'n' => t::w('pnl:Total sales', 'Жалпы сатылым'), 't' => 'sum', 'of' => $s, 'fmt' => 'm', 'st' => 'hd_g'];
+		$r[] = ['k' => 'orders', 'n' => t::w('Kassa receipts', 'Чек саны'), 't' => 'sum', 'of' => $c, 'fmt' => 'c', 'st' => 'b'];
+		$r[] = ['k' => 'avg', 'n' => t::w('Average check', 'Орташа чек'), 't' => 'calc', 'f' => ['div', 'sales', 'orders'], 'fmt' => 'm', 'st' => 'b'];
 		foreach ($types as $t) {
-			$r[] = ['k' => 's_t'.$t, 'n' => $ch[$t] ?? ('Түр '.$t), 't' => 'auto', 'fmt' => 'm', 'st' => 'grp'];
-			$r[] = ['k' => 'c_t'.$t, 'n' => 'Чек саны', 't' => 'auto', 'fmt' => 'c', 'st' => 'l1'];
-			$r[] = ['k' => 'a_t'.$t, 'n' => 'Орташа чек', 't' => 'calc', 'f' => ['div', 's_t'.$t, 'c_t'.$t], 'fmt' => 'm', 'st' => 'l1'];
+			$r[] = ['k' => 's_t'.$t, 'n' => $ch[$t] ?? sprintf(t::w('Type %s', 'Түр %s'), $t), 't' => 'auto', 'fmt' => 'm', 'st' => 'grp'];
+			$r[] = ['k' => 'c_t'.$t, 'n' => t::w('Kassa receipts', 'Чек саны'), 't' => 'auto', 'fmt' => 'c', 'st' => 'l1'];
+			$r[] = ['k' => 'a_t'.$t, 'n' => t::w('Average check', 'Орташа чек'), 't' => 'calc', 'f' => ['div', 's_t'.$t, 'c_t'.$t], 'fmt' => 'm', 'st' => 'l1'];
 		}
-		$r[] = ['k' => 'ret_a', 'n' => 'Қайтарулар (автомат, сатылымнан шегерілген)', 't' => 'auto', 'fmt' => 'm', 'st' => 'b']; // retail_return құжаттары, сатылымнан шегерілген
+		$r[] = ['k' => 'ret_a', 'n' => t::w('pnl:Returns (auto, deducted from sales)', 'Қайтарулар (автомат, сатылымнан шегерілген)'), 't' => 'auto', 'fmt' => 'm', 'st' => 'b']; // retail_return құжаттары, сатылымнан шегерілген
 		$r[] = ['k' => '', 't' => 'gap'];
 
 		// ---------- Айнымалы шығындар ----------
-		$r[] = ['k' => 'var', 'n' => 'Айнымалы шығындар', 't' => 'sum', 'of' => ['gen', 'mkt'], 'fmt' => 'm', 'st' => 'hd_d'];
-		$r[] = ['k' => 'gen', 'n' => 'Жалпы шығындар', 't' => 'sum', 'of' => ['cost', 'var_other'], 'fmt' => 'm', 'st' => 'grp'];
+		$r[] = ['k' => 'var', 'n' => t::w('pnl:Variable costs', 'Айнымалы шығындар'), 't' => 'sum', 'of' => ['gen', 'mkt'], 'fmt' => 'm', 'st' => 'hd_d'];
+		$r[] = ['k' => 'gen', 'n' => t::w('pnl:General costs', 'Жалпы шығындар'), 't' => 'sum', 'of' => ['cost', 'var_other'], 'fmt' => 'm', 'st' => 'grp'];
 		// «Возврат» қолмен енгізу жолы алынды (2026-12-09): қайтарулар retail_return-нен автомат шегеріледі (ret_a), екі рет есептелмесін
-		$r[] = ['k' => 'cost', 'n' => 'Тауар себесі', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'cost_p', 'n' => 'Себес үлесі, %', 't' => 'calc', 'f' => ['pct', 'cost', 'sales'], 'fmt' => 'p', 'st' => 'l1'];
-		$r[] = ['k' => 'var_other', 'n' => 'Басқада', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'cost', 'n' => t::w('pnl:Cost of goods', 'Тауар себесі'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'cost_p', 'n' => t::w('pnl:Cost share, %', 'Себес үлесі, %'), 't' => 'calc', 'f' => ['pct', 'cost', 'sales'], 'fmt' => 'p', 'st' => 'l1'];
+		$r[] = ['k' => 'var_other', 'n' => t::w('pnl:Other', 'Басқада'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
 		$r[] = ['k' => '', 't' => 'gap'];
-		$r[] = ['k' => 'mkt', 'n' => 'Маркетинг', 't' => 'sum', 'of' => ['m_t_hall', 'm_tiktok', 'm_print', 'm_other'], 'fmt' => 'm', 'st' => 'grp'];
-		$r[] = ['k' => 'mkt_cpo', 'n' => 'Бір чектің бағасы', 't' => 'calc', 'f' => ['div', 'mkt', 'orders'], 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'm_t_hall', 'n' => 'Таргет', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'm_tiktok', 'n' => 'Тик-ток', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'm_print', 'n' => 'Жарнамалық материалдар', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'm_other', 'n' => 'Басқада', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'mkt', 'n' => t::w('pnl:Marketing', 'Маркетинг'), 't' => 'sum', 'of' => ['m_t_hall', 'm_tiktok', 'm_print', 'm_other'], 'fmt' => 'm', 'st' => 'grp'];
+		$r[] = ['k' => 'mkt_cpo', 'n' => t::w('pnl:Cost per receipt', 'Бір чектің бағасы'), 't' => 'calc', 'f' => ['div', 'mkt', 'orders'], 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'm_t_hall', 'n' => t::w('pnl:Targeted ads', 'Таргет'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'm_tiktok', 'n' => t::w('pnl:TikTok', 'Тик-ток'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'm_print', 'n' => t::w('pnl:Promotional materials', 'Жарнамалық материалдар'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'm_other', 'n' => t::w('pnl:Other', 'Басқада'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
 		$r[] = ['k' => '', 't' => 'gap'];
 
 		// ---------- Маржа ----------
-		$r[] = ['k' => 'margin', 'n' => 'Маржа пайдасы', 't' => 'calc', 'f' => ['sub', 'sales', 'var'], 'fmt' => 'm', 'st' => 'hd_o'];
-		$r[] = ['k' => 'margin_p', 'n' => 'Маржинальность, %', 't' => 'calc', 'f' => ['pct', 'margin', 'sales'], 'fmt' => 'p', 'st' => 'b'];
-		$r[] = ['k' => 'roi', 'n' => 'ROI (ақталымы)', 't' => 'calc', 'f' => ['pct', 'margin', 'var'], 'fmt' => 'p', 'st' => 'b'];
+		$r[] = ['k' => 'margin', 'n' => t::w('pnl:Margin profit', 'Маржа пайдасы'), 't' => 'calc', 'f' => ['sub', 'sales', 'var'], 'fmt' => 'm', 'st' => 'hd_o'];
+		$r[] = ['k' => 'margin_p', 'n' => t::w('pnl:Margin, %', 'Маржинальность, %'), 't' => 'calc', 'f' => ['pct', 'margin', 'sales'], 'fmt' => 'p', 'st' => 'b'];
+		$r[] = ['k' => 'roi', 'n' => t::w('pnl:ROI', 'ROI (ақталымы)'), 't' => 'calc', 'f' => ['pct', 'margin', 'var'], 'fmt' => 'p', 'st' => 'b'];
 		$r[] = ['k' => '', 't' => 'gap'];
 
 		// ---------- Тұрақты шығындар ----------
-		$r[] = ['k' => 'fix', 'n' => 'Тұрақты шығындар', 't' => 'sum', 'of' => ['f_rent', 'f_util', 'f_net', 'f_bank', 'f_other', 'staff', 'own'], 'fmt' => 'm', 'st' => 'hd_d'];
-		$r[] = ['k' => 'f_rent', 'n' => 'Аренда', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'f_util', 'n' => 'Коммуналдық төлемдер', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'f_net', 'n' => 'Байланыс, Internet, ТВ', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'f_bank', 'n' => 'Банктік шығындар', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'f_other', 'n' => 'Басқада', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'fix', 'n' => t::w('pnl:Fixed costs', 'Тұрақты шығындар'), 't' => 'sum', 'of' => ['f_rent', 'f_util', 'f_net', 'f_bank', 'f_other', 'staff', 'own'], 'fmt' => 'm', 'st' => 'hd_d'];
+		$r[] = ['k' => 'f_rent', 'n' => t::w('c2 Rent', 'Аренда'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'f_util', 'n' => t::w('pnl:Utilities', 'Коммуналдық төлемдер'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'f_net', 'n' => t::w('pnl:Communication, Internet, TV', 'Байланыс, Internet, ТВ'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'f_bank', 'n' => t::w('pnl:Bank fees', 'Банктік шығындар'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'f_other', 'n' => t::w('pnl:Other', 'Басқада'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
 		$r[] = ['k' => '', 't' => 'gap'];
-		$r[] = ['k' => 'staff', 'n' => 'Қызметкерлердің жалақысы', 't' => 'sum', 'of' => ['st_agency', 'st_hall', 'st_other'], 'fmt' => 'm', 'st' => 'grp'];
-		$r[] = ['k' => 'st_agency', 'n' => 'Маркетинг агенттігі', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'st_hall', 'n' => 'Сатушылар, кассирлер', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
-		$r[] = ['k' => 'st_other', 'n' => 'Басқада', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'staff', 'n' => t::w('pnl:Staff salaries', 'Қызметкерлердің жалақысы'), 't' => 'sum', 'of' => ['st_agency', 'st_hall', 'st_other'], 'fmt' => 'm', 'st' => 'grp'];
+		$r[] = ['k' => 'st_agency', 'n' => t::w('pnl:Marketing agency', 'Маркетинг агенттігі'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'st_hall', 'n' => t::w('pnl:Sellers, cashiers', 'Сатушылар, кассирлер'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'st_other', 'n' => t::w('pnl:Other', 'Басқада'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
 		$r[] = ['k' => '', 't' => 'gap'];
-		$r[] = ['k' => 'own', 'n' => 'Басшылық (иесінің үлесі)', 't' => 'sum', 'of' => ['own_hall'], 'fmt' => 'm', 'st' => 'grp'];
-		$r[] = ['k' => 'own_hall', 'n' => 'Иесінің үлесі', 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
+		$r[] = ['k' => 'own', 'n' => t::w('pnl:Management (owner share)', 'Басшылық (иесінің үлесі)'), 't' => 'sum', 'of' => ['own_hall'], 'fmt' => 'm', 'st' => 'grp'];
+		$r[] = ['k' => 'own_hall', 'n' => t::w('pnl:Owner share', 'Иесінің үлесі'), 't' => 'in', 'fmt' => 'm', 'st' => 'l1'];
 		$r[] = ['k' => '', 't' => 'gap'];
 
 		// ---------- Нәтиже ----------
-		$r[] = ['k' => 'ebitda', 'n' => 'Операциялық пайда (EBITDA)', 't' => 'calc', 'f' => ['sub', 'margin', 'fix'], 'fmt' => 'm', 'st' => 'hd_o'];
-		$r[] = ['k' => 'ebitda_p', 'n' => 'EBITDA маржасы, %', 't' => 'calc', 'f' => ['pct', 'ebitda', 'sales'], 'fmt' => 'p', 'st' => 'b'];
+		$r[] = ['k' => 'ebitda', 'n' => t::w('pnl:Operating profit (EBITDA)', 'Операциялық пайда (EBITDA)'), 't' => 'calc', 'f' => ['sub', 'margin', 'fix'], 'fmt' => 'm', 'st' => 'hd_o'];
+		$r[] = ['k' => 'ebitda_p', 'n' => t::w('pnl:EBITDA margin, %', 'EBITDA маржасы, %'), 't' => 'calc', 'f' => ['pct', 'ebitda', 'sales'], 'fmt' => 'p', 'st' => 'b'];
 		$r[] = ['k' => '', 't' => 'gap'];
-		$r[] = ['k' => 'invest', 'n' => 'Қайта салым (вложение)', 't' => 'in', 'fmt' => 'm', 'st' => 'hd_g'];
-		$r[] = ['k' => 'net', 'n' => 'Таза пайда', 't' => 'calc', 'f' => ['add', 'ebitda', 'invest'], 'fmt' => 'm', 'st' => 'hd_n'];
-		$r[] = ['k' => 'net_p', 'n' => 'Таза пайда маржасы, %', 't' => 'calc', 'f' => ['pct', 'net', 'sales'], 'fmt' => 'p', 'st' => 'b'];
+		$r[] = ['k' => 'invest', 'n' => t::w('pnl:Reinvestment', 'Қайта салым (вложение)'), 't' => 'in', 'fmt' => 'm', 'st' => 'hd_g'];
+		$r[] = ['k' => 'net', 'n' => t::w('pnl:Net profit', 'Таза пайда'), 't' => 'calc', 'f' => ['add', 'ebitda', 'invest'], 'fmt' => 'm', 'st' => 'hd_n'];
+		$r[] = ['k' => 'net_p', 'n' => t::w('pnl:Net profit margin, %', 'Таза пайда маржасы, %'), 't' => 'calc', 'f' => ['pct', 'net', 'sales'], 'fmt' => 'p', 'st' => 'b'];
 
 		return $r;
 	}
@@ -192,10 +192,10 @@
 	// Қайтарады: mode, cols (баған кілттері), heads (баған аттары), cur (бүгінгі баған), r_start/r_end (күн аралығы),
 	// p_start/p_end/p_to (тапсырыс уақыты), b_ord/b_pnl (SQL топтау өрнегі), title, prev_link, next_link, ym
 	function rnp_period($today_bd, $now_dt, $fill = true) {
-		$m_names = ['', 'Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'];
-		$m_low = ['', 'қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
-		$wd = ['Жс', 'Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб'];
-		$w_full = ['Жексенбі', 'Дүйсенбі', 'Сейсенбі', 'Сәрсенбі', 'Бейсенбі', 'Жұма', 'Сенбі'];
+		$m_names = ['', t::w('Month 1', 'Қаңтар'), t::w('Month 2', 'Ақпан'), t::w('Month 3', 'Наурыз'), t::w('Month 4', 'Сәуір'), t::w('Month 5', 'Мамыр'), t::w('Month 6', 'Маусым'), t::w('Month 7', 'Шілде'), t::w('Month 8', 'Тамыз'), t::w('Month 9', 'Қыркүйек'), t::w('Month 10', 'Қазан'), t::w('Month 11', 'Қараша'), t::w('Month 12', 'Желтоқсан')];
+		$m_low = ['', t::w('Month 1 of', 'қаңтар'), t::w('Month 2 of', 'ақпан'), t::w('Month 3 of', 'наурыз'), t::w('Month 4 of', 'сәуір'), t::w('Month 5 of', 'мамыр'), t::w('Month 6 of', 'маусым'), t::w('Month 7 of', 'шілде'), t::w('Month 8 of', 'тамыз'), t::w('Month 9 of', 'қыркүйек'), t::w('Month 10 of', 'қазан'), t::w('Month 11 of', 'қараша'), t::w('Month 12 of', 'желтоқсан')];
+		$wd = [t::w('Su', 'Жс'), t::w('Mo', 'Дс'), t::w('Tu', 'Сс'), t::w('We', 'Ср'), t::w('Th', 'Бс'), t::w('Fr', 'Жм'), t::w('Sa', 'Сб')];
+		$w_full = [t::w('Sunday', 'Жексенбі'), t::w('Monday', 'Дүйсенбі'), t::w('Tuesday', 'Сейсенбі'), t::w('Wednesday', 'Сәрсенбі'), t::w('Thursday', 'Бейсенбі'), t::w('Friday', 'Жұма'), t::w('Saturday', 'Сенбі')];
 
 		// f = Толтыру (бір күн, өзгертуге болады); d, w, m, y = Қарау/анализ (тек оқу)
 		// $fill = false — бетте толтыру жоқ (РНП: бәрі базадан мен ОПиУ-дан), тек Қарау
@@ -219,7 +219,7 @@
 			$r_start = $ad;
 			$r_end = date('Y-m-d', strtotime('+1 day', $at));
 			$cols[] = $ad; $heads[$ad] = $day_head($at);
-			$title = intval(date('j', $at)).' '.$m_low[intval(date('n', $at))].', '.mb_strtolower($w_full[intval(date('w', $at))]).($ad == $today_bd ? ' · бүгін' : '');
+			$title = intval(date('j', $at)).' '.$m_low[intval(date('n', $at))].', '.mb_strtolower($w_full[intval(date('w', $at))]).($ad == $today_bd ? ' · '.t::w('today', 'бүгін') : '');
 			$prev_d = date('Y-m-d', strtotime('-1 day', $at)); $next_d = $r_end;
 			$b_ord = $bd; $b_pnl = "`day`";
 		} elseif ($pm == 'w') {
@@ -228,7 +228,7 @@
 			$r_end = date('Y-m-d', strtotime('+7 day', $ws));
 			for ($i = 0; $i < 7; $i++) { $t = strtotime("+$i day", $ws); $k = date('Y-m-d', $t); $cols[] = $k; $heads[$k] = $day_head($t); }
 			$we = strtotime('+6 day', $ws);
-			$title = intval(date('j', $ws)).(date('n', $ws) != date('n', $we) ? ' '.$m_low[intval(date('n', $ws))] : '').' – '.intval(date('j', $we)).' '.$m_low[intval(date('n', $we))].($today_bd >= $r_start && $today_bd < $r_end ? ' · осы апта' : '');
+			$title = intval(date('j', $ws)).(date('n', $ws) != date('n', $we) ? ' '.$m_low[intval(date('n', $ws))] : '').' – '.intval(date('j', $we)).' '.$m_low[intval(date('n', $we))].($today_bd >= $r_start && $today_bd < $r_end ? ' · '.t::w('this week', 'осы апта') : '');
 			$prev_d = date('Y-m-d', strtotime('-7 day', $ws)); $next_d = $r_end;
 			$b_ord = $bd; $b_pnl = "`day`";
 		} elseif ($pm == 'm') {
@@ -241,7 +241,7 @@
 					$e = strtotime('+'.(7 - intval(date('N', $t))).' day', $t);
 					if ($e >= strtotime($r_end)) $e = strtotime($r_end) - 86400;
 					$k = 'w'.date('Y-m-d', $t); $n++;
-					$cols[] = $k; $heads[$k] = [date('d', $t).'–'.date('d.m', $e), $n.'-апта', false];
+					$cols[] = $k; $heads[$k] = [date('d', $t).'–'.date('d.m', $e), sprintf(t::w('Week %d', '%d-апта'), $n), false];
 					if ($today_bd >= date('Y-m-d', $t) && $today_bd <= date('Y-m-d', $e)) $cur_w = $k;
 				}
 				$b_ord = "CONCAT('w', GREATEST(DATE_SUB($bd, INTERVAL WEEKDAY($bd) DAY), DATE('$r_start')))";
@@ -255,7 +255,7 @@
 			$yy = intval(date('Y', $at));
 			$r_start = "$yy-01-01"; $r_end = ($yy + 1).'-01-01';
 			for ($i = 1; $i <= 12; $i++) { $k = $yy.'-'.str_pad($i, 2, '0', STR_PAD_LEFT); $cols[] = $k; $heads[$k] = [$m_names[$i], (string)$yy, false]; }
-			$title = $yy.' жыл';
+			$title = str_replace('{y}', $yy, t::w('Year {y}', '{y} жыл'));
 			$prev_d = ($yy - 1).'-01-01'; $next_d = $r_end;
 			$b_ord = "DATE_FORMAT($bd, '%Y-%m')";
 			$b_pnl = "DATE_FORMAT(`day`, '%Y-%m')";
@@ -270,16 +270,16 @@
 
 		// Күн | Апта | Ай | Жыл ауыстырғышы: таңдалған күн сақталады (бүгін кезеңде болса — бүгін)
 		$keep = ($today_bd >= $r_start && $today_bd < $r_end) ? $today_bd : $r_start;
-		$mode_names = ['w' => 'Апта', 'm' => 'Ай', 'y' => 'Жыл']; // «Күн» көрінісі алынды (пайдаланушы): апта әдепкі
+		$mode_names = ['w' => t::w('Week', 'Апта'), 'm' => t::w('Month', 'Ай'), 'y' => t::w('Year', 'Жыл')]; // «Күн» көрінісі алынды (пайдаланушы): апта әдепкі
 		$q_keep = ($keep == $today_bd ? '' : '&d='.$keep).$q_br;
 		// Негізгісі — Қарау (Күн | Апта | Ай | Жыл). Толтыру — оң жақтағы бөлек «Запис қосу» батырмасы, ол әрқашан БҮГІНГІ күнді ашады.
 		$mode_seg = '<div class="rnp_seg">';
-		foreach ($mode_names as $k => $n) $mode_seg .= '<a class="rnp_seg_i'.($k == $mode ? ' rnp_seg_act' : '').'" href="?mode='.$k.$q_keep.'">'.$n.'</a>';
+		foreach ($mode_names as $k => $n) $mode_seg .= '<a class="rnp_seg_i'.($k == $mode ? ' rnp_seg_act' : '').'" href="?mode='.$k.$q_keep.'">'.htmlspecialchars($n).'</a>';
 		$mode_seg .= '</div>';
 		// Ай: қалай бөлінеді — Күндер не Апталар
-		if ($mode == 'm') $mode_seg .= '<div class="rnp_seg rnp_seg_sub"><a class="rnp_seg_i'.($by != 'w' ? ' rnp_seg_act' : '').'" href="?mode=m'.$q_keep.'">Күндер</a><a class="rnp_seg_i'.($by == 'w' ? ' rnp_seg_act' : '').'" href="?mode=m'.$q_keep.'&by=w">Апталар</a></div>';
-		$mode_add = !$fill ? '' : '<a class="rnp_add'.($mode == 'f' ? ' rnp_add_act' : '').'" href="?mode=f'.$q_br.'"><i class="fal fa-pen"></i>Запис қосу</a>';
-		$mode_name = $mode == 'f' ? 'Толтыру' : $mode_names[$mode];
+		if ($mode == 'm') $mode_seg .= '<div class="rnp_seg rnp_seg_sub"><a class="rnp_seg_i'.($by != 'w' ? ' rnp_seg_act' : '').'" href="?mode=m'.$q_keep.'">'.t::h('Days', 'Күндер').'</a><a class="rnp_seg_i'.($by == 'w' ? ' rnp_seg_act' : '').'" href="?mode=m'.$q_keep.'&by=w">'.t::h('Weeks', 'Апталар').'</a></div>';
+		$mode_add = !$fill ? '' : '<a class="rnp_add'.($mode == 'f' ? ' rnp_add_act' : '').'" href="?mode=f'.$q_br.'"><i class="fal fa-pen"></i>'.t::h('Add entry', 'Запис қосу').'</a>';
+		$mode_name = $mode == 'f' ? t::w('Fill in', 'Толтыру') : $mode_names[$mode];
 		$ym = substr($r_start, 0, 7);
 
 		$p_start = "$r_start 06:00:00";

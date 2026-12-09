@@ -2,11 +2,8 @@
 // .pph_del — фотоны өшіру. Сервер: /products/item/photo.php
 // Google Drive қосулы болса, фото браузерден тікелей Drive-қа кетеді (gdrive_up.js), базада тек сілтемесі.
 (function () {
-	var ui = window.ui_lang === 'ru' ? 'ru' : 'kz';
-	var T = {
-		kz: { saved: 'Фото сақталды', del: 'Фото өшірілді', err: 'Қате, қайта көріңіз', type: 'Тек JPG, PNG немесе WEBP сурет', size: 'Файл тым үлкен (15 МБ дейін)', ask: 'Фотоны өшіресіз бе?', yes: 'Өшіру', no: 'Жоқ', load: 'Жүктелуде…' },
-		ru: { saved: 'Фото сохранено', del: 'Фото удалено', err: 'Ошибка, попробуйте ещё раз', type: 'Только JPG, PNG или WEBP', size: 'Файл слишком большой (до 15 МБ)', ask: 'Удалить фото?', yes: 'Удалить', no: 'Нет', load: 'Загрузка…' }
-	}[ui];
+	var tw = function (k, d) { return (window.bw && window.bw[k]) || d };
+	var T = { saved: tw('Photo saved', 'Фото сақталды'), del: tw('Photo deleted', 'Фото өшірілді'), err: tw('Error, try again', 'Қате, қайта көріңіз'), type: tw('Only JPG, PNG or WEBP images', 'Тек JPG, PNG немесе WEBP сурет'), size: tw('File is too big (up to 15 MB)', 'Файл тым үлкен (15 МБ дейін)'), ask: tw('Delete the photo?', 'Фотоны өшіресіз бе?'), yes: tw('Erase', 'Өшіру'), no: tw('No', 'Жоқ'), load: tw('Loading…', 'Жүктелуде…') };
 	var msg = function (t) { if (window.mess) mess(t); };
 
 	var inp = document.createElement('input');

@@ -7,11 +7,11 @@
 	require_once "../../config/poswin.php";
 	$KA = include __DIR__.'/words.php';
 	try {
-		if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'site_word'")) && !mysqli_num_rows(db::query("select id from site_word where name = 'ka:_v1' and lang = 'kz'"))) {
+		if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'site_word'")) && !mysqli_num_rows(db::query("select id from site_word where name = 'ka:_v2' and lang = 'kz'"))) {
 			$vals = [];
 			foreach ($KA as $k => $tr) foreach ($tr as $lg => $txt) if ($txt !== '')
 				$vals[] = "('".mysqli_real_escape_string(db::$connect, $k)."', '$lg', '".mysqli_real_escape_string(db::$connect, $txt)."')";
-			$vals[] = "('ka:_v1', 'kz', '1')";
+			$vals[] = "('ka:_v2', 'kz', '1')";
 			foreach (array_chunk($vals, 100) as $ch) db::query("INSERT IGNORE INTO site_word (`name`, `lang`, `txt`) VALUES ".implode(', ', $ch));
 			t::$words = null;
 		}
@@ -146,10 +146,10 @@
 	// GitHub-тан соңғы нұсқаны тарту (kassa/app/gh.php)
 	$(document).on('click', '.ka_gh_b', function () {
 		var b = $(this), m = $('.ka_gh_m'), t = b.find('span').text();
-		b.prop('disabled', true).find('span').text('Жүктеліп жатыр…'); m.removeClass('ok err').text('GitHub-қа сұраныс… Бірнеше минут алуы мүмкін.');
+		b.prop('disabled', true).find('span').text(<?=json_encode($w('ka:Downloading'), JSON_UNESCAPED_UNICODE)?>); m.removeClass('ok err').text(<?=json_encode($w('ka:gh wait'), JSON_UNESCAPED_UNICODE)?>);
 		$.ajax({ url: '/kassa/app/gh.php', method: 'POST', data: { csrf: b.data('csrf') }, dataType: 'json', timeout: 900000 })
 			.done(function (r) { m.addClass(r.ok ? 'ok' : 'err').text(r.msg || ''); if (r.ok) setTimeout(function () { location.reload(); }, 1800); })
-			.fail(function (x) { var r = x.responseJSON; m.addClass('err').text(r && r.msg ? r.msg : 'Сервер жауап бермеді. Қайталаңыз.'); })
+			.fail(function (x) { var r = x.responseJSON; m.addClass('err').text(r && r.msg ? r.msg : <?=json_encode($w('ka:No server reply'), JSON_UNESCAPED_UNICODE)?>); })
 			.always(function () { b.prop('disabled', false).find('span').text(t); });
 	});
 	// компания кодын көшіру

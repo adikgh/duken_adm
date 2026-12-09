@@ -23,18 +23,18 @@
 		</div>
 
 		<form class="acp_f acp_prof" data-t="prof" autocomplete="off">
-			<label><span>Аты</span><input type="text" name="name" maxlength="50" required value="<?=htmlspecialchars((string)@$user['name'])?>"></label>
-			<label><span>Тегі</span><input type="text" name="surname" maxlength="50" value="<?=htmlspecialchars((string)@$user['surname'])?>"></label>
-			<label><span>Телефон (кіру логині)</span><input type="text" value="<?=htmlspecialchars($acp_ph)?>" disabled></label>
-			<button type="submit" class="acp_btn"><i class="fal fa-check"></i> Сақтау</button>
+			<label><span><?=t::h('First name', 'Аты')?></span><input type="text" name="name" maxlength="50" required value="<?=htmlspecialchars((string)@$user['name'])?>"></label>
+			<label><span><?=t::h('Last name', 'Тегі')?></span><input type="text" name="surname" maxlength="50" value="<?=htmlspecialchars((string)@$user['surname'])?>"></label>
+			<label><span><?=t::h('Phone (sign-in login)', 'Телефон (кіру логині)')?></span><input type="text" value="<?=htmlspecialchars($acp_ph)?>" disabled></label>
+			<button type="submit" class="acp_btn"><i class="fal fa-check"></i> <?=t::h('Save', 'Сақтау')?></button>
 		</form>
 
 		<form class="acp_f acp_pass dsp_n" data-t="pass" autocomplete="off">
-			<label><span>Қазіргі пароль</span><div class="acp_pw"><input type="password" name="old" autocomplete="current-password" required><i class="far fa-eye-slash acp_eye"></i></div></label>
-			<label><span>Жаңа пароль</span><div class="acp_pw"><input type="password" name="new" autocomplete="new-password" minlength="6" required><i class="far fa-eye-slash acp_eye"></i></div></label>
-			<label><span>Жаңа парольді қайталаңыз</span><div class="acp_pw"><input type="password" name="new2" autocomplete="new-password" minlength="6" required><i class="far fa-eye-slash acp_eye"></i></div></label>
-			<div class="acp_hint">Кемінде 6 таңба. Басқа құрылғылардағы кіру өзі жабылады.</div>
-			<button type="submit" class="acp_btn"><i class="fal fa-key"></i> Парольді ауыстыру</button>
+			<label><span><?=t::h('Current password', 'Қазіргі пароль')?></span><div class="acp_pw"><input type="password" name="old" autocomplete="current-password" required><i class="far fa-eye-slash acp_eye"></i></div></label>
+			<label><span><?=t::h('New password', 'Жаңа пароль')?></span><div class="acp_pw"><input type="password" name="new" autocomplete="new-password" minlength="6" required><i class="far fa-eye-slash acp_eye"></i></div></label>
+			<label><span><?=t::h('Repeat new password', 'Жаңа парольді қайталаңыз')?></span><div class="acp_pw"><input type="password" name="new2" autocomplete="new-password" minlength="6" required><i class="far fa-eye-slash acp_eye"></i></div></label>
+			<div class="acp_hint"><?=t::h('At least 6 characters. Other devices will be signed out.', 'Кемінде 6 таңба. Басқа құрылғылардағы кіру өзі жабылады.')?></div>
+			<button type="submit" class="acp_btn"><i class="fal fa-key"></i> <?=t::h('Change password', 'Парольді ауыстыру')?></button>
 		</form>
 	</div>
 </div>

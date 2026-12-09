@@ -55,48 +55,51 @@ class ghrel {
 		return ['code' => $code, 'err' => '', 'hd' => $hd, 'body' => $body];
 	}
 
+	// интерфейс мәтіні (t жүктелмесе — қазақшасы)
+	private static function w($k, $d) { return class_exists('t', false) ? t::w($k, $d) : $d; }
+
 	private static function fail($r, $token) {
-		if ($r['code'] === 0) return 'Интернет жоқ не GitHub жауап бермеді. Кейінірек қайталаңыз.';
-		if ($r['code'] === 401) return 'GitHub токені қате не мерзімі өткен (config/github.php).';
+		if ($r['code'] === 0) return self::w('gh:No internet', 'Интернет жоқ не GitHub жауап бермеді. Кейінірек қайталаңыз.');
+		if ($r['code'] === 401) return self::w('gh:Bad token', 'GitHub токені қате не мерзімі өткен (config/github.php).');
 		if (($r['code'] === 403 || $r['code'] === 429) && (@$r['hd']['x-ratelimit-remaining'] === '0' || $r['code'] === 429))
-			return 'GitHub сұраныс шегі бітті. '.($token === '' ? 'Бір сағаттан кейін қайталаңыз не config/github.php-ге токен қосыңыз.' : 'Бір сағаттан кейін қайталаңыз.');
-		if ($r['code'] === 403) return 'GitHub рұқсат бермеді: токенде бұл репозиторийге құқық жоқ.';
-		if ($r['code'] === 404) return 'Релиз табылмады. Репозиторийде шыққан релиз жоқ'.($token === '' ? ' не ол жабық (онда config/github.php-ге токен керек)' : '').'.';
-		return 'GitHub қатесі: HTTP '.$r['code'].'.';
+			return $token === '' ? self::w('gh:Rate limit no token', 'GitHub сұраныс шегі бітті. Бір сағаттан кейін қайталаңыз не config/github.php-ге токен қосыңыз.') : self::w('gh:Rate limit', 'GitHub сұраныс шегі бітті. Бір сағаттан кейін қайталаңыз.');
+		if ($r['code'] === 403) return self::w('gh:Forbidden', 'GitHub рұқсат бермеді: токенде бұл репозиторийге құқық жоқ.');
+		if ($r['code'] === 404) return $token === '' ? self::w('gh:No release no token', 'Релиз табылмады. Репозиторийде шыққан релиз жоқ не ол жабық (онда config/github.php-ге токен керек).') : self::w('gh:No release', 'Релиз табылмады. Репозиторийде шыққан релиз жоқ.');
+		return sprintf(self::w('gh:HTTP error', 'GitHub қатесі: HTTP %d.'), $r['code']);
 	}
 
 	// ['ok' => bool, 'msg' => мәтін, 'ver' => нұсқа, 'same' => бұрыннан бар]
 	public static function pull($opt = []) {
 		$c = array_merge(self::conf(), $opt); $dir = $opt['dir'] ?? self::dist(); $tok = (string)$c['token'];
-		if (!function_exists('curl_init')) return ['ok' => false, 'msg' => 'Серверде curl кеңейтімі жоқ.'];
-		if (!preg_match('~^[\w.-]+/[\w.-]+$~', (string)$c['repo'])) return ['ok' => false, 'msg' => 'config/github.php: repo дұрыс емес.'];
+		if (!function_exists('curl_init')) return ['ok' => false, 'msg' => self::w('gh:No curl', 'Серверде curl кеңейтімі жоқ.')];
+		if (!preg_match('~^[\w.-]+/[\w.-]+$~', (string)$c['repo'])) return ['ok' => false, 'msg' => self::w('gh:Bad repo', 'config/github.php: repo дұрыс емес.')];
 		$r = self::req(rtrim($c['api'], '/').'/repos/'.$c['repo'].'/releases/latest', 'application/vnd.github+json', $tok);
 		if ($r['code'] !== 200) return ['ok' => false, 'msg' => self::fail($r, $tok)];
 		$rel = json_decode($r['body'], true);
 		$a = null;
 		foreach ((array)@$rel['assets'] as $x) if (preg_match(self::RX, (string)@$x['name'], $m)) { $a = $x; $ver = $m[1]; break; }
-		if (!$a) return ['ok' => false, 'msg' => 'Соңғы релизде BerikDuken-x.y.z.zip файлы жоқ.'];
+		if (!$a) return ['ok' => false, 'msg' => self::w('gh:No zip', 'Соңғы релизде BerikDuken-x.y.z.zip файлы жоқ.')];
 		$size = (int)@$a['size'];
-		if ($size <= 0 || $size > self::MAXB) return ['ok' => false, 'msg' => 'Релиз файлының көлемі дұрыс емес.'];
-		if (!is_dir($dir) && !@mkdir($dir, 0775, true)) return ['ok' => false, 'msg' => 'kassa/app/dist папкасын ашу мүмкін болмады.'];
+		if ($size <= 0 || $size > self::MAXB) return ['ok' => false, 'msg' => self::w('gh:Bad size', 'Релиз файлының көлемі дұрыс емес.')];
+		if (!is_dir($dir) && !@mkdir($dir, 0775, true)) return ['ok' => false, 'msg' => self::w('gh:No dist dir', 'kassa/app/dist папкасын ашу мүмкін болмады.')];
 		$have = self::have($dir);
-		if ($have !== '' && version_compare($ver, $have, '<=')) return ['ok' => false, 'same' => true, 'ver' => $ver, 'msg' => 'Бұл нұсқа бұрыннан бар ('.$have.').'];
+		if ($have !== '' && version_compare($ver, $have, '<=')) return ['ok' => false, 'same' => true, 'ver' => $ver, 'msg' => sprintf(self::w('gh:Same version', 'Бұл нұсқа бұрыннан бар (%s).'), $have)];
 
 		$tmp = $dir.'/.BerikDuken-'.$ver.'.zip.'.bin2hex(random_bytes(4)).'.part';
 		$fh = @fopen($tmp, 'wb');
-		if (!$fh) return ['ok' => false, 'msg' => 'dist папкасына жазу мүмкін емес (құқықтарын тексеріңіз).'];
+		if (!$fh) return ['ok' => false, 'msg' => self::w('gh:Dist not writable', 'dist папкасына жазу мүмкін емес (құқықтарын тексеріңіз).')];
 		$d = self::req((string)$a['url'], 'application/octet-stream', $tok, $fh);
 		fclose($fh);
 		$bad = function ($m) use ($tmp) { @unlink($tmp); return ['ok' => false, 'msg' => $m]; };
 		if ($d['code'] !== 200) return $bad(self::fail($d, $tok));
 		clearstatcache(true, $tmp);
-		if (filesize($tmp) !== $size) return $bad('Файл толық жүктелмеді ('.filesize($tmp).' / '.$size.' байт). Қайталаңыз.');
-		if (!self::zip_ok($tmp)) return $bad('Жүктелген файл zip емес не бүлінген.');
+		if (filesize($tmp) !== $size) return $bad(sprintf(self::w('gh:Partial file', 'Файл толық жүктелмеді (%d / %d байт). Қайталаңыз.'), filesize($tmp), $size));
+		if (!self::zip_ok($tmp)) return $bad(self::w('gh:Bad zip', 'Жүктелген файл zip емес не бүлінген.'));
 		$final = $dir.'/BerikDuken-'.$ver.'.zip';
 		$notes = trim(str_replace("\r", '', (string)@$rel['body']));
 		if ($notes !== '') @file_put_contents($dir.'/BerikDuken-'.$ver.'.txt', mb_substr($notes, 0, 4000));
-		if (!@rename($tmp, $final)) return $bad('Файлды орнына қою мүмкін болмады.');
-		return ['ok' => true, 'ver' => $ver, 'size' => $size, 'msg' => 'Жаңа нұсқа '.$ver.' жүктелді. Кассалар оны өздері алады.'];
+		if (!@rename($tmp, $final)) return $bad(self::w('gh:Rename failed', 'Файлды орнына қою мүмкін болмады.'));
+		return ['ok' => true, 'ver' => $ver, 'size' => $size, 'msg' => sprintf(self::w('gh:Done', 'Жаңа нұсқа %s жүктелді. Кассалар оны өздері алады.'), $ver)];
 	}
 
 	private static function zip_ok($f) {

@@ -47,12 +47,12 @@
             </td>
         </tr>
         <tr class="tr">
-            <td colspan="3"><b>Чек №: <?=htmlspecialchars(fun::onum_pfx($cashbox_d['branch_id']).$cashbox_d['number'])?></b></td>
+            <td colspan="3"><b><?=t::h('Receipt №', 'Чек №')?>: <?=htmlspecialchars(fun::onum_pfx($cashbox_d['branch_id']).$cashbox_d['number'])?></b></td>
         </tr>
         <tr class="tr_border">
-            <td><br><b>Атауы</b></td>
-            <td width="40" align="center"><b>Саны</b></td>
-            <td width="50" align="right"><b>Сома</b></td>
+            <td><br><b><?=t::h('Name', 'Атауы')?></b></td>
+            <td width="40" align="center"><b><?=t::h('Qty', 'Саны')?></b></td>
+            <td width="50" align="right"><b><?=t::h('Amount', 'Сома')?></b></td>
         </tr>
 
         <? $cashboxp = db::query("select * from retail_orders_products where order_id = '$orderID' order by ins_dt asc"); ?>
@@ -69,25 +69,25 @@
             <td colspan="3"></td>
         </tr>
         <? $tp = or_tot($cashbox_d, $items_p, $rt_p); ?>
-        <tr class="tr"><td align="left" colspan="2">Сома</td><td align="right"><?=or_money($tp['sum'])?></td></tr>
-        <? if ($tp['disc'] > 0): ?><tr class="tr"><td align="left" colspan="2">Жеңілдік</td><td align="right">−<?=or_money($tp['disc'])?></td></tr><? endif ?>
+        <tr class="tr"><td align="left" colspan="2"><?=t::h('Amount', 'Сома')?></td><td align="right"><?=or_money($tp['sum'])?></td></tr>
+        <? if ($tp['disc'] > 0): ?><tr class="tr"><td align="left" colspan="2"><?=t::h('Discount', 'Жеңілдік')?></td><td align="right">−<?=or_money($tp['disc'])?></td></tr><? endif ?>
         <? foreach ($tp['pay'] as $pn => $pv): ?>
         <tr class="tr" valign="top">
             <td align="left" colspan="2"><?=htmlspecialchars($pn)?></td>
             <td align="right"><?=or_money($pv)?></td>
         </tr>
         <? endforeach ?>
-        <? if ($tp['ret'] > 0): ?><tr class="tr"><td align="left" colspan="2">Қайтарылды</td><td align="right">−<?=or_money($tp['ret'])?></td></tr><? endif ?>
+        <? if ($tp['ret'] > 0): ?><tr class="tr"><td align="left" colspan="2"><?=t::h('Returned', 'Қайтарылды')?></td><td align="right">−<?=or_money($tp['ret'])?></td></tr><? endif ?>
         <tr class="tr_sep">
             <td colspan="3"></td>
         </tr>
         <tr class="tr">
-            <td align="left" colspan="2"><b>Таза</b></td>
+            <td align="left" colspan="2"><b><?=t::h('Net amount', 'Таза')?></b></td>
             <td align="right"><b><?=or_money($tp['net'])?></b></td>
         </tr>
         <? if (trim((string)$cashbox_d['phone']) !== ''): ?>
         <tr class="tr">
-            <td align="left" colspan="3">Телефон: 8<?=htmlspecialchars($cashbox_d['phone'])?></td>
+            <td align="left" colspan="3"><?=t::h('Phone', 'Телефон')?>: 8<?=htmlspecialchars($cashbox_d['phone'])?></td>
         </tr>
         <? endif ?>
     </tbody>

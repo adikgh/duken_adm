@@ -8,7 +8,7 @@
 
 	$pl_ajax = in_array(basename((string)@$_SERVER['SCRIPT_NAME']), ['act.php', 'export.php'], true);
 	if (!$user_id || !$company) {
-		if ($pl_ajax) { header('Content-Type: application/json; charset=utf-8'); exit(json_encode(['ok' => false, 'msg' => 'Кіру керек'], JSON_UNESCAPED_UNICODE)); }
+		if ($pl_ajax) { header('Content-Type: application/json; charset=utf-8'); exit(json_encode(['ok' => false, 'msg' => t::w('Login required', 'Кіру керек')], JSON_UNESCAPED_UNICODE)); }
 		header('location: /'); exit;
 	}
 	$cmp = (int)$company;
@@ -72,21 +72,21 @@
 			$img = self::img($r); $cat = trim((string)($r['cat_kz'] ?: $r['cat_ru']));
 			$qc = $qty < 0 ? 'wb_c_red' : ($min > 0 && $qty <= $min ? 'wb_c_orange' : '');
 			$h = '<div class="wb_tr pr_row" data-id="'.$id.'" data-name="'.self::h(mb_strtolower(self::name($r).' '.$r['article'].' '.$r['bcs'])).'">'
-				.'<label class="wb_td pl_ck"><input type="checkbox" class="pl_sel" value="'.$id.'" aria-label="Таңдау"></label>'
-				.'<div class="wb_td pl_img pph'.($img ? ' pph_on' : '').'" data-id="'.$id.'" title="Фото қосу">'.($img ? '<img class="pph_img" src="'.self::h($img).'" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'pph_on\');this.remove()">' : '').'<i class="fal fa-camera pph_def"></i></div>'
+				.'<label class="wb_td pl_ck"><input type="checkbox" class="pl_sel" value="'.$id.'" aria-label="'.t::h('Choose', 'Таңдау').'"></label>'
+				.'<div class="wb_td pl_img pph'.($img ? ' pph_on' : '').'" data-id="'.$id.'" title="'.t::h('Add photo', 'Фото қосу').'">'.($img ? '<img class="pph_img" src="'.self::h($img).'" alt="" loading="lazy" onerror="this.parentNode.classList.remove(\'pph_on\');this.remove()">' : '').'<i class="fal fa-camera pph_def"></i></div>'
 				.'<div class="wb_td wb_td_name"><a class="wb_name" href="/products/item/?id='.$id.'">'.self::h(self::name($r)).'</a>'
-				.(trim((string)$r['article']) !== '' ? '<div class="wb_small ctg_art">Артикул: '.self::h($r['article']).'</div>' : '')
+				.(trim((string)$r['article']) !== '' ? '<div class="wb_small ctg_art">'.t::h('Article', 'Артикул').': '.self::h($r['article']).'</div>' : '')
 				.(!empty($r['plu']) ? '<div class="wb_small pl_plu">PLU: '.(int)$r['plu'].'</div>' : '').'</div>'
-				.'<div class="wb_td pl_cat" data-h="Санат">'.($cat !== '' ? self::h($cat) : '<span class="wb_small">—</span>').'</div>'
-				.'<div class="wb_td pl_unit" data-h="Өлшем">'.self::unit($r['unit']).'</div>'
-				.'<div class="wb_td pl_num" data-h="Сатып алу">'.((float)$r['cost_price'] > 0 ? self::money($r['cost_price']) : '<span class="wb_small">—</span>').'</div>'
-				.'<div class="wb_td pl_num" data-h="Сату"><b>'.((int)$r['price'] ? self::money($r['price']) : '<span class="wb_c_red">0</span>').'</b></div>'
-				.($opt ? '<div class="wb_td pl_num" data-h="Көтерме">'.((int)@$r['opt_price'] ? self::money($r['opt_price']) : '<span class="wb_small">—</span>').'</div>' : '')
-				.'<div class="wb_td pl_num" data-h="Қалдық">'.((int)@$r['is_set'] ? '<span class="wb_small">жиынтық</span>' : '<b class="'.$qc.'">'.stk::qty($qty).'</b>').'</div>'
-				.'<div class="wb_td pl_bc" data-h="Штрихкод">'.(trim((string)$r['bcs']) !== '' ? '<span class="pl_bct">'.self::h($r['bcs']).'</span>' : '<span class="wb_small">—</span>').'</div>'
+				.'<div class="wb_td pl_cat" data-h="'.t::h('Category', 'Санаты').'">'.($cat !== '' ? self::h($cat) : '<span class="wb_small">—</span>').'</div>'
+				.'<div class="wb_td pl_unit" data-h="'.t::h('Unit', 'Өлшемі').'">'.self::unit($r['unit']).'</div>'
+				.'<div class="wb_td pl_num" data-h="'.t::h('Purchase', 'Сатып алу').'">'.((float)$r['cost_price'] > 0 ? self::money($r['cost_price']) : '<span class="wb_small">—</span>').'</div>'
+				.'<div class="wb_td pl_num" data-h="'.t::h('Sale', 'Сату').'"><b>'.((int)$r['price'] ? self::money($r['price']) : '<span class="wb_c_red">0</span>').'</b></div>'
+				.($opt ? '<div class="wb_td pl_num" data-h="'.t::h('Wholesale', 'Көтерме').'">'.((int)@$r['opt_price'] ? self::money($r['opt_price']) : '<span class="wb_small">—</span>').'</div>' : '')
+				.'<div class="wb_td pl_num" data-h="'.t::h('Stock left', 'Қалдық').'">'.((int)@$r['is_set'] ? '<span class="wb_small">'.t::h('set (bundle)', 'жиынтық').'</span>' : '<b class="'.$qc.'">'.stk::qty($qty).'</b>').'</div>'
+				.'<div class="wb_td pl_bc" data-h="'.t::h('Barcode', 'Штрихкод').'">'.(trim((string)$r['bcs']) !== '' ? '<span class="pl_bct">'.self::h($r['bcs']).'</span>' : '<span class="wb_small">—</span>').'</div>'
 				.'<div class="wb_td pl_act">'
-				.($arh ? '<button type="button" class="wb_ic pl_unarh" data-id="'.$id.'" title="Архивтен шығару"><i class="fal fa-box-open"></i></button>'
-					: '<button type="button" class="wb_ic pl_lb1" data-lbpop="'.$id.'" title="Жапсырма басу" aria-label="Жапсырма басу"><i class="fal fa-tags"></i></button><button type="button" class="wb_ic pl_edit" data-id="'.$id.'" title="Өзгерту"><i class="fal fa-pen"></i></button><button type="button" class="wb_ic wb_x pl_arh" data-id="'.$id.'" title="Архивке жіберу"><i class="fal fa-archive"></i></button>')
+				.($arh ? '<button type="button" class="wb_ic pl_unarh" data-id="'.$id.'" title="'.t::h('Restore from archive', 'Архивтен шығару').'"><i class="fal fa-box-open"></i></button>'
+					: '<button type="button" class="wb_ic pl_lb1" data-lbpop="'.$id.'" title="'.t::h('Print labels', 'Жапсырма басу').'" aria-label="'.t::h('Print labels', 'Жапсырма басу').'"><i class="fal fa-tags"></i></button><button type="button" class="wb_ic pl_edit" data-id="'.$id.'" title="'.t::h('Edit', 'Өзгерту').'"><i class="fal fa-pen"></i></button><button type="button" class="wb_ic wb_x pl_arh" data-id="'.$id.'" title="'.t::h('Send to archive', 'Архивке жіберу').'"><i class="fal fa-archive"></i></button>')
 				.'</div></div>';
 			return $h;
 		}
