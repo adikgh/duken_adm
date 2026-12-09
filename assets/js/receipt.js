@@ -1,4 +1,5 @@
-// Чек редакторы: форма → алдын ала көрініс (кассадағы order_print.php-мен бірдей құрылым), сақтау, логотип
+// Чек редакторы (2026-12-09): ортада қағаз (кассадағы order_print.php-мен бірдей құрылым), бөлігін басқанда сол бөлімнің баптауы.
+// Сақтау, логотип, әдепкіге қайтару — receipt/get.php (бұрынғыдай)
 (function () {
 	function page() { return document.querySelector('.rc_page'); }
 	function form() { return document.querySelector('.rc_form'); }
@@ -8,10 +9,13 @@
 		ru: { l_name: 'Наименование', l_qty: 'Кол.', l_sum: 'Сумма', l_total: 'ОБЩИЙ', l_topay: 'К ОПЛАТЕ', l_client: 'Клиент', l_ph: 'Номер' }
 	};
 	var ITEMS = [
-		{ ru: 'Хлеб белый', kz: 'Ақ нан', q: 1, s: 250 },
-		{ ru: 'Молоко 3,2% 1 л', kz: 'Сүт 3,2% 1 л', q: 2, s: 1180 },
-		{ ru: 'Кока-кола 1 л', kz: 'Кока-кола 1 л', q: 1, s: 790 }
+		{ ru: 'Хлеб белый', kz: 'Ақ нан', q: '1', s: 250 },
+		{ ru: 'Молоко 3,2% 1 л', kz: 'Сүт 3,2% 1 л', q: '2', s: 1180 },
+		{ ru: 'Сыр красный', kz: 'Қызыл ірімшік', q: '0,45 кг', s: 2025 },
+		{ ru: 'Кока-кола 1 л', kz: 'Кока-кола 1 л', q: '1', s: 790 }
 	];
+	var ZN = { head: 'Басы', info: 'Нөмір, күні', items: 'Тауарлар', client: 'Клиент', foot: 'Соңы' };
+	var base = null; // сақталған күй (өзгеріс бар ма)
 
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 	function nl(s) { return esc(s).replace(/\n/g, '<br>'); }
@@ -23,71 +27,93 @@
 			if (!e.name) return;
 			if (e.type === 'checkbox') c[e.name] = e.checked;
 			else if (e.type === 'radio') { if (e.checked) c[e.name] = e.value; }
-			else c[e.name] = e.value;
+			else if (e.type !== 'file') c[e.name] = e.value;
 		});
 		return c;
 	}
+	function snap() { var c = cfg(); delete c.lw_pick; return JSON.stringify(c); }
 
+	// Қағаздағы бір бөлік: басқанда баптауы ашылады
+	function zone(z, html, ghost) {
+		return '<div class="rc_z' + (ghost ? ' rc_ghost' : '') + '" data-z="' + z + '"><span class="rc_zl">' + ZN[z] + '</span>' + html + '</div>';
+	}
 
 	function render() {
 		var p = page(), box = p && p.querySelector('.rc_paper');
 		if (!box) return;
 		var c = cfg(), d = p.dataset;
 		var w = c.width === '0' ? +d.bw : +c.width;
-		var sum = 0, h = '';
+		var sum = 0, h = '', x;
 		ITEMS.forEach(function (i) { sum += i.s; });
-		var total = sum;
 		var cp = (p.querySelector('[name=pv_copy]:checked') || {}).value || '1';
-		var st = c.show_status && cp !== '1' ? '<div class="pred_order"><div>РАСПЕЧАТАНО · ' + cp + '</div></div>' : '';
-
 
 		// Басы
-		h += '<div class="head">';
-		if (c.logo_on && c.logo) h += '<div class="rc_logo"><img src="' + esc(c.logo) + '" style="width:' + (+c.logo_w || 60) + '%"></div>';
-		if (c.title_on) h += '<div class="branch_name">' + esc(c.rtitle || d.title) + '</div>';
-		if (c.head_text) h += '<div class="rc_htxt">' + nl(c.head_text) + '</div>';
-		// Негізгі чекте белгі жоқ, тек қайта басқанда (кассадағы order_print.php-дағыдай)
-		h += st;
-		h += '</div>';
+		x = '';
+		if (c.logo_on && c.logo) x += '<div class="rc_logo"><img src="' + esc(c.logo) + '" style="width:' + (+c.logo_w || 60) + '%"></div>';
+		else if (c.logo_on) x += '<div class="rc_ph"><i class="fal fa-image"></i> Логотип жүктелмеген</div>';
+		if (c.title_on) x += '<div class="branch_name">' + esc(c.rtitle || d.title) + '</div>';
+		if (c.head_text) x += '<div class="rc_htxt">' + nl(c.head_text) + '</div>';
+		if (c.show_status && cp !== '1') x += '<div class="pred_order"><div>РАСПЕЧАТАНО · ' + cp + '</div></div>';
+		h += x ? zone('head', '<div class="head">' + x + '</div>') : zone('head', '<div class="rc_ph">+ Чектің басы бос</div>', 1);
 
-		if (c.show_number || c.show_date || c.show_additional) {
-			h += '<div class="head2">';
-			if (c.show_number) h += '<div class="number">' + esc(d.code) + '125</div>';
-			if (c.show_date) { var t = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
-				h += '<div class="head_bd"><b>' + z(t.getDate()) + '-' + z(t.getMonth() + 1) + '-' + t.getFullYear() + ', ' + z(t.getHours()) + ':' + z(t.getMinutes()) + '</b></div>'; }
-			if (c.show_additional) h += '<div class="additional">Соусы отдельно</div>';
-			h += '</div>';
-		}
+		// Нөмір, күні
+		x = '';
+		if (c.show_number) x += '<div class="number' + (c.big_number ? ' rc_bign' : '') + '">' + esc(d.code) + '125</div>';
+		if (c.show_date) { var t = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+			x += '<div class="head_bd"><b>' + z(t.getDate()) + '-' + z(t.getMonth() + 1) + '-' + t.getFullYear() + ', ' + z(t.getHours()) + ':' + z(t.getMinutes()) + '</b></div>'; }
+		if (c.show_additional) x += '<div class="additional">' + (c.item_lang === 'kz' ? 'Пакетсіз' : 'Без пакета') + '</div>';
+		h += x ? zone('info', '<div class="head2">' + x + '</div>') : zone('info', '<div class="rc_ph">+ Нөмір мен күні жоқ</div>', 1);
 
-		// Тағамдар
-		h += '<table><tr class="tr_border"><td><b>' + esc(c.l_name) + '</b></td><td class="c_q"><b>' + esc(c.l_qty) + '</b></td><td class="c_s"><b>' + esc(c.l_sum) + '</b></td></tr>';
+		// Тауарлар
+		x = '<table><tr class="tr_border"><td><b>' + esc(c.l_name) + '</b></td><td class="c_q"><b>' + esc(c.l_qty) + '</b></td><td class="c_s"><b>' + esc(c.l_sum) + '</b></td></tr>';
 		ITEMS.forEach(function (i, n) {
-			h += '<tr class="tr"><td>' + (c.item_num ? (n + 1) + '. ' : '') + esc(i[c.item_lang] || i.ru) + '</td><td class="c_q san">' + i.q + '</td><td class="c_s">' + i.s + '</td></tr>';
+			x += '<tr class="tr"><td>' + (c.item_num ? (n + 1) + '. ' : '') + esc(i[c.item_lang] || i.ru) + '</td><td class="c_q san">' + i.q + '</td><td class="c_s">' + i.s + '</td></tr>';
 		});
-		h += '<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr_sep1"><td colspan="3"></td></tr><tr class="tr_sep2"><td colspan="3"></td></tr>';
-		h += '<tr class="tr"><td><b>' + esc(c.l_total) + '</b></td><td></td><td class="c_s"><b>' + total + '</b></td></tr>';
-		if (c.show_topay) h += '<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr_sep1"><td colspan="3"></td></tr><tr class="tr_sep2"><td colspan="3"></td></tr>'
-			+ '<tr class="tr"><td><b>' + esc(c.l_topay) + '</b></td><td></td><td class="c_s"><b>' + total + '</b></td></tr>';
-		h += '</table>';
+		var sep = '<tr class="tr_sep2"><td colspan="3"></td></tr><tr class="tr_sep1"><td colspan="3"></td></tr><tr class="tr_sep2"><td colspan="3"></td></tr>';
+		x += sep + '<tr class="tr"><td><b>' + esc(c.l_total) + '</b></td><td></td><td class="c_s"><b>' + sum + '</b></td></tr>';
+		if (c.show_topay) x += sep + '<tr class="tr"><td><b>' + esc(c.l_topay) + '</b></td><td></td><td class="c_s"><b>' + sum + '</b></td></tr>';
+		h += zone('items', x + '</table>');
 
 		// Клиент
-		var cl = '';
-		if (c.show_phone) cl += '<p>' + esc(c.l_ph) + ': <b>87001234567</b></p>';
-		if (c.show_cashback) cl += '<p>Кэшбэк за заказ: <b>+557</b></p><p>Баланс кэшбэка: <b>1 240</b></p>';
-		if (c.show_client && cl) h += '<div class="clens"><div class="clens1">' + esc(c.l_client) + '</div><div class="clens2">' + cl + '</div></div>';
-		if (c.footer) h += '<div class="rc_foot">' + nl(c.footer) + '</div>';
+		x = '';
+		if (c.show_phone) x += '<p>' + esc(c.l_ph) + ': <b>87001234567</b></p>';
+		if (c.show_cashback) x += '<p>Кэшбэк за заказ: <b>+52</b></p><p>Баланс кэшбэка: <b>1 240</b></p>';
+		h += c.show_client && x ? zone('client', '<div class="clens"><div class="clens1">' + esc(c.l_client) + '</div><div class="clens2">' + x + '</div></div>')
+			: zone('client', '<div class="rc_ph">+ Клиент бөлімі өшірулі</div>', 1);
+
+		// Соңы
+		h += c.footer ? zone('foot', '<div class="rc_foot">' + nl(c.footer) + '</div>') : zone('foot', '<div class="rc_ph">+ Соңына жазу қосу</div>', 1);
 
 		box.className = 'rc_paper app p' + w + ' fs_' + c.font + ' ts_' + c.title_size;
 		box.innerHTML = h;
+		var on = p.querySelector('.rc_tab.on'); if (on) mark(on.dataset.t);
 		deps(p, c);
+		dirty();
 	}
 
 	// Тәуелді бөлімдер
 	function deps(p, c) {
 		var t = function (s, on) { var e = p.querySelector(s); if (e) e.classList.toggle('rc_off', !on); };
-		t('.rc_logo_f', c.logo_on); t('.rc_cl_f', c.show_client);
-		var lw = p.querySelector('.rc_lw'); if (lw) lw.textContent = c.logo_w;
+		t('.rc_logo_f', c.logo_on); t('.rc_title_f', c.title_on); t('.rc_num_f', c.show_number); t('.rc_cl_f', c.show_client);
 	}
+
+	// Сақталмаған өзгеріс
+	function dirty() {
+		var p = page(); if (!p || base === null) return;
+		var ch = snap() !== base;
+		p.classList.toggle('rc_dirty', ch);
+		var s = p.querySelector('.rc_save'); if (s) s.disabled = !ch;
+		var st = p.querySelector('.rc_state'); if (st) st.textContent = ch ? 'Сақталмаған өзгеріс бар' : 'Барлығы сақталған';
+	}
+
+	// Бөлім ашу (таб + қағаздағы белгі)
+	function open(t) {
+		var p = page(); if (!p) return;
+		p.querySelectorAll('.rc_tab').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+		p.querySelectorAll('.rc_sec').forEach(function (s) { s.classList.toggle('on', s.dataset.t === t); });
+		mark(t);
+	}
+	function mark(t) { page().querySelectorAll('.rc_z').forEach(function (z) { z.classList.toggle('on', z.dataset.z === t); }); }
 
 	function post(act, data, done) {
 		data.append('csrf', page().dataset.csrf);
@@ -102,39 +128,85 @@
 		f.elements.logo.value = url;
 		var img = p.querySelector('.rc_logo_i');
 		img.src = url; img.classList.toggle('dsp_n', !url);
+		p.querySelector('.rc_logo_box .fa-image').classList.toggle('dsp_n', !!url);
 		p.querySelector('.rc_logo_del').classList.toggle('dsp_n', !url);
 		p.querySelector('.rs_logo_up span').textContent = url ? 'Ауыстыру' : 'Жүктеу';
 		if (url) f.elements.logo_on.checked = true;
 		render();
 	}
 
-	$(document).on('input change', '.rc_form, .rc_pv_t', render);
-	$(document).on('ajx:done', render);
+	function init() {
+		if (!page()) return;
+		render();
+		base = snap();
+		dirty();
+	}
+
+	$(document).on('input change', '.rc_form, .rc_tools', render);
+	$(document).on('ajx:done', init);
+
+	$(document).on('click', '.rc_tab', function () { open(this.dataset.t); });
+	$(document).on('click', '.rc_z', function () {
+		open(this.dataset.z);
+		if (window.matchMedia('(max-width: 999px)').matches) { var f = form(); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+	});
+
+	// Логотип өлшемі → logo_w
+	$(document).on('change', '[name=lw_pick]', function () { form().elements.logo_w.value = this.value; render(); });
+
+	// Чек тілі: тауар атауы + жазулар (өзгертілмеген жазулар ғана ауысады)
+	$(document).on('change', '.rc_lang input', function () {
+		var to = LBL[this.value], from = LBL[this.value === 'kz' ? 'ru' : 'kz'], f = form();
+		for (var k in to) if (f.elements[k] && (f.elements[k].value === from[k] || f.elements[k].value === '')) f.elements[k].value = to[k];
+		render();
+	});
+
+	// Дайын жазу
+	$(document).on('click', '.rc_tip', function () {
+		var t = form().elements.footer, s = this.textContent.trim();
+		if (t.value.indexOf(s) < 0) t.value = t.value.trim() ? t.value.trim() + '\n' + s : s;
+		render();
+	});
 
 	$(document).on('submit', '.rc_form', function (e) {
 		e.preventDefault();
 		var btn = this.querySelector('.rc_save'); btn.disabled = true;
 		post('save', new FormData(this), function (r) {
-			btn.disabled = false;
+			if (r.ok) base = snap();
+			dirty();
 			mess(r.ok ? 'Сәтті сақталды' : (r.msg || 'Қате'));
 		});
 	});
+	// Ctrl+S — сақтау
+	$(document).on('keydown', function (e) {
+		if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'ы') && page()) { e.preventDefault(); var b = page().querySelector('.rc_save'); if (b && !b.disabled) b.click(); }
+	});
+	window.addEventListener('beforeunload', function (e) { var p = page(); if (p && p.classList.contains('rc_dirty')) { e.preventDefault(); e.returnValue = ''; } });
 
 	$(document).on('click', '.rc_reset', function () {
 		var b = this.dataset.b || '', fd = new FormData(); if (b) fd.append('bid', b); // точка: барлық точкадағы чекке қайту
 		ask(b ? 'Бұл точканың чегі барлық точкадағыдай болады. Келісесіз бе?' : 'Чекті бастапқы күйге қайтарасыз ба? Барлық баптау өшеді.', function () {
 			post('reset', fd, function (r) {
 				mess(r.ok ? 'Сәтті: әдепкі чек' : (r.msg || 'Қате'));
-				if (r.ok) ajx('.rc_page', render);
+				if (r.ok) { base = null; ajx('.rc_page', init); }
 			});
 		}, { ok: 'Қайтару', danger: true });
 	});
 
-	$(document).on('click', '.rc_lng', function () {
-		var l = LBL[this.dataset.l], f = form();
-		for (var k in l) if (f.elements[k]) f.elements[k].value = l[k];
-		if (f.elements.item_lang) $(f).find('[name=item_lang][value=' + this.dataset.l + ']').prop('checked', true);
-		render();
+	// Сынақ басу: қағаз ғана жасырын iframe-де (белгілер мен бос бөліктерсіз) браузердің принтеріне шығады
+	$(document).on('click', '.rc_test', function () {
+		var pp = page().querySelector('.rc_paper').cloneNode(true), w = /p58/.test(pp.className) ? 58 : 80;
+		pp.querySelectorAll('.rc_ghost, .rc_zl, .rc_ph').forEach(function (e) { e.remove(); });
+		pp.querySelectorAll('.rc_z').forEach(function (e) { e.classList.remove('on'); });
+		var css = (document.querySelector('link[href*="receipt.css"]') || {}).href || '/assets/css/receipt.css';
+		var fr = document.createElement('iframe');
+		fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+		document.body.appendChild(fr);
+		var d = fr.contentDocument;
+		d.open();
+		d.write('<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="' + css + '"><style>@page{size:' + w + 'mm auto;margin:0}body{margin:0}.rc_paper{box-shadow:none;padding:0 2mm}.rc_paper .rc_z{outline:0;background:none;cursor:default}</style></head><body>' + pp.outerHTML + '</body></html>');
+		d.close();
+		fr.onload = function () { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(function () { fr.remove(); }, 1000); };
 	});
 
 	// Логотип: браузерде кішірейтіп (ені 512px), ақ фонға қойып, PNG қылады
@@ -162,5 +234,5 @@
 	});
 	$(document).on('click', '.rc_logo_del', function () { setLogo(''); });
 
-	render();
+	init();
 })();
