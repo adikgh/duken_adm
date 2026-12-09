@@ -63,6 +63,7 @@
 				if ($has('print')) $set[] = "`print` = '".$sw('print')."'";
 				if ($has('red')) { $r = (int)@$_POST['red']; $set[] = "red = '".(in_array($r, $reds) ? $r : 0)."'"; }
 				if ($has('show_branch')) $set[] = "show_branch = '".$sw('show_branch')."'";
+				if ($has('app_autoupd')) $set[] = "app_autoupd = '".$sw('app_autoupd')."'";
 				if ($has('multi_cart')) $set[] = "multi_cart = '".$sw('multi_cart')."'";
 				if ($has('multi_cart') && $has('multi_cart_max') && isset($_POST['multi_cart_max'])) $set[] = "multi_cart_max = '".max(2, min(15, (int)$_POST['multi_cart_max']))."'";
 			// Telegram (chat_send, chat_id) — тек dev өзгертеді, мұнда сақталмайды
@@ -496,6 +497,7 @@
 			<div class="lc_body">
 				<? if ($has('print') && !$bs_br): ?><?=$swh('print', (int)$c['print'] == 1, $w('cs:Auto print'), $w('cs:auto_print_note'))?><? endif ?>
 				<? if ($has('show_branch') && $multi): ?><?=$swh('show_branch', (int)$c['show_branch'], $w('cs:Show branch'), $w('cs:show_branch_note'))?><? endif ?>
+				<? if ($has('app_autoupd')): ?><?=$swh('app_autoupd', (int)$c['app_autoupd'], $w('cs:App autoupdate'), $w('cs:app_autoupd_note'))?><? endif ?>
 				<? if ($has('red') && !$bs_br): $rv = (int)$c['red']; if (!in_array($rv, $reds)) $reds[] = $rv; sort($reds); ?>
 				<div class="lc_row">
 					<label class="cl_lbl"><?=$w('cs:RED2')?></label>
