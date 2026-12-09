@@ -113,7 +113,7 @@
 			<?=$pb_sel(0)?>
 			<button type="submit" class="cl_btn cl_btn_green"><i class="fal fa-plus"></i> Қосу</button>
 		</div>
-		<div class="cl_small">Жеңілдік тауарлар сомасынан есептеледі. Оператор кассада төлем терезесінде «Акция» жолынан таңдайды.</div>
+		<div class="cl_small">Жеңілдік тауарлар сомасынан есептеледі. Кассир кассада төлем терезесінде «Акция» жолынан таңдайды.</div>
 	</form>
 
 	<div class="cl_box pm_list">
