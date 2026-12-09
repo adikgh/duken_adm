@@ -450,3 +450,9 @@ body .mp_topc .mp_dd_i_act i{ color: var(--bp-green); }
 	.tst_x:hover, .tst_x:active{ background: #f1f3f0; color: #1c1f1d; }
 	.tst_bar{ top: 0; bottom: auto; border-radius: 12px 12px 0 0; }
 }
+
+/* Сүзгі жолақтары (тауарлар, склад, клиенттер т.б.): іздеу, select, батырма, қойынды — бәрі 48px, бір сызықта (тапсырыстар сүзгісімен бірдей, 2026-12-09) */
+.wb_range, .cl_range{ align-items: center; }
+.wb_range .wb_search, .cl_range .cl_search{ height: 48px; min-height: 48px; padding-left: 40px; border-radius: 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23767c78' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center; font-size: 15px; }
+.wb_range .wb_btn{ height: 48px; border-radius: 12px; }
+.wb_range .bsel_btn, .cl_range .bsel_btn{ height: 48px; border-radius: 12px; }
