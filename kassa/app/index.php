@@ -25,6 +25,9 @@
 	$pos_link = $pos_base.'/'.($pos_code !== '' ? '?code='.rawurlencode($pos_code) : '');
 	$pos_host = preg_replace('~^https?://~', '', $pos_base);
 	$is_cashier = @$user_right['positions_id'] == 3;
+	// GitHub-тан тарту батырмасы (kassa/app/gh.php): тек Директор мен Создатель
+	$gh_can = in_array((int)@$user_right['positions_id'], [1, 2], true);
+	if ($gh_can && empty($_SESSION['ka_csrf'])) $_SESSION['ka_csrf'] = bin2hex(random_bytes(16));
 
 	$app = poswin::latest();
 	$app_meta = [];
@@ -61,6 +64,12 @@
 				<? if ($app): ?><a class="ka_btn" href="/kassa/app/dl.php" rel="noopener"><i class="far fa-arrow-to-bottom"></i> <?=$h($w('ka:Download app'))?></a><? else: ?><span class="ka_meta"><?=$h($w('ka:No app yet'))?></span><? endif ?>
 				<? if ($app_meta): ?><span class="ka_meta"><?=$h(implode(' · ', $app_meta))?></span><? endif ?>
 			</div>
+			<? if ($gh_can): ?>
+				<div class="ka_gh">
+					<button type="button" class="ka_btn ka_btn_line ka_gh_b" data-csrf="<?=$h($_SESSION['ka_csrf'])?>"><i class="fab fa-github"></i> <span><?=$h(t::w('ka:gh pull', 'GitHub-тан соңғы нұсқаны тарту'))?></span></button>
+					<div class="ka_gh_m ka_meta" role="status" aria-live="polite"></div>
+				</div>
+			<? endif ?>
 		</div>
 	</div>
 
@@ -132,7 +141,17 @@
 	</div>
 </div>
 
+<style>.ka_gh{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bp-line, #e6e8e4)}.ka_gh_b{align-self:flex-start}.ka_gh_b[disabled]{opacity:.6;cursor:wait}.ka_gh_m.ok{color:#08794b;font-weight:600}.ka_gh_m.err{color:#c0392b}@media (max-width:600px){.ka_gh_b{align-self:stretch}}</style>
 <script>
+	// GitHub-тан соңғы нұсқаны тарту (kassa/app/gh.php)
+	$(document).on('click', '.ka_gh_b', function () {
+		var b = $(this), m = $('.ka_gh_m'), t = b.find('span').text();
+		b.prop('disabled', true).find('span').text('Жүктеліп жатыр…'); m.removeClass('ok err').text('GitHub-қа сұраныс… Бірнеше минут алуы мүмкін.');
+		$.ajax({ url: '/kassa/app/gh.php', method: 'POST', data: { csrf: b.data('csrf') }, dataType: 'json', timeout: 900000 })
+			.done(function (r) { m.addClass(r.ok ? 'ok' : 'err').text(r.msg || ''); if (r.ok) setTimeout(function () { location.reload(); }, 1800); })
+			.fail(function (x) { var r = x.responseJSON; m.addClass('err').text(r && r.msg ? r.msg : 'Сервер жауап бермеді. Қайталаңыз.'); })
+			.always(function () { b.prop('disabled', false).find('span').text(t); });
+	});
 	// компания кодын көшіру
 	$(document).on('click', '.ka_copy', function () {
 		var b = $(this), v = String(b.data('v')), done = function () { b.addClass('ka_copy_ok').find('span').text(b.data('ok')); setTimeout(function () { b.removeClass('ka_copy_ok').find('span').text(b.data('t')); }, 1600); };

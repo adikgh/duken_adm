@@ -19,3 +19,4 @@ _bak_*/
 
 # Duken миграциялары (2026-12-08): репода сақталады
 !/sql/duken/*.sql
+/config/github.php
