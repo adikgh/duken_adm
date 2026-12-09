@@ -150,7 +150,7 @@
 						</div>
 					</div>
 					<style>
-						.kpa{ position: relative; margin-right: 12px; }
+						.kpa{ position: relative; margin: 0 0 0 10px; } /* аралары тең: мәзір ↔ белгі ↔ профиль */
 						.kpa_b{ position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 0; border-radius: 50%; background: #fff; box-shadow: var(--bp-shadow, 0 1px 4px rgba(0,0,0,.06)); color: var(--bp-text2, #545a56); cursor: pointer; transition: background-color .15s, color .15s; }
 						.kpa_b > .fa-desktop{ font-size: 20px; }
 						.kpa_ar{ position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 8px; color: var(--bp-green, #0EA768); }
