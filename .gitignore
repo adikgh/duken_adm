@@ -20,3 +20,16 @@ _bak_*/
 # Duken миграциялары (2026-12-08): репода сақталады
 !/sql/duken/*.sql
 /config/github.php
+
+# Лайв (Plesk Git) үшін: бос папкалар мен әдепкі аватар репода, жүктелген суреттер — жоқ
+!/assets/uploads/products/
+/assets/uploads/products/*
+!/assets/uploads/products/.gitkeep
+!/assets/uploads/catalog/
+/assets/uploads/catalog/*
+!/assets/uploads/catalog/.gitkeep
+!/assets/uploads/qr/
+/assets/uploads/qr/*
+!/assets/uploads/qr/.gitkeep
+!/assets/uploads/users/.gitkeep
+!/assets/uploads/users/logo_ava.jpg
