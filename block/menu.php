@@ -47,7 +47,7 @@
 									elseif (in_array(@$menu_name, ['order_product', 'order_user']) && isset($period)) { $an_p = $period; $an_d = $time_pick ?? $time_sort; }
 									$an_q = 'time='.urlencode($an_d ?: $time_sort).($an_d && $an_p != 'day' ? '&period='.$an_p : '');
 									$an_sq = !$an_d ? '' : '?'.($an_p == 'week' ? 'mode=w&w='.$an_d : ($an_p == 'month' ? 'mode=m&m='.substr($an_d, 0, 7) : ($an_p == 'year' ? 'mode=y&y='.substr($an_d, 0, 4) : 'mode=d&d='.$an_d))); ?>
-								<? $an_act = in_array($menu_name, ['order_product', 'order_user', 'stats', 'abc']) || strpos((string)$menu_name, 'client') === 0; ?>
+								<? $an_act = in_array($menu_name, ['order_product', 'order_user', 'stats', 'abc', 'kassa', 'opiu']) || strpos((string)$menu_name, 'client') === 0; ?>
 								<!-- Аналитика мен Статистика: компьютерде бір батырма, ішінен екі бет ашылады. Телефондағы төменгі мәзір .mp_topi сілтемелерін бөлек көшіреді. -->
 								<div class="mp_dd <?=$an_act?'mp_dd_act':''?>">
 									<a class="mp_dd_t" href="/stats/<?=htmlspecialchars($an_sq)?>" tabindex="0"><i class="fal fa-chart-pie"></i><span><?=t::w('Analytics', 'Аналитика')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
@@ -57,6 +57,10 @@
 										<div class="mp_dd_sep"></div>
 										<a class="mp_dd_i <?=($menu_name=='order_product'?'mp_dd_i_act':'')?>" href="/dashboard/order_product.php?<?=htmlspecialchars($an_q)?>"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span></a>
 										<a class="mp_dd_i <?=($menu_name=='abc'?'mp_dd_i_act':'')?>" href="/abc/<?=htmlspecialchars($an_sq)?>"><i class="fal fa-sort-amount-down"></i><span><?=t::w('ABC analysis', 'ABC анализ')?></span></a>
+										<div class="mp_dd_sep"></div>
+										<!-- Касса есебі мен ОПиУ (бұрын бөлек «Касса» мәзірі болған, 2026-12-09) -->
+										<a class="mp_dd_i <?=($menu_name=='kassa'?'mp_dd_i_act':'')?>" href="/kassa/?time=<?=$time_sort?>"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span></a>
+										<a class="mp_dd_i <?=($menu_name=='opiu'?'mp_dd_i_act':'')?>" href="/opiu/"><i class="fal fa-table"></i><span><?=t::w('PnL report', 'ОПиУ')?></span></a>
 										<div class="mp_dd_sep"></div>
 										<a class="mp_dd_i <?=(strpos((string)$menu_name, 'client') === 0?'mp_dd_i_act':'')?>" href="/clients/"><i class="fal fa-users"></i><span><?=t::w('Clients', 'Клиенттер')?></span></a>
 										<a class="mp_dd_i <?=($menu_name=='order_user'?'mp_dd_i_act':'')?>" href="/dashboard/order_user.php?<?=htmlspecialchars($an_q)?>"><i class="fal fa-user-headset"></i><span><?=t::w('Operator', 'Оператор')?></span></a>
@@ -88,35 +92,39 @@
 									@media (max-width: 1500px){ .mp_dd_t{ padding: 0 12px; gap: 8px; font-size: 15px; } }
 								</style>
 								<a class="mp_topi <?=($menu_name=='orders'?'mp_topi_act':'')?>" href="/orders/?time=<?=$time_sort?>"><i class="fal fa-receipt"></i><span><?=t::w('Orders', 'Тапсырыстар')?></span></a>
-								<!-- Касса: компьютерде бір батырма, ішінен Касса, ОПиУ, РНП ашылады -->
-								<div class="mp_dd <?=(in_array($menu_name, ['kassa', 'opiu', 'kassa_app'])?'mp_dd_act':'')?>">
-									<a class="mp_dd_t" href="/kassa/?time=<?=$time_sort?>" tabindex="0"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
-									<div class="mp_dd_c">
-										<a class="mp_dd_i <?=($menu_name=='kassa'?'mp_dd_i_act':'')?>" href="/kassa/?time=<?=$time_sort?>"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span></a>
-										<div class="mp_dd_sep"></div>
-										<a class="mp_dd_i <?=($menu_name=='opiu'?'mp_dd_i_act':'')?>" href="/opiu/"><i class="fal fa-table"></i><span><?=t::w('PnL report', 'ОПиУ')?></span></a>
-										<div class="mp_dd_sep"></div>
-										<!-- Касса программасы: онлайн касса + Windows программасын жүктеу (kassa/app/) -->
-										<a class="mp_dd_i <?=($menu_name=='kassa_app'?'mp_dd_i_act':'')?>" href="/kassa/app/"><i class="fal fa-desktop"></i><span><?=t::w('Cash desk app', 'Касса программасы')?></span></a>
-									</div>
-									<!-- телефондағы төменгі мәзір үшін -->
-									<a class="mp_topi mp_dd_m <?=($menu_name=='kassa'?'mp_topi_act':'')?>" href="/kassa/?time=<?=$time_sort?>"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span></a>
-									<a class="mp_topi mp_dd_m <?=($menu_name=='opiu'?'mp_topi_act':'')?>" href="/opiu/"><i class="fal fa-table"></i><span><?=t::w('PnL report', 'ОПиУ')?></span></a>
-									<a class="mp_topi mp_dd_m <?=($menu_name=='kassa_app'?'mp_topi_act':'')?>" href="/kassa/app/"><i class="fal fa-desktop"></i><span><?=t::w('Cash desk app', 'Касса программасы')?></span></a>
-								</div>
-								<!-- Тауарлар: компьютерде бір батырма, ішінен бөлімдері ашылады (Аналитика сияқты) -->
-								<? $pm = @$pod_menu_name; ?>
-								<div class="mp_dd <?=($menu_name=='products'?'mp_dd_act':'')?>">
+								<!-- Тауарлар мен Склад бір мәзірде (2026-12-09): жоғарыда тауар бөлімдері, сызықтан кейін склад құжаттары -->
+								<? $pm = @$pod_menu_name; $sk_self = strtok((string)@$_SERVER['SCRIPT_NAME'], '?'); $sk_t = (string)@$_GET['t'];
+									$sk_cur = $menu_name != 'stock' ? '' : ($sk_self == '/stock/docs.php' ? $sk_t : ['/stock/index.php' => 'index', '/stock/moves.php' => 'moves', '/stock/suppliers.php' => 'sup', '/stock/warehouses.php' => 'wh'][$sk_self] ?? '');
+									$sk_items = ['index' => ['/stock/', 'fa-boxes-alt', 'Қалдықтар'], 'receive' => ['/stock/docs.php?t=receive', 'fa-truck-loading', 'Приемка'], 'writeoff' => ['/stock/docs.php?t=writeoff', 'fa-trash-alt', 'Есептен шығару'], 'count' => ['/stock/docs.php?t=count', 'fa-clipboard-list-check', 'Түгендеу'], 'transfer' => ['/stock/docs.php?t=transfer', 'fa-exchange', 'Ауыстыру'], 'oprih' => ['/stock/docs.php?t=oprih', 'fa-plus-square', 'Оприходование'], 'supplier_return' => ['/stock/docs.php?t=supplier_return', 'fa-undo', 'Жеткізушіге қайтару'], 'moves' => ['/stock/moves.php', 'fa-history', 'Журнал'], 'sup' => ['/stock/suppliers.php', 'fa-truck', 'Жеткізушілер'], 'wh' => ['/stock/warehouses.php', 'fa-warehouse', 'Складтар']]; ?>
+								<div class="mp_dd <?=(in_array($menu_name, ['products', 'stock'])?'mp_dd_act':'')?>">
 									<a class="mp_dd_t" href="/products/" tabindex="0"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span><i class="far fa-angle-down mp_dd_ar"></i></a>
-									<div class="mp_dd_c">
-										<a class="mp_dd_i <?=($menu_name=='products' && ($pm=='main' || $pm=='item')?'mp_dd_i_act':'')?>" href="/products/"><i class="fal fa-list-ul"></i><span><?=t::w('Goods list', 'Тауарлар тізімі')?></span></a>
-										<a class="mp_dd_i <?=($menu_name=='products' && $pm=='catalog'?'mp_dd_i_act':'')?>" href="/products/catalog/"><i class="fal fa-folder"></i><span><?=t::w('Catalog', 'Каталог')?></span></a>
+									<div class="mp_dd_c mp_dd_c2">
+										<div class="mp_dd_col">
+											<div class="mp_dd_h"><?=t::w('Goods', 'Тауарлар')?></div>
+											<a class="mp_dd_i <?=($menu_name=='products' && ($pm=='main' || $pm=='item')?'mp_dd_i_act':'')?>" href="/products/"><i class="fal fa-list-ul"></i><span><?=t::w('Goods list', 'Тауарлар тізімі')?></span></a>
+											<a class="mp_dd_i <?=($menu_name=='products' && $pm=='catalog'?'mp_dd_i_act':'')?>" href="/products/catalog/"><i class="fal fa-folder"></i><span><?=t::w('Catalog', 'Каталог')?></span></a>
+											<a class="mp_dd_i" href="/products/import.php"><i class="fal fa-file-import"></i><span><?=t::w('Import', 'Импорт')?></span></a>
+											<a class="mp_dd_i" href="/products/export.php" download><i class="fal fa-file-export"></i><span><?=t::w('Export', 'Экспорт')?></span></a>
+											<a class="mp_dd_i" href="/products/labels.php"><i class="fal fa-tags"></i><span><?=t::w('Print labels', 'Жапсырма басу')?></span></a>
+										</div>
+										<div class="mp_dd_col">
+											<div class="mp_dd_h"><?=t::w('Stock', 'Склад')?></div>
+											<? foreach ($sk_items as $sk => $sx): ?><a class="mp_dd_i <?=($sk_cur === $sk ? 'mp_dd_i_act' : '')?>" href="<?=$sx[0]?>"><i class="fal <?=$sx[1]?>"></i><span><?=$sx[2]?></span></a><? endforeach ?>
+										</div>
 									</div>
 									<!-- телефондағы төменгі мәзір үшін -->
 									<a class="mp_topi mp_dd_m <?=($menu_name=='products'?'mp_topi_act':'')?>" href="/products/"><i class="fal fa-box"></i><span><?=t::w('Goods', 'Тауарлар')?></span></a>
+									<a class="mp_topi mp_dd_m <?=($menu_name=='stock'?'mp_topi_act':'')?>" href="/stock/"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span></a>
+									<a class="mp_topi mp_dd_m <?=($menu_name=='kassa'?'mp_topi_act':'')?>" href="/kassa/?time=<?=$time_sort?>"><i class="fal fa-cash-register"></i><span><?=t::w('Cashbox', 'Касса')?></span></a>
+									<a class="mp_topi mp_dd_m <?=($menu_name=='opiu'?'mp_topi_act':'')?>" href="/opiu/"><i class="fal fa-table"></i><span><?=t::w('PnL report', 'ОПиУ')?></span></a>
 								</div>
-								<!-- Склад (Duken, 2026-12-08): тауар қалдығы, приемка, ауыстыру, списание, түгендеу -->
-								<a class="mp_topi <?=($menu_name=='stock'?'mp_topi_act':'')?>" href="/stock/"><i class="fal fa-boxes-alt"></i><span><?=t::w('Stock', 'Склад')?></span></a>
+								<style>
+									.mp_dd_c2{ flex-direction: row !important; gap: 8px; padding: 8px; }
+									.mp_dd_col{ display: flex; flex-direction: column; gap: 2px; min-width: 210px; }
+									.mp_dd_col + .mp_dd_col{ padding-left: 8px; border-left: 1px solid var(--bp-line, #e6e8e4); }
+									.mp_dd_h{ padding: 6px 12px 4px; font-size: 12px; font-weight: 600; color: var(--bp-muted, #767c78); text-transform: uppercase; letter-spacing: .03em; }
+									.mp_dd:has(.mp_dd_c2) .mp_dd_c{ left: auto; right: 0; }
+								</style>
 								<!-- <a class="mp_topi <?=($menu_name=='opiu'?'mp_topi_act':'')?>" href="/opiu/?time=<?=$time_sort?>">Есеп</a> -->
 																<!-- Клиенттер компьютерде Аналитика ішінде; бұл жасырын сілтеме тек телефонның «Тағы» бөлімі үшін -->
 								<a class="mp_topi mp_dd_m <?=(strpos((string)$menu_name, 'client') === 0?'mp_topi_act':'')?>" href="/clients/"><i class="fal fa-users"></i><span><?=t::w('Clients', 'Клиенттер')?></span></a>
@@ -125,6 +133,16 @@
 
 						</div>
 					</div>
+					<!-- Касса программасын жүктеу: мәзірден бөлек, көрініп тұратын белгі (Wipon-дағыдай). kassa/app/ — жүктеу беті -->
+					<a class="ah_app <?=(@$menu_name=='kassa_app'?'ah_app_act':'')?>" href="/kassa/app/" title="<?=t::w('Download cash desk app', 'Касса программасын жүктеу')?>" aria-label="<?=t::w('Download cash desk app', 'Касса программасын жүктеу')?>"><i class="fal fa-desktop"></i><span><?=t::w('Cash desk app', 'Касса программасы')?></span><i class="far fa-arrow-to-bottom ah_app_dl"></i></a>
+					<style>
+						.ah_app{ display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px; margin-right: 12px; background: #fff; border-radius: 16px; box-shadow: var(--bp-shadow, 0 1px 4px rgba(0,0,0,.06)); color: var(--bp-text, #1c1f1d); font-size: 15px; font-weight: 500; white-space: nowrap; flex: 0 0 auto; transition: background-color .15s; }
+						.ah_app i{ font-size: 18px; color: var(--bp-green, #0EA768); }
+						.ah_app .ah_app_dl{ font-size: 14px; color: var(--bp-muted, #767c78); }
+						.ah_app:hover, .ah_app_act{ background: #e3f5ec; color: var(--bp-green-ink, #08794b); }
+						@media (max-width: 1500px){ .ah_app span, .ah_app .ah_app_dl{ display: none; } .ah_app{ width: 56px; padding: 0; justify-content: center; } }
+						@media (max-width: 768px){ .ah_app{ display: none; } }
+					</style>
 					<div class="ub1_lx">
 <?
 								// аватар: файл бар болса сурет, жоқ болса аты-жөнінің бас әріптері
@@ -167,6 +185,10 @@
 										<div class="menu_cih"><?=t::w('Company settings', 'Компания баптаулары')?></div>
 									</a>
 								<? endif ?>
+								<a class="menu_ci" href="/kassa/app/"><? // Касса программасы: телефонда жоғарғы белгі жасырын, сондықтан мұнда да ?>
+									<div class="menu_cin"><i class="fal fa-desktop"></i></div>
+									<div class="menu_cih"><?=t::w('Cash desk app', 'Касса программасы')?></div>
+								</a>
 								<a class="menu_ci" href="/team/">
 									<div class="menu_cin"><i class="fal fa-user-headset"></i></div>
 									<div class="menu_cih"><?=t::w('Staff', 'Жұмысшылар')?></div>
