@@ -474,3 +474,15 @@ body .cmp_chk span{ height: 44px; }
 	body .pl_tbl .wb_tr{ padding-left: 60px; }
 	body .pl_tbl .pl_ck{ left: 8px; top: 8px; margin: 0; }
 }
+
+/* Berik ашылмалы тізімі формаларда (assets/js/bsel.js, 2026-12-09) */
+.bsel.bsel_form{ display: block; width: 100%; }
+.bsel_form .bsel_btn{ width: 100%; min-width: 0; height: 48px; font-weight: 500; box-shadow: none; }
+.bsel_form .bsel_txt{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bsel_dis .bsel_btn{ opacity: .55; cursor: not-allowed; }
+.bsel_btn:focus-visible{ outline: none; border-color: var(--bp-green, #10a96a); box-shadow: 0 0 0 3px rgba(14,167,104,.16); }
+.bsel_list.bsel_fl{ position: fixed; z-index: 200100; top: 0; left: 0; min-width: 160px; max-height: 360px; overflow-y: auto; padding: 6px; background: #fff; border: 1px solid var(--bp-line, #e6e8e4); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.14); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; }
+.bsel_list.bsel_fl.pop_on{ opacity: 1; visibility: visible; transform: none; }
+.bsel_i.bsel_dis{ opacity: .45; cursor: not-allowed; }
+.bsel_form .bsel_btn{ height: 56px; border-radius: 12px; }
+@media (max-width: 768px){ .bsel_form .bsel_btn{ height: 50px; } }
