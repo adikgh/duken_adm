@@ -1,85 +1,48 @@
-tr{
-    padding: 10px;
-}
-td{
-    padding: 0 20px;
-    border-top: 1px solid var(--gr5);
-    /* border-top: 1px solid var(--gr5); */
-    min-width: 150px;
-    height: 64px;
-}
-
-thead tr:first-child td{
-    border-top: 0;
-}
-
-
-
-.form_txt{
-    padding: 4px;
-    min-width: 150px;
-    width: 150px;
-    height: 44px;
-    min-height: 44px;
-}
-
-.table4{
-    margin-top: 32px;
-    width: auto;
-    display: inline-block;
-    background: var(--wh);
-    border-radius: 20px;
-    padding: 10px 15px;
-    box-shadow: var(--bx1);
-}
-.table4:first-child{
-    margin-top: 0;
-}
-table{
-    /* border: 1px solid var(--gr); */
-}
-
-@media(max-width:500px){
-    .table4{
-        overflow-y: auto;
-        display: block;
-    }
-}
-
-
-
-
-.uc_ui69{
-   background: none;
-   display: flex;
-   justify-content: flex-start;
-   align-items: center;
-   padding-left: 0;
-   padding-right: 0;
-}
-.uc_ui69 .uc_uin_other{
-   margin-right: 40px;
-}
-.uc_ui69 > div{
-   margin-right: 20px;
-}
-
-
-/* Курьерлер кестесі: әр баған бөлек, арасында тік сызық (2026-11-26) */
-.k_cr_tb td + td{ border-left: 1px solid #e6e8e4; }
-
-
-/* Формат кестесі: Предоплата / Доплата топтары, топ арасында тік сызық (2026-11-26) */
-.k_fmt_tb .kf_s{ border-left: 1px solid #e3e6e2; }
-.k_fmt_tb .kf_g td, .k_fmt_tb .kf_sub td{ height: 34px; }
-.k_fmt_tb .kf_h{ text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8a908c; }
-.k_fmt_tb .kf_sub td{ font-size: 12px; font-weight: 600; color: #8a908c; }
-
-
-/* Смена тізімі: бастапқы ақша, енгізу/алу, болуы тиіс / санап тапсырылған / айырма (2026-12-09) */
-.ksh_h{ margin: 28px 0 10px; font-size: 16px; font-weight: 600; }
-.ksh_tb td{ height: 40px; white-space: nowrap; }
-.ksh_tb .ksh_hd td{ font-size: 12px; font-weight: 600; color: #8a908c; height: 34px; }
-.ksh_tb .ksh_mv td{ height: auto; padding-top: 0; padding-bottom: 8px; font-size: 12px; color: #6b716d; white-space: normal; }
-.ksh_pos{ color: #08794b; font-weight: 600; } .ksh_neg{ color: #dc2626; font-weight: 600; }
-.ksh_open{ color: #8a5a00; font-weight: 600; }
+/* Касса есебі (2026-12-09, қайта жасалды): stats.css карточкаларымен бірдей түр. Тек /kassa/ беті қолданады */
+.k_page .k_bar{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0; margin: 8px 0 4px; background: none; }
+.k_page .k_bar > *{ margin: 0 !important; }
+.k_page .k_bar .bsel{ min-width: 200px; }
+.k_page .ks_info{ margin: 12px 0; }
+.k_kpis{ grid-template-columns: repeat(6, 1fr); }
+.k_kpis .st_kpi{ padding: 18px; }
+.k_kpis .st_kpi_v{ font-size: 24px; }
+.k_kpis .st_kpi_s{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1500px){ .k_kpis{ grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px){ .k_kpis{ grid-template-columns: repeat(2, 1fr); } .k_kpis .st_kpi_v{ font-size: 20px; } }
+.k_chips{ display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.k_chip{ padding: 6px 12px; border-radius: 10px; background: #fff; box-shadow: var(--bp-shadow, 0 1px 4px rgba(0,0,0,.06)); font-size: 13px; color: var(--bp-text2, #545a56); }
+.k_grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.k_grid > .st_card{ margin: 0; }
+@media (max-width: 1100px){ .k_grid{ grid-template-columns: 1fr; } }
+.k_pay .k_pay_s{ grid-column: 1 / -1; font-size: 12px; color: var(--bp-muted, #767c78); margin-top: 2px; }
+.k_pay .k_pay_s b{ color: var(--bp-text, #1c1f1d); font-weight: 600; }
+.k_zero{ opacity: .45; }
+/* сағат бойынша */
+.k_hours{ display: flex; align-items: stretch; gap: 4px; height: 190px; padding-top: 6px; }
+.k_hr{ position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+.k_hr_b{ min-height: 0; border-radius: 6px 6px 2px 2px; background: var(--bp-green, #0EA768); transition: opacity .15s; }
+.k_hr span{ height: 18px; margin-top: 6px; font-size: 11px; color: var(--bp-muted, #767c78); text-align: center; }
+.k_hr:hover .k_hr_b{ opacity: .75; }
+.k_hr_0::before{ content: ''; display: block; height: 3px; border-radius: 2px; background: #eef0ee; }
+.k_hr[data-tip]::after{ content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% - 10px); transform: translateX(-50%); padding: 5px 9px; border-radius: 8px; background: #1c1f1d; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 5; }
+.k_hr:hover::after{ opacity: 1; visibility: visible; }
+/* кестелер */
+.k_tw{ overflow-x: auto; }
+.k_t{ width: 100%; border-collapse: collapse; font-size: 14px; }
+.k_t th{ padding: 8px 12px; text-align: left; font-size: 12px; font-weight: 600; color: var(--bp-muted, #767c78); white-space: nowrap; border-bottom: 1px solid var(--bp-line, #e6e8e4); }
+.k_t td{ padding: 12px; border-top: 1px solid #eef0ee; white-space: nowrap; }
+.k_t tbody tr:first-child td{ border-top: 0; }
+.k_t .k_r{ text-align: right; }
+.k_t td b{ font-weight: 600; }
+.k_mut{ color: #b0b5b1; }
+.k_pos{ color: #08794b; font-weight: 600; } .k_neg{ color: #dc2626; font-weight: 600; }
+.k_open{ padding: 2px 8px; border-radius: 6px; background: #fff4e5; color: #8a5a00; font-weight: 600; }
+.k_diff{ display: inline-block; padding: 3px 9px; border-radius: 8px; font-weight: 600; }
+.k_diff_ok{ background: #e3f5ec; color: #08794b; } .k_diff_p{ background: #e8f0fe; color: #1d4ed8; } .k_diff_n{ background: #fdecec; color: #dc2626; }
+.k_t .ksh_mv td{ padding-top: 0; border-top: 0; font-size: 12px; color: #6b716d; white-space: normal; }
+.k_mv{ display: inline-block; margin-right: 14px; }
+.k_more{ color: var(--bp-green-ink, #08794b) !important; font-weight: 600; }
+.k_t tr.k_hide{ display: none; }
+.k_all .k_t tr.k_hide{ display: table-row; }
+.k_showall{ display: block; width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 10px; background: var(--bp-pill, #f1f3f0); font: inherit; font-size: 14px; font-weight: 600; color: var(--bp-text, #1c1f1d); cursor: pointer; }
+.k_showall:hover{ background: #e6e8e4; }
