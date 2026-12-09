@@ -22,6 +22,14 @@
 	$branches = [];
 	$bq = db::query("select * from company_branch where company_id = '$company' order by number asc");
 	while ($b = mysqli_fetch_assoc($bq)) $branches[$b['id']] = $b;
+	// Оптом / Розница (035): кассир бірнеше точкаға бекітіледі (company_staff_branch). Бөлек мәзірлі компанияда — бұрынғыдай бір точка
+	$pt_multi = count($branches) > 1 && mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_staff_branch'")) > 0
+		&& !(int)@mysqli_fetch_assoc(db::query("select branch_menu from company where id = '".(int)$company."'"))['branch_menu'];
+	$pt_map = []; // staff_id => [branch_id, ...]
+	if ($pt_multi) {
+		$q = db::query("select x.staff_id, x.branch_id from company_staff_branch x join company_staff s on s.id = x.staff_id where s.company_id = '".(int)$company."'");
+		while ($q && $x = mysqli_fetch_assoc($q)) if (isset($branches[$x['branch_id']])) $pt_map[(int)$x['staff_id']][] = (int)$x['branch_id'];
+	}
 
 	// компания жұмысшылары лауазым бойынша топталады
 	$groups = [];
@@ -79,14 +87,15 @@
 									<div class="tm_name"><?=htmlspecialchars($r['name'].' '.$r['surname'])?></div>
 									<div class="tm_meta">
 										<? if ($r['phone']): ?><span class="fr_phone"><?=$r['phone']?></span><? endif ?>
-										<? if ($r['branch_id'] && isset($branches[$r['branch_id']])): ?><span><i class="fal fa-store"></i> <?=htmlspecialchars($branches[$r['branch_id']]['name'])?></span><? endif ?>
+										<? $r_br = $pt_multi ? ($pt_map[(int)$r['staff_id']] ?? ($r['branch_id'] && isset($branches[$r['branch_id']]) ? [(int)$r['branch_id']] : [])) : ($r['branch_id'] && isset($branches[$r['branch_id']]) ? [(int)$r['branch_id']] : []); ?>
+										<? if ($r_br): ?><span><i class="fal fa-store"></i> <?=htmlspecialchars(implode(', ', array_map(fn($b) => $branches[$b]['name'], $r_br)))?></span><? endif ?>
 									</div>
 								</div>
 								<? if ($can_edit): ?>
 									<div class="tm_btns">
 										<div class="ctg_b tm_edit" title="Өзгерту"
 											data-name="<?=htmlspecialchars((string)$r['name'])?>" data-surname="<?=htmlspecialchars((string)$r['surname'])?>"
-											data-phone="<?=htmlspecialchars($r['phone'])?>" data-pos="<?=$r['positions_id']?>" data-branch="<?=intval($r['branch_id'])?>"
+											data-phone="<?=htmlspecialchars($r['phone'])?>" data-pos="<?=$r['positions_id']?>" data-branch="<?=implode(',', $r_br ?: [0])?>"
 											data-lock="<?=(tm_name_lock($r, $user_right, $user_id) ? 1 : 0)?>"><i class="fal fa-pen"></i></div>
 										<div class="ctg_b ctg_b_red tm_del" title="Тізімнен шығару"><i class="fal fa-user-minus"></i></div>
 									</div>
@@ -138,7 +147,7 @@
 					<? if ($branches): ?>
 						<div class="form_im">
 							<div class="form_span">Точка:</div>
-							<div class="tm_chips tm_in_branch">
+							<div class="tm_chips tm_in_branch<?=($pt_multi ? ' tm_multi' : '')?>">
 								<div class="tm_chip" data-val="0">Барлық точка</div>
 								<? foreach ($branches as $bid => $b): ?>
 									<div class="tm_chip" data-val="<?=$bid?>"><?=htmlspecialchars($b['name'])?></div>

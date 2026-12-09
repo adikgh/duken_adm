@@ -48,7 +48,23 @@
 		$surname = tm_esc(@$_POST['surname']);
 		$phone = substr(preg_replace('/\D/', '', (string)@$_POST['phone']), -10);
 		$pos = intval(@$_POST['pos']);
-		$branch_id = intval(@$_POST['branch']);
+		// Оптом / Розница (035): бірнеше точка «3,5» түрінде келеді (company_staff_branch). Бөлек мәзірлі компанияда — бір точка
+		$pt_ids = array_values(array_unique(array_filter(array_map('intval', explode(',', (string)@$_POST['branch'])))));
+		$pt_multi = mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_staff_branch'")) > 0
+			&& (int)@mysqli_fetch_row(db::query("select count(*) from company_branch where company_id = '".(int)$company."'"))[0] > 1
+			&& !(int)@mysqli_fetch_assoc(db::query("select branch_menu from company where id = '".(int)$company."'"))['branch_menu'];
+		if ($pt_multi) {
+			$ok = [];
+			foreach ($pt_ids as $b) if (mysqli_num_rows(db::query("select id from company_branch where id = '$b' and company_id = '".(int)$company."'"))) $ok[] = $b;
+			$pt_ids = $ok;
+		}
+		$branch_id = $pt_multi ? (count($pt_ids) == 1 ? $pt_ids[0] : 0) : (int)@$pt_ids[0];
+		// Кассирдің точкалары: бар жолдар ауыстырылады (бос тізім — барлық точка)
+		$pt_save = function ($sid) use ($pt_multi, $pt_ids) {
+			if (!$pt_multi || !$sid) return;
+			db::query("DELETE FROM `company_staff_branch` WHERE staff_id = '".(int)$sid."'");
+			foreach ($pt_ids as $b) db::query("INSERT IGNORE INTO `company_staff_branch` (`staff_id`, `branch_id`) VALUES ('".(int)$sid."', '".(int)$b."')");
+		};
 		$code = preg_replace('/\D/', '', @$_POST['code']);
 		$pass = tm_esc(@$_POST['pass']);
 		if ($name == '') { echo 'name'; exit(); }
@@ -77,6 +93,7 @@
 			}
 			// POS коды company_staff кестесінде
 			$upd = db::query("UPDATE `company_staff` SET `positions_id` = '$pos', `branch_id` = $br $set_code WHERE id = '$staff_id'");
+			if ($upd) $pt_save($staff_id);
 			echo $upd ? 'yes' : 'error';
 			exit();
 		}
@@ -99,6 +116,7 @@
 		if ($code == '') $code = rand(1000, 9999);
 		$sid = (mysqli_fetch_assoc(db::query("SELECT max(id) m FROM `company_staff`")))['m'] + 1;
 		$ins = db::query("INSERT INTO `company_staff` (`id`, `user_id`, `positions_id`, `code`, `company_id`, `branch_id`) VALUES ('$sid', '$uid', '$pos', '$code', '$company', $br)");
+		if ($ins) $pt_save($sid);
 		echo $ins ? 'yes' : 'error';
 		exit();
 	}
@@ -111,6 +129,7 @@
 		if (!$st) { echo 'error'; exit(); }
 		if ($st['user_id'] == $user_id) { echo 'self'; exit(); }
 		$del = db::query("DELETE FROM `company_staff` WHERE id = '$staff_id'");
+		if ($del && mysqli_num_rows(db::query("SHOW TABLES LIKE 'company_staff_branch'"))) db::query("DELETE FROM `company_staff_branch` WHERE staff_id = '$staff_id'");
 		echo $del ? 'yes' : 'error';
 		exit();
 	}

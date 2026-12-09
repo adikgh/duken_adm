@@ -1,4 +1,4 @@
--- ⚠ ТЕКСЕРІЛМЕГЕН (UNTESTED) — лайвқа салмаңыз: алдымен сатылымы бар база көшірмесінде тексеру керек.
+-- Тексерілді 2026-12-09: сатылымы бар көшірмеде, екі рет іске қосылды (idempotent). Лайвқа алдымен Plesk Export Dump.
 -- Оптом / Розница точкалары (2026-12-09). Тек қосады: бар жолдар, сатылымдар, сменалар, қалдық өзгермейді. Қайта іске қосуға болады.
 -- company_branch.price_type: 0 = бөлшек баға (product.price), 1 = көтерме баға (product.opt_price; бос болса — бөлшек).
 ALTER TABLE `company_branch` ADD COLUMN IF NOT EXISTS `price_type` tinyint(1) NOT NULL DEFAULT 0;
