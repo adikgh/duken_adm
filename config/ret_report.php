@@ -21,7 +21,7 @@
 			return self::$ok;
 		}
 
-		public static function zero() { return ['n' => 0, 'total' => 0, 'refund' => 0, 'debt_off' => 0, 'cash' => 0, 'qr' => 0, 'transfer' => 0]; }
+		public static function zero() { return ['n' => 0, 'total' => 0, 'refund' => 0, 'debt_off' => 0, 'cash' => 0, 'qr' => 0, 'transfer' => 0, 'bank' => 0]; }
 
 		private static function cond($company, $from, $to, $branch) {
 			$w = "r.company_id = ? and r.ins_dt >= ? and r.ins_dt < ? and o.number is not null and (o.order_status is null or o.order_status not in (".self::BAD."))";
@@ -32,7 +32,7 @@
 		private static function sel() {
 			return "count(*) n, ifnull(sum(r.refund_sum + r.debt_off), 0) total, ifnull(sum(r.refund_sum), 0) refund, ifnull(sum(r.debt_off), 0) debt_off,
 				ifnull(sum(case when r.method = 'cash' then r.refund_sum end), 0) cash, ifnull(sum(case when r.method = 'qr' then r.refund_sum end), 0) qr,
-				ifnull(sum(case when r.method = 'transfer' then r.refund_sum end), 0) transfer";
+				ifnull(sum(case when r.method = 'transfer' then r.refund_sum end), 0) transfer, ifnull(sum(case when r.method = 'bank' then r.refund_sum end), 0) bank";
 		}
 		private static function ints($r) { foreach (self::zero() as $k => $v) $r[$k] = (int)@$r[$k]; return $r; }
 

@@ -26,13 +26,13 @@
       // 2-бөлім: өзгерістер (қысқаша)
       $ch_rows = [];
       if ($lg_on) {
-         $lbl = ['created' => 'Жасалды', 'phone' => 'Телефон', 'additional' => 'Қосымша', 'total' => 'Сома', 'pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / аударым', 'pay_red' => 'RED', 'payment_method' => 'Төлем', 'items' => 'Тауарлар', 'refuse_reason' => 'Бас тарту себебі', 'debt' => 'Қарыз', 'line_price' => 'Баға өзгерді', 'line_disc' => 'Жол жеңілдігі', 'line_uni' => 'Әмбебап тауар', 'receipt_disc' => 'Чек жеңілдігі'];
-         $pm = ['transfer' => 'Карта / аударым', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'unpaid' => 'Төленбеген', 'red' => 'RED', 'debt' => 'Қарыз'];
+         $lbl = ['created' => 'Жасалды', 'phone' => 'Телефон', 'additional' => 'Қосымша', 'total' => 'Сома', 'pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта', 'pay_bank' => 'Аударым', 'pay_red' => 'RED', 'payment_method' => 'Төлем', 'items' => 'Тауарлар', 'refuse_reason' => 'Бас тарту себебі', 'debt' => 'Қарыз', 'line_price' => 'Баға өзгерді', 'line_disc' => 'Жол жеңілдігі', 'line_uni' => 'Әмбебап тауар', 'receipt_disc' => 'Чек жеңілдігі'];
+         $pm = ['bank' => 'Аударым', 'transfer' => 'Карта', 'qr' => 'Kaspi QR', 'cash' => 'Қолма-қол', 'mixed' => 'Аралас', 'mix' => 'Аралас', 'unpaid' => 'Төленбеген', 'red' => 'RED', 'debt' => 'Қарыз'];
          $hv = function ($f, $v) use ($pm) {
             if ($v === null || $v === '') return '—';
             $v = trim(html_entity_decode(strip_tags((string)$v))); // атауларда <b> тегтері болуы мүмкін
             if ($f == 'payment_method') return @$pm[$v] ?: $v;
-            if (in_array($f, ['total','pay_qr','pay_cash','pay_transfer','pay_red','debt'])) return number_format((float)$v, 0, '', ' ').' ₸';
+            if (in_array($f, ['total','pay_qr','pay_cash','pay_transfer','pay_bank','pay_red','debt'])) return number_format((float)$v, 0, '', ' ').' ₸';
             if ($f == 'phone' && strlen(preg_replace('/\D/', '', $v)) == 10) { $p = preg_replace('/\D/', '', $v); return '8 ('.substr($p,0,3).') '.substr($p,3,3).'-'.substr($p,6,2).'-'.substr($p,8,2); }
             return $v;
          };

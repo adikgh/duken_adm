@@ -137,7 +137,7 @@
 
 	// ---------- Негізгі сандар ----------
 	$cur = st_row("select COUNT(*) as cnt, COALESCE(SUM(total), 0) as total,
-		".$sum('pay_qr')." as pay_qr, ".$sum('pay_cash')." as pay_cash, ".$sum('pay_transfer')." as pay_transfer,
+		".$sum('pay_qr')." as pay_qr, ".$sum('pay_cash')." as pay_cash, ".$sum('pay_transfer')." as pay_transfer, ".$sum('pay_bank')." as pay_bank,
 		".$red_sum." as pay_red, ".$sum('pay_prepay')." as pay_prepay, ".$sum('pay_delivery')." as pay_delivery
 		from retail_orders where $base and $ok_st and ins_dt >= '$live_start' and ins_dt < '$p_to'");
 	$prv = st_row("select COUNT(*) as cnt, COALESCE(SUM(total), 0) as total
@@ -151,10 +151,10 @@
 	// сақталған өткен күндерді қосу
 	$cur['cnt'] = intval(@$cur['cnt']) + $ks['f']['all']['number'];
 	$cur['total'] = intval(@$cur['total']) + $ks['f']['all']['total'] - $ks['f']['all']['kept'];
-	foreach (['pay_qr', 'pay_cash', 'pay_transfer', 'pay_red', 'pay_prepay', 'pay_delivery'] as $pk) $cur[$pk] = intval(@$cur[$pk]) + $ks['f']['all'][$pk];
+	foreach (['pay_qr', 'pay_cash', 'pay_transfer', 'pay_bank', 'pay_red', 'pay_prepay', 'pay_delivery'] as $pk) $cur[$pk] = intval(@$cur[$pk]) + intval(@$ks['f']['all'][$pk]);
 	// қайтарулар: бүгінгі (тірі) бөлік тапсырыс сұранысынан тыс шегеріледі, сақталған күндерде (ksnap) шегерілген
 	$ret = rrep::sum($company, $live_start, $p_to, $f_branch);
-	$cur['total'] -= $ret['total']; $cur['pay_cash'] -= $ret['cash']; $cur['pay_qr'] -= $ret['qr']; $cur['pay_transfer'] -= $ret['transfer'];
+	$cur['total'] -= $ret['total']; $cur['pay_cash'] -= $ret['cash']; $cur['pay_qr'] -= $ret['qr']; $cur['pay_transfer'] -= $ret['transfer']; $cur['pay_bank'] -= $ret['bank'];
 	$ret['n'] += $ks['f']['ret']['number']; $ret['total'] += $ks['f']['ret']['total'];
 	if (!$ks_prv) $prv['total'] = intval(@$prv['total']) - rrep::sum($company, $c_start, $c_to, $f_branch)['total'];
 	$otk['cnt'] = intval(@$otk['cnt']) + $ks['f']['otk']['number'];
@@ -250,13 +250,15 @@
 
 
 	// ---------- Төлем түрлері ----------
-	$pays = [
+	$pays = [ // ретімен: Перевод, Kaspi QR, Карта, Қолма-қол, Қарызға (2026-12-09)
+		['name' => 'Аударым',    'val' => intval(@$cur['pay_bank']),     'clr' => '#7c5cdb'],
 		['name' => 'Kaspi QR',   'val' => intval(@$cur['pay_qr']),       'clr' => '#e5484d'],
+		['name' => 'Карта',      'val' => intval(@$cur['pay_transfer']), 'clr' => '#1f75a8'],
 		['name' => 'Қолма-қол',  'val' => intval(@$cur['pay_cash']),     'clr' => '#0EA768'],
-		['name' => 'Карта / аударым', 'val' => intval(@$cur['pay_transfer']), 'clr' => '#1f75a8'],
 		// қарызға: түсімнің ақшамен төленбеген бөлігі (сақталған күндерде де бағандардан шығады)
-		['name' => 'Қарызға',    'val' => max(0, intval(@$cur['total']) - intval(@$cur['pay_qr']) - intval(@$cur['pay_cash']) - intval(@$cur['pay_transfer'])), 'clr' => '#8e6cd8'],
+		['name' => 'Қарызға',    'val' => max(0, intval(@$cur['total']) - intval(@$cur['pay_qr']) - intval(@$cur['pay_cash']) - intval(@$cur['pay_transfer']) - intval(@$cur['pay_bank'])), 'clr' => '#e9a100'],
 	];
+	unset($pays[4]); $pays = array_values($pays); // қарыз алынды (иесі, 2026-12-09)
 	$pay_sum = array_sum(array_column($pays, 'val'));
 
 

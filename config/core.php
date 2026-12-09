@@ -103,6 +103,7 @@
 
    // 2026-12-08 (Duken): склад (config/stock.php). Тапсырыс өзгеретін get.php сұранысынан кейін тауар қалдығы түзеледі
    require_once __DIR__.'/stock.php';
+   require_once __DIR__.'/paytypes.php'; // төлем түрлері + «Қарызға сату» қосқышы (036)
    stk::hook($_GET, $_POST);
 
    // branch

@@ -20,7 +20,7 @@
 		// ret = қайтарулар (retail_return): өз күнінде 'all' және тапсырыс түрі жолдарынан шегеріледі, бұл жолда көрсетіледі (number = құжат саны)
 		public static $f_keys = ['all', 'yo', 'dl', 'cf', 'sv', 'otk', 'ret'];
 		// сақталатын сандар
-		public static $nums = ['number', 'total', 'kept', 'refused', 'pay_cash', 'pay_qr', 'pay_transfer', 'pay_prepay', 'pay_red', 'pay_delivery', 'c_cash', 'c_kaspi', 'c_none', 'expenses', 'cash', 'kaspi',
+		public static $nums = ['number', 'total', 'kept', 'refused', 'pay_cash', 'pay_qr', 'pay_transfer', 'pay_bank', 'pay_prepay', 'pay_red', 'pay_delivery', 'c_cash', 'c_kaspi', 'c_none', 'expenses', 'cash', 'kaspi',
 			'pp_cash', 'pp_qr', 'pp_tr', 'pp_red', 'dp_cash', 'dp_qr', 'dp_tr', 'dp_red'];
 		// Формат кестесі (2026-11-26): Предоплата (pp_) және Доплата (dp_) — Нал / QR / Аударым / RED бойынша. ksnap::split()
 		public static $splits = ['pp_cash', 'pp_qr', 'pp_tr', 'pp_red', 'dp_cash', 'dp_qr', 'dp_tr', 'dp_red'];
@@ -37,6 +37,9 @@
 						foreach (self::$splits as $n) $add[] = "ADD COLUMN `$n` bigint NOT NULL DEFAULT 0";
 						if (!db::query("ALTER TABLE `$t` ".implode(', ', $add))) return self::$ready = false;
 					}
+					// 2026-12-09: Перевод (pay_bank, 036) бағаны жоқ болса өзі қосылады
+					$c = db::query("SHOW COLUMNS FROM `$t` LIKE 'pay_bank'");
+					if ($c && !mysqli_num_rows($c) && !db::query("ALTER TABLE `$t` ADD COLUMN `pay_bank` bigint NOT NULL DEFAULT 0 AFTER `pay_transfer`")) return self::$ready = false;
 					return self::$ready = true;
 				}
 				$ok = db::query("CREATE TABLE IF NOT EXISTS `$t` (
@@ -54,6 +57,7 @@
 					`pay_cash` bigint NOT NULL DEFAULT 0,
 					`pay_qr` bigint NOT NULL DEFAULT 0,
 					`pay_transfer` bigint NOT NULL DEFAULT 0,
+					`pay_bank` bigint NOT NULL DEFAULT 0 COMMENT 'Перевод (036); pay_transfer = карта',
 					`pay_prepay` bigint NOT NULL DEFAULT 0,
 					`pay_red` bigint NOT NULL DEFAULT 0,
 					`pay_delivery` bigint NOT NULL DEFAULT 0 COMMENT 'f: жеткізу ақысы, c: курьер жалақысы',
@@ -89,7 +93,7 @@
 		//   Жеткізу мен Өзімен — предоплата = pay_qr (бұрынғы ереже), Кафе мен Сервис — бәрі орнында төленген (доплата).
 		// - Доплата = түскен ақша − предоплата (әр бағанда). Сонда pp + dp = pay_cash + pay_qr + pay_transfer.
 		public static function split($o) {
-			$cash = max(0, intval($o['pay_cash'])); $qr = max(0, intval($o['pay_qr'])); $tr = max(0, intval(@$o['pay_transfer'])); $red = 0;
+			$cash = max(0, intval($o['pay_cash'])); $qr = max(0, intval($o['pay_qr'])); $tr = max(0, intval(@$o['pay_transfer'])) + max(0, intval(@$o['pay_bank'])); $red = 0; // tr бөлігінде карта мен перевод бірге
 			$m = (string)@$o['prepay_method']; $pp = intval(@$o['pay_prepay']);
 			if (intval(@$o['pay_red']) > 0 || $m == 'red') {
 				$red = min($qr, ($m == 'red' && $pp > 0) ? $pp : intval($o['total']));
@@ -158,6 +162,7 @@
 							$r['pay_qr'] += intval($o['pay_qr']);
 							$r['pay_cash'] += intval($o['pay_cash']);
 							$r['pay_transfer'] += intval(@$o['pay_transfer']);
+							$r['pay_bank'] += intval(@$o['pay_bank']);
 							if (intval(@$o['pay_red']) > 0) $r['pay_red'] += (@$o['prepay_method'] == 'red' && intval(@$o['pay_prepay']) > 0) ? intval($o['pay_prepay']) : min(intval($o['pay_qr']), intval($o['total']));
 							$r['pay_prepay'] += intval(@$o['pay_prepay']);
 							$r['pay_delivery'] += intval($o['pay_delivery']);
@@ -171,6 +176,7 @@
 						$r['pay_qr'] += intval($o['pay_qr']);
 						$r['pay_cash'] += intval($o['pay_cash']);
 						$r['pay_transfer'] += intval(@$o['pay_transfer']);
+						$r['pay_bank'] += intval(@$o['pay_bank']);
 						// RED: толық қабылданған сома (pay_red-та тек +% үстеме тұрады)
 						if (intval(@$o['pay_red']) > 0) $r['pay_red'] += (@$o['prepay_method'] == 'red' && intval(@$o['pay_prepay']) > 0) ? intval($o['pay_prepay']) : min(intval($o['pay_qr']), intval($o['total']));
 						$r['pay_prepay'] += intval(@$o['pay_prepay']);
@@ -192,13 +198,13 @@
 					$keys = ['all']; if (isset($tk[(int)$tp])) $keys[] = $tk[(int)$tp];
 					foreach ($keys as $kk) {
 						$r = &$out[$day]['f'][$kk];
-						$r['total'] -= $x['total']; $r['pay_cash'] -= $x['cash']; $r['pay_qr'] -= $x['qr']; $r['pay_transfer'] -= $x['transfer'];
-						$r['dp_cash'] -= $x['cash']; $r['dp_qr'] -= $x['qr']; $r['dp_tr'] -= $x['transfer'];
+						$r['total'] -= $x['total']; $r['pay_cash'] -= $x['cash']; $r['pay_qr'] -= $x['qr']; $r['pay_transfer'] -= $x['transfer']; $r['pay_bank'] -= $x['bank'];
+						$r['dp_cash'] -= $x['cash']; $r['dp_qr'] -= $x['qr']; $r['dp_tr'] -= $x['transfer'] + $x['bank'];
 						unset($r);
 					}
 					$r = &$out[$day]['f']['ret'];
-					$r['number'] += $x['n']; $r['total'] += $x['total']; $r['pay_cash'] += $x['cash']; $r['pay_qr'] += $x['qr']; $r['pay_transfer'] += $x['transfer'];
-					$r['dp_cash'] += $x['cash']; $r['dp_qr'] += $x['qr']; $r['dp_tr'] += $x['transfer'];
+					$r['number'] += $x['n']; $r['total'] += $x['total']; $r['pay_cash'] += $x['cash']; $r['pay_qr'] += $x['qr']; $r['pay_transfer'] += $x['transfer']; $r['pay_bank'] += $x['bank'];
+					$r['dp_cash'] += $x['cash']; $r['dp_qr'] += $x['qr']; $r['dp_tr'] += $x['transfer'] + $x['bank'];
 					unset($r);
 				}
 			}
@@ -408,9 +414,9 @@
 				foreach ($br as $bid => $r) $s .= '  • ' . tgr_h(@$bn[$bid] ?: "#$bid") . ': ' . (int)$r['number'] . ' · ' . tgr_money($r['total']) . "\n";
 			}
 			$pay = '';
-			$a['pay_debt'] = (int)$a['total'] - (int)$a['kept'] - (int)$a['pay_cash'] - (int)$a['pay_qr'] - (int)$a['pay_transfer']; // қарызға: сурет бағандарынан
-			foreach (['pay_cash' => 'Қолма-қол', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта / аударым', 'pay_debt' => 'Қарызға'] as $k => $nm)
-				if ((int)$a[$k]) $pay .= "  • $nm: " . tgr_money($a[$k]) . "\n";
+			$a['pay_debt'] = (int)$a['total'] - (int)$a['kept'] - (int)$a['pay_cash'] - (int)$a['pay_qr'] - (int)$a['pay_transfer'] - (int)@$a['pay_bank']; // қарызға: сурет бағандарынан
+			foreach (['pay_bank' => 'Аударым', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта', 'pay_cash' => 'Қолма-қол', 'pay_debt' => 'Қарызға'] as $k => $nm)
+				if ((int)@$a[$k]) $pay .= "  • $nm: " . tgr_money($a[$k]) . "\n";
 			if ($pay !== '') $s .= "\n<b>Төлем түрлері:</b>\n" . $pay;
 			if (!empty($rows['ret']) && (int)$rows['ret']['number'] > 0) $s .= "\n<b>Қайтару:</b> " . (int)$rows['ret']['number'] . ' · −' . tgr_money($rows['ret']['total']) . " (түсімнен шегерілген)\n";
 			if (!empty($rows['otk']) && (int)$rows['otk']['number'] > 0) {

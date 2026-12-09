@@ -140,20 +140,6 @@
 		</div>
 	</div>
 
-	<? $debt_now = (int)(clients::debts($cmp, $id)[$id] ?? 0); $debt_pays = clients::debt_pays($cmp, $id); // қарыз: қазіргі қалдық және төлемдер тарихы ?>
-	<? if ($debt_now > 0 || $debt_pays): ?>
-	<div class="cl_box">
-		<div class="cl_box_h"><div><i class="fal fa-hand-holding-usd"></i> Қарыз</div><div class="cl_card_v <?=($debt_now > 0 ? '' : 'cl_c_green')?>" <?=($debt_now > 0 ? 'style="color:#b42318"' : '')?>><?=clients::sum($debt_now)?></div></div>
-		<? foreach ($debt_pays as $p): ?>
-			<div class="cl_li">
-				<div>Қарыз төлемі<?=($p['onum'] ? ' · #'.(int)$p['onum'] : '')?> <span class="cl_small"><?=clients::dt($p['ins_dt'])?> · <?=htmlspecialchars((string)$p['uname'])?></span></div>
-				<div class="cl_small"><b class="cl_c_green">+<?=clients::sum($p['amount'])?></b> · <?=['cash' => 'қолма-қол', 'qr' => 'Kaspi QR', 'transfer' => 'аударым'][$p['method']] ?? htmlspecialchars($p['method'])?></div>
-			</div>
-		<? endforeach ?>
-		<? if (!$debt_pays): ?><div class="cl_empty">Төлем әлі жоқ</div><? endif ?>
-	</div>
-	<? endif ?>
-
 	<? if ($lc_info): ?>
 	<div class="cl_two">
 		<div class="cl_box lc_cl_box">

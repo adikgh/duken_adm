@@ -12,7 +12,7 @@
 	mysqli_report(MYSQLI_REPORT_OFF);
 
 	// Аудармалар: бірінші ашылғанда site_word-қа 5 тілде жазылады (бар сөз өзгермейді)
-	$cs_ver = 'cs:_v10';
+	$cs_ver = 'cs:_v12'; // v12: Төлем түрлері бөлімі, Перевод, Карта, Қарызға сату (036)
 	$W = include __DIR__.'/words.php';
 	$wl = ['kz', 'en', 'uz', 'ky', 'ru'];
 	if (mysqli_num_rows(db::query("SHOW TABLES LIKE 'site_word'")) && !mysqli_num_rows(db::query("select id from site_word where name = '$cs_ver' and lang = 'kz'"))) {
@@ -33,7 +33,12 @@
 	$has = function ($c) use ($cc) { return isset($cc[$c]); };
 	$bhas = function ($c) use ($bc) { return isset($bc[$c]); };
 
-	$pays = ['transfer' => 'cs:Transfer', 'qr' => 'Kaspi QR', 'cash' => 'cs:Cash', 'mix' => 'cs:Mixed', 'unpaid' => 'cs:Unpaid'];
+	// Точка төлем түрлері (kassa-win оқиды: branch.pay_types). transfer = КАРТА, bank = Перевод (036). Реті — кассадағыдай
+	$pays = ['bank' => 'cs:Bank', 'qr' => 'Kaspi QR', 'transfer' => 'cs:Card', 'cash' => 'cs:Cash', 'mix' => 'cs:Mixed', 'unpaid' => 'cs:Unpaid'];
+	if (!paytp::bank_ok()) unset($pays['bank']);
+	foreach (paytp::off($cmp) as $pk0) unset($pays[$pk0 == 'mixed' ? 'mix' : $pk0]); // компанияда өшірілген түр точкада да жоқ
+	// «Қарызға сату» қосқышы: тек Создатель / Директор / Басқарушы (1, 2, 3)
+	$can_debt = in_array((int)@$user_right['positions_id'], [1, 2, 3], true);
 	$reds = [0, 5, 10];
 
 	// Точка баптаулары (bt::ot, bt::bs_save) мен bt сөздері
@@ -67,6 +72,18 @@
 				if ($has('multi_cart')) $set[] = "multi_cart = '".$sw('multi_cart')."'";
 				if ($has('multi_cart') && $has('multi_cart_max') && isset($_POST['multi_cart_max'])) $set[] = "multi_cart_max = '".max(2, min(15, (int)$_POST['multi_cart_max']))."'";
 			// Telegram (chat_send, chat_id) — тек dev өзгертеді, мұнда сақталмайды
+			} elseif ($sec == 'pay' && $has('pay_off') && $can_debt) {
+				// 2026-12-09: «Төлем түрлері» (036) — бүкіл компания: веб касса, Windows касса (API company.pay_types), сервер тексеруі
+				$base = array_values(array_diff(paytp::ORDER, ['mixed'])); if (!paytp::bank_ok()) $base = array_values(array_diff($base, ['bank']));
+				$on = array_values(array_filter($base, function ($k) use ($sw) { return $sw('pt_'.$k); }));
+				$mx = $sw('pt_mixed');
+				if (!$on) $err = $w('cs:Pay one');
+				elseif ($mx && count($on) < 2) $err = $w('cs:Mix two');
+				else {
+					$off = array_values(array_diff(paytp::ORDER, $on, $mx ? ['mixed'] : []));
+					if (!paytp::bank_ok()) $off = array_values(array_diff($off, ['bank']));
+					$set[] = "pay_off = '".implode(',', $off)."'";
+				}
 			} elseif ($sec == 'wbar' && $has('wb_on')) {
 				// 2026-12-09: таразы жапсырмасының штрихкоды (012_weight_barcode.sql)
 				require_once __DIR__.'/../config/barcode.php';
@@ -524,6 +541,20 @@
 			</div>
 			<?=$save?>
 		</form>
+
+		<? // 3б. Төлем түрлері (036): бүкіл компанияға. Тек Директор / Басқарушы ?>
+		<? if ($has('pay_off') && $can_debt): $p_off = array_map('trim', explode(',', (string)$c['pay_off'])); ?>
+		<?=$form('pay')?>
+			<div class="cl_box_h"><div><i class="fal fa-wallet"></i> <?=$w('cs:Pay types')?></div></div>
+			<div class="lc_body">
+				<div class="cl_small"><?=$w('cs:pay_types_note')?></div>
+				<? foreach (paytp::ORDER as $pk): if ($pk == 'bank' && !paytp::bank_ok()) continue; ?>
+				<?=$swh('pt_'.$pk, !in_array($pk, $p_off, true), $h(paytp::name($pk)), $pk == 'mixed' ? $w('cs:mix_note') : ($pk == 'cash' ? $w('cs:cash_def_note') : ''))?>
+				<? endforeach ?>
+			</div>
+			<?=$save?>
+		</form>
+		<? endif ?>
 
 		<? // 4. Таразы жапсырмасы (салмақты штрихкод) ?>
 		<? if ($has('wb_on')): $wo = (int)$c['wb_on']; $wty = $c['wb_type'] === 'price' ? 'price' : 'weight'; ?>

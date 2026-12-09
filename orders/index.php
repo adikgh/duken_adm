@@ -23,7 +23,7 @@
 	if (!isset($st_colors_db)) { $st_colors_db = []; $stc_q = db::query("select name_ru, clr from retail_orders_status"); while ($stc = mysqli_fetch_assoc($stc_q)) $st_colors_db[trim($stc["name_ru"])] = $stc["clr"]; } $st_colors = $st_colors_db;
 	$st_all = []; $q_st = db::query("select * from retail_orders_status where id in (4, 5) order by number asc"); while ($r_st = mysqli_fetch_assoc($q_st)) $st_all[] = $r_st; // 013: тек Сатылды, Бас тарту
 
-	$allorder = ['count' => 0, 'total' => 0, 'pay_qr' => 0, 'pay_cash' => 0, 'pay_transfer' => 0, 'pay_red' => 0, 'promo' => 0, 'ret' => 0, 'debt' => 0];
+	$allorder = ['count' => 0, 'total' => 0, 'pay_qr' => 0, 'pay_cash' => 0, 'pay_transfer' => 0, 'pay_bank' => 0, 'pay_red' => 0, 'promo' => 0, 'ret' => 0, 'debt' => 0];
 	require_once "../config/promo.php";
 	foreach ($o_rows as $buy_d) {
 		// «Бас тарту» (5) есепке кірмейді
@@ -35,6 +35,7 @@
 			$allorder['pay_qr'] += $buy_d['pay_qr'];
 			$allorder['pay_cash'] += $buy_d['pay_cash'];
 			$allorder['pay_transfer'] += (int)@$buy_d['pay_transfer'];
+			$allorder['pay_bank'] += (int)@$buy_d['pay_bank'];
 			$allorder['pay_red'] += (int)@$buy_d['pay_red'];
 			$allorder['promo'] += $pr_p ? $pr_p['sum'] : 0;
 			$allorder['ret'] += (int)@$o_ret[(int)$buy_d['id']]['t'];
@@ -189,12 +190,12 @@
 
 			<div class="or_sum">
 				<div class="or_sum_i or_sum_main"><span><?=t::w('Total', 'Жалпы')?> (<?=$allorder['count']?>)</span><b><?=or_money($allorder['total'])?></b></div>
+				<? if ($allorder['pay_bank']): ?><div class="or_sum_i"><span><?=paytp::name('bank')?></span><b><?=or_money($allorder['pay_bank'])?></b></div><? endif ?>
 				<div class="or_sum_i"><span>Kaspi QR</span><b><?=or_money($allorder['pay_qr'])?></b></div>
+				<? if ($allorder['pay_transfer']): ?><div class="or_sum_i"><span><?=paytp::name('transfer')?></span><b><?=or_money($allorder['pay_transfer'])?></b></div><? endif ?>
 				<div class="or_sum_i"><span><?=t::w('Cash', 'Қолма-қол')?></span><b><?=or_money($allorder['pay_cash'])?></b></div>
-				<? if ($allorder['pay_transfer']): ?><div class="or_sum_i"><span><?=t::w('Transfer', 'Аударым')?></span><b><?=or_money($allorder['pay_transfer'])?></b></div><? endif ?>
 				<? if ($allorder['pay_red']): ?><div class="or_sum_i"><span>RED</span><b><?=or_money($allorder['pay_red'])?></b></div><? endif ?>
 				<? if ($allorder['promo']): ?><div class="or_sum_i"><span><?=t::w('Promotions', 'Акция жеңілдігі')?></span><b><?=or_money($allorder['promo'])?></b></div><? endif ?>
-				<? if ($allorder['debt']): ?><div class="or_sum_i"><span><?=t::w('Debt', 'Қарыз')?></span><b><?=or_money($allorder['debt'])?></b></div><? endif ?>
 				<? if ($allorder['ret']): ?><div class="or_sum_i"><span><?=t::w('Returns', 'Қайтарулар')?></span><b>−<?=or_money($allorder['ret'])?></b></div>
 				<div class="or_sum_i or_sum_main"><span><?=t::w('Net', 'Таза түсім')?></span><b><?=or_money($allorder['total'] - $allorder['ret'])?></b></div><? endif ?>
 			</div>

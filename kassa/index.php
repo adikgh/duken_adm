@@ -77,7 +77,7 @@
 	// ақша пішімі: 12 300 ₸, теріс −1 800 ₸
 	$km = function ($n) { $n = (int)$n; return ($n < 0 ? '−' : '').number_format(abs($n), 0, '', ' ').' ₸'; };
 	$k_url = function ($set) { return '?'.htmlspecialchars(http_build_query(array_merge($_GET, $set))); };
-	$k_dp = $ka['dp_cash'] + $ka['dp_qr'] + $ka['dp_tr'];
+	$k_dp = $ka['dp_cash'] + $ka['dp_qr'] + $ka['dp_tr'] + $ka['dp_bank'];
 
 	// Алдыңғы кезең (салыстыру үшін): күн → кеше, апта → өткен апта, ай → өткен ай, жыл → өткен жыл
 	$k_unit = ['d' => 'day', 'w' => 'week', 'm' => 'month', 'y' => 'year'][$k_mode];
@@ -178,14 +178,13 @@
 			<div class="st_kpi" data-k="drawer">
 				<div class="st_kpi_h"><i class="fal fa-cash-register"></i><?=t::w('Cash to the drawer', 'Кассадағы қолма-қол')?></div>
 				<div class="st_kpi_v"><span class="k_v"><?=$km(kas::drawer($ka))?></span></div>
-				<div class="st_kpi_s"><?=t::w('cash sales − returns + in − out + debts', 'сатылым − қайтару + енгізу − алу + қарыз өтеу')?></div>
+				<div class="st_kpi_s"><?=t::w('cash sales − returns + in − out', 'сатылым − қайтару + енгізу − алу')?></div>
 			</div>
 		</div>
 		<? $k_more = array_filter([
 			$ka['o_n'] ? t::w('Cancelled', 'Бас тартылған').': '.$ka['o_n'].' · '.$km($ka['o_sum']) : '',
 			$ka['disc'] ? t::w('Discounts', 'Жеңілдік').': '.$km($ka['disc']).' ('.$ka['disc_n'].')' : '',
 			$ka['cashback'] ? t::w('Cashback', 'Кэшбэкпен төленді').': '.$km($ka['cashback']) : '',
-			$k_dp ? t::w('Debts repaid', 'Қарыз өтелді').': '.$km($k_dp) : '',
 			$ka['in'] ? t::w('Cash in', 'Енгізілді').': '.$km($ka['in']) : '',
 			$ka['out'] ? t::w('Cash out', 'Алынды').': '.$km($ka['out']) : '',
 		]); ?>
@@ -195,12 +194,15 @@
 			<!-- 2. Төлем түрлері: аралас төлем бөліктеріне бөлінген -->
 			<div class="st_card">
 				<div class="st_card_h"><div><?=t::w('Payment types', 'Төлем түрлері')?></div><div class="st_card_hs"><?=t::w('mixed payments are split', 'аралас төлем бөлінген')?></div></div>
-				<? $k_pays = [
-					'cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave', '#0EA768', $ka['cash'], $ka['r_cash'], $ka['dp_cash']],
+				<? $k_pays = [ // ретімен: Перевод, Kaspi QR, Карта, Қолма-қол (+ Қарызға)
+					'bank' => [paytp::name('bank'), 'fa-exchange', '#7c5cdb', $ka['bank'], $ka['r_bank'], $ka['dp_bank']],
 					'qr'   => ['Kaspi QR', 'fa-qrcode', '#f14635', $ka['qr'], $ka['r_qr'], $ka['dp_qr']],
-					'tr'   => [t::w('Card / transfer', 'Карта / аударым'), 'fa-credit-card', '#3b82f6', $ka['tr'], $ka['r_tr'], $ka['dp_tr']],
+					'tr'   => [paytp::name('transfer'), 'fa-credit-card', '#3b82f6', $ka['tr'], $ka['r_tr'], $ka['dp_tr']],
+					'cash' => [t::w('Cash', 'Қолма-қол'), 'fa-money-bill-wave', '#0EA768', $ka['cash'], $ka['r_cash'], $ka['dp_cash']],
 					'debt' => [t::w('On debt', 'Қарызға'), 'fa-hand-holding-usd', '#e9a100', $ka['debt'], $ka['r_debt'], -$k_dp],
-				]; ?>
+				];
+				if (!paytp::bank_ok()) unset($k_pays['bank']);
+				unset($k_pays['debt']); // қарыз алынды (иесі, 2026-12-09) — жол көрсетілмейді, деректер базада қалады ?>
 				<div class="st_list">
 					<? foreach ($k_pays as $pk => [$pn, $pi, $pc, $p_s, $p_r, $p_d]): $p_net = $p_s - $p_r + $p_d; ?>
 					<div class="st_li st_li_bar k_pay<?=(!$p_s && !$p_r && !$p_d ? ' k_zero' : '')?>" data-k="pay_<?=$pk?>">
@@ -232,7 +234,7 @@
 			<div class="k_tw"><table class="k_t" data-k="by_<?=$kg?>">
 				<thead><tr><th><?=$kgn?></th><th class="k_r"><?=t::w('Receipts', 'Чек')?></th><th class="k_r"><?=t::w('Sales', 'Сатылым')?></th><th class="k_r"><?=t::w('Returns', 'Қайтару')?></th><th class="k_r"><?=t::w('Net', 'Таза түсім')?></th><th class="k_r"><?=t::w('Average check', 'Орташа чек')?></th><th class="k_r"><?=t::w('Cash to drawer', 'Кассаға қолма-қол')?></th></tr></thead>
 				<tbody>
-				<? foreach ($kc[$kg] as $gk => $gr): if (!$gr['n'] && !$gr['r_n'] && !$gr['in'] && !$gr['out'] && !$gr['dp_cash'] && !$gr['dp_qr'] && !$gr['dp_tr']) continue; ?>
+				<? foreach ($kc[$kg] as $gk => $gr): if (!$gr['n'] && !$gr['r_n'] && !$gr['in'] && !$gr['out'] && !$gr['dp_cash'] && !$gr['dp_qr'] && !$gr['dp_tr'] && !$gr['dp_bank']) continue; ?>
 					<tr data-id="<?=(int)$gk?>">
 						<td><b><?=htmlspecialchars(isset($kgl[$gk]) ? $kgl[$gk] : ($gk ? '#'.$gk : '—'))?></b></td>
 						<td class="k_r"><?=$gr['n']?></td>
