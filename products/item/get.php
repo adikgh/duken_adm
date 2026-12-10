@@ -167,6 +167,16 @@
 				require_once __DIR__.'/../../config/pbranch.php';
 				if (isset($_POST['branch']) && pbr::load($cmp)) { $pb = (int)$_POST['branch']; if (!pbr::ok($pb)) exit('branch'); $desc_sql .= ", `branch_id` = '$pb'"; }
 				$upd = db::query("UPDATE `product` SET `name_kz` = '$nkz', `name_ru` = '$nru', `catalog_id` = ".($cat ? "'$cat'" : "NULL").", `price` = '$price'$desc_sql, `upd_dt` = '$datetime' WHERE id = '$id' and company_id = '$cmp'");
+				// Әр точканың өз бағасы (037): бос не 0 — жол өшеді (точка әдепкі бағасымен сатады). Тек осы компанияның тауары мен точкасы
+				if ($upd && is_array(@$_POST['bp']) && mysqli_num_rows(db::query("SHOW TABLES LIKE 'product_branch_price'"))
+					&& mysqli_num_rows(db::query("select id from product where id = '$id' and company_id = '$cmp'"))) {
+					foreach ($_POST['bp'] as $bid => $bv) {
+						$bid = (int)$bid; $bv = (int)preg_replace('/\D+/', '', (string)$bv);
+						if (!$bid || !mysqli_num_rows(db::query("select id from company_branch where id = '$bid' and company_id = '$cmp'"))) continue;
+						if ($bv > 0) db::query("INSERT INTO `product_branch_price` (`product_id`, `branch_id`, `price`) VALUES ('$id', '$bid', '$bv') ON DUPLICATE KEY UPDATE `price` = '$bv'");
+						else db::query("DELETE FROM `product_branch_price` WHERE product_id = '$id' and branch_id = '$bid'");
+					}
+				}
 				exit($upd ? 'yes' : 'error');
 			} catch (Throwable $e) { exit('error'); }
 		}

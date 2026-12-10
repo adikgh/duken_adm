@@ -59,7 +59,9 @@
 						<div class="pcard_name"><?=fun::name_html($product_d['name_kz'] ?: $product_d['name_ru'])?></div>
 						<div class="pcard_sub">
 							<span><i class="fal fa-folder"></i> <?=($catalog_d ? htmlspecialchars($catalog_d['name_'.$lang] ?: $catalog_d['name_ru']) : t::w('No catalog', 'Каталогсыз'))?></span>
-							<? $pc_opt = fun::has_col('product', 'opt_price'); // көтерме баға (008): Оптом точкасы осы бағамен сатады ?>
+							<? // баға режимі (037, company.price_mode): 0 — бөлшек + көтерме баға, 1 — әр точкаға бөлек баға
+								$pc_mode = fun::has_col('company', 'price_mode') ? (int)@mysqli_fetch_assoc(db::query("select price_mode from company where id = '".(int)$company."'"))['price_mode'] : 0;
+								$pc_opt = $pc_mode != 1 && fun::has_col('product', 'opt_price'); // көтерме баға (008): Оптом точкасы осы бағамен сатады ?>
 							<span class="pcard_price"><?=($pc_opt ? t::w('Retail', 'Бөлшек').' ' : '')?><?=number_format((int)$product_d['price'], 0, '', ' ')?> ₸</span>
 							<? if ($pc_opt && (int)$product_d['opt_price'] > 0): ?><span class="pcard_price"><?=t::w('Wholesale', 'Көтерме')?> <?=number_format((int)$product_d['opt_price'], 0, '', ' ')?> ₸</span><? endif ?>
 							<? if ($product_d['arh']): ?><span class="pcard_arh"><i class="fal fa-archive"></i> <?=t::w('In archive', 'Архивте')?></span><? endif ?>
@@ -96,7 +98,7 @@
 						</div>
 					</div>
 					<label class="pcard_f">
-						<span class="pcard_l"><?=($pc_opt ? t::w('Retail price', 'Бөлшек бағасы (розница)') : t::w('Price', 'Бағасы'))?>, ₸</span>
+						<span class="pcard_l"><?=($pc_opt ? t::w('Retail price', 'Бөлшек бағасы (розница)') : ($pc_mode == 1 ? t::w('Base price', 'Негізгі баға') : t::w('Price', 'Бағасы')))?>, ₸</span>
 						<input type="text" class="pcard_in pc_price" inputmode="numeric" value="<?=(int)$product_d['price']?>">
 					</label>
 					<? if ($pc_opt): ?>
@@ -104,6 +106,32 @@
 							<span class="pcard_l"><?=t::w('Wholesale price', 'Көтерме бағасы (оптом)')?>, ₸</span>
 							<input type="text" class="pcard_in pc_opt" inputmode="numeric" value="<?=((int)$product_d['opt_price'] > 0 ? (int)$product_d['opt_price'] : '')?>" placeholder="<?=htmlspecialchars(t::w('Empty: retail price', 'Бос болса — бөлшек баға'))?>">
 						</label>
+					<? endif ?>
+					<? // Әр точканың өз бағасы (037): 2+ точкалы компанияда. Бос — точканың әдепкі бағасы (көтерме точкада оптом, әйтпесе бөлшек)
+						$pc_bp = [];
+						if ($pc_mode == 1 && mysqli_num_rows(db::query("SHOW TABLES LIKE 'product_branch_price'"))) {
+							$q = db::query("select id, name".(fun::has_col('company_branch', 'price_type') ? ", price_type" : ", 0 price_type")." from company_branch where company_id = '".(int)$company."' order by number, id");
+							while ($q && $b = mysqli_fetch_assoc($q)) $pc_bp[(int)$b['id']] = $b + ['own' => ''];
+							if (count($pc_bp) < 2) $pc_bp = [];
+							$q = $pc_bp ? db::query("select branch_id, price from product_branch_price where product_id = '".(int)$product_id."' and price > 0") : null;
+							while ($q && $x = mysqli_fetch_assoc($q)) if (isset($pc_bp[(int)$x['branch_id']])) $pc_bp[(int)$x['branch_id']]['own'] = (int)$x['price'];
+						} ?>
+					<? if ($pc_bp): ?>
+						<div class="pcard_f pcard_f_wide">
+							<span class="pcard_l"><?=t::w('Point prices', 'Точка бағалары')?></span>
+							<div class="pc_bp">
+								<? foreach ($pc_bp as $bid => $b): $def = (int)$product_d['price']; ?>
+									<label class="pc_bp_i"><span><?=htmlspecialchars($b['name'])?>, ₸</span><input type="text" class="pcard_in pc_bp_in" inputmode="numeric" data-b="<?=$bid?>" value="<?=$b['own']?>" placeholder="<?=number_format($def, 0, '', ' ')?>"></label>
+								<? endforeach ?>
+							</div>
+							<span class="pc_bp_n"><?=t::w('point_price_note', 'Бос қалса, точка негізгі бағамен сатады (сұр сан).')?></span>
+						</div>
+						<style>
+							.pc_bp{ display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+							.pc_bp_i{ display: flex; flex-direction: column; gap: 4px; }
+							.pc_bp_i span{ font-size: 13px; color: var(--bp-muted, #767c78); }
+							.pc_bp_n{ display: block; margin-top: 6px; font-size: 12px; color: var(--bp-muted, #767c78); }
+						</style>
 					<? endif ?>
 					<? if (fun::has_col('product', 'unit')): // кг-мен сату — баға 1 кг үшін, кассада салмағы жазылады ?>
 						<label class="pcard_f">
@@ -296,7 +324,7 @@
             box.querySelectorAll('.cp_i').forEach(function (x) { x.classList.toggle('k_br_act', x === b); });
             card.querySelector('.pc_catalog').value = b.dataset.id;
          });
-         document.addEventListener('input', function (e) { if (e.target.closest('.pcard .pc_price, .pcard .pc_opt')) e.target.value = e.target.value.replace(/\D+/g, ''); });
+         document.addEventListener('input', function (e) { if (e.target.closest('.pcard .pc_price, .pcard .pc_opt, .pcard .pc_bp_in')) e.target.value = e.target.value.replace(/\D+/g, ''); });
          document.addEventListener('click', function (e) {
             var sb = e.target.closest('.pcard .pc_save'); if (!sb) return;
             card = sb.closest('.pcard');
@@ -310,6 +338,7 @@
             fd.append('catalog', val('.pc_catalog'));
             fd.append('price', val('.pc_price'));
             if (card.querySelector('.pc_opt')) fd.append('opt_price', val('.pc_opt'));
+            card.querySelectorAll('.pc_bp_in').forEach(function (x) { fd.append('bp[' + x.dataset.b + ']', x.value) });
             if (card.querySelector('.pc_desc')) fd.append('description', val('.pc_desc'));
             if (card.querySelector('.pc_unit')) fd.append('unit', val('.pc_unit'));
             if (card.querySelector('.pc_article')) fd.append('article', val('.pc_article'));

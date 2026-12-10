@@ -95,6 +95,7 @@
 			} elseif ($sec == 'branches') {
 				// 2026-12-05: точка бойынша бөлек мәзір, ортақ шығынды бөлу (ОПиУ)
 				if ($has('branch_menu')) $set[] = "branch_menu = '".$sw('branch_menu')."'";
+				if ($has('price_mode') && isset($_POST['price_mode'])) $set[] = "price_mode = '".((int)$_POST['price_mode'] == 1 ? 1 : 0)."'"; // 037: 0 Оптом/Розница, 1 әр точкаға бөлек баға
 				// Тапсырыс нөмірлеу: 0 точка бойынша бөлек (белгісі company_branch.code), 1 ортақ нөмір
 				if ($has('order_num_mode') && isset($_POST['order_num_mode'])) {
 					$onm = (int)$_POST['order_num_mode']; $set[] = "order_num_mode = '".(in_array($onm, [0, 1], true) ? $onm : 0)."'";
@@ -168,6 +169,11 @@
 					if ($bhas('print_width')) { $pw = (int)@$_POST['print_width']; $bset[] = "print_width = ".(in_array($pw, [58, 80]) ? "'$pw'" : 'NULL'); }
 					if ($bhas('kind') && isset($_POST['kind'])) $bset[] = "kind = '".((int)$_POST['kind'] == 2 ? 2 : 1)."'"; // 1 бренд (бір ғимарат), 2 бөлек орын
 					if ($bhas('price_type') && isset($_POST['price_type'])) $bset[] = "price_type = '".((int)$_POST['price_type'] == 1 ? 1 : 0)."'"; // 035: 0 бөлшек, 1 көтерме баға
+					if ($bhas('warehouse_id') && isset($_POST['warehouse_id'])) { // 037: точка қай складтан сатады (0 — әдепкі)
+						$wid = (int)$_POST['warehouse_id'];
+						if ($wid && !mysqli_num_rows(db::query("select id from stock_warehouse where id = '$wid' and company_id = '$cmp'"))) $wid = 0;
+						$bset[] = "warehouse_id = ".($wid ? "'$wid'" : 'NULL');
+					}
 					if ($bhas('print_title')) { $ptl = mb_substr(trim(strip_tags((string)@$_POST['print_title'])), 0, 100); $bset[] = "print_title = ".($ptl === '' ? 'NULL' : "'".$e($ptl)."'"); }
 					if (!$err && $bset) db::query("update company_branch set ".implode(', ', $bset)." where id = '$bid' and company_id = '$cmp'");
 				}
@@ -339,6 +345,16 @@
 				</div>
 				<? endif ?>
 				<? endif ?>
+				<? if ($has('price_mode') && count($br_all) > 1): $pmd = (int)$c['price_mode'] == 1 ? 1 : 0; ?>
+				<div class="lc_row">
+					<label class="cl_lbl"><?=t::w('br:Price mode', 'Баға қалай қойылады')?></label>
+					<select name="price_mode" class="cl_inp cmp_inp">
+						<option value="0"<?=($pmd == 0 ? ' selected' : '')?>><?=t::w('br:Price by type', 'Оптом / Розница бойынша')?></option>
+						<option value="1"<?=($pmd == 1 ? ' selected' : '')?>><?=t::w('br:Price per point', 'Әр точкаға бөлек баға')?></option>
+					</select>
+					<div class="cl_small"><?=t::w('br:price_mode_note', 'Оптом / Розница — тауар карточкасында бөлшек және көтерме баға, әр точка не оптом, не розница. Әр точкаға бөлек — карточкада әр точканың өз бағасы, бос қалса негізгі баға. Касса кассирдің точкасына қарап сатады.')?></div>
+				</div>
+				<? endif ?>
 				<? if ($has('branch_menu')): ?><?=$swh('branch_menu', (int)$c['branch_menu'], t::w('br:Separate menu', 'Точка бойынша бөлек мәзір'), t::w('br:separate_menu_note', 'Әр точканың өз тауары мен бағасы. Кассада оператордың точкасының мәзірі шығады; точкасы жоқ адам кассаның үстінен точка таңдайды.'))?><? endif ?>
 				<? if ($has('cost_split')): ?>
 				<div class="lc_row">
@@ -419,7 +435,19 @@
 					<div class="cl_small"><?=$h(bt::w('bt:kind_note'))?></div>
 				</div>
 				<? endif ?>
-				<? if ($bhas('price_type') && count($branches) > 1): $bpr = (int)$b['price_type'] == 1 ? 1 : 0; // 035: Оптом / Розница ?>
+				<? if ($bhas('warehouse_id') && count($branches) > 1): $bwh = (int)$b['warehouse_id']; // 037: точканың склады ?>
+				<div class="lc_row">
+					<label class="cl_lbl"><?=t::w('br:Warehouse', 'Склад')?></label>
+					<select name="warehouse_id" class="cl_inp cmp_inp">
+						<option value="0"><?=t::w('br:Default warehouse', 'Әдепкі склад')?></option>
+						<? $wq = db::query("select id, name from stock_warehouse where company_id = '$cmp' and archive = 0 order by is_default desc, name"); while ($wq && $wx = mysqli_fetch_assoc($wq)): ?>
+						<option value="<?=(int)$wx['id']?>"<?=($bwh == (int)$wx['id'] ? ' selected' : '')?>><?=$h($wx['name'])?></option>
+						<? endwhile ?>
+					</select>
+					<div class="cl_small"><?=t::w('br:warehouse_note', 'Точка тауарды осы складтан сатады, қалдығы осы складтан азаяды. Бірнеше точка бір складта бола алады (мысалы Оптом мен Розница).')?></div>
+				</div>
+				<? endif ?>
+				<? if ($bhas('price_type') && count($branches) > 1 && (int)@$c['price_mode'] != 1): $bpr = (int)$b['price_type'] == 1 ? 1 : 0; // 035: Оптом / Розница ?>
 				<div class="lc_row">
 					<label class="cl_lbl"><?=t::w('br:Price type', 'Баға түрі')?></label>
 					<select name="price_type" class="cl_inp cmp_inp"><option value="0"<?=($bpr == 0 ? ' selected' : '')?>><?=t::w('br:Retail price', 'Бөлшек баға (розница)')?></option><option value="1"<?=($bpr == 1 ? ' selected' : '')?>><?=t::w('br:Wholesale price', 'Көтерме баға (оптом)')?></option></select>
