@@ -84,7 +84,22 @@
 			} elseif ($sec == 'branches') {
 				// 2026-12-05: точка бойынша бөлек мәзір, ортақ шығынды бөлу (ОПиУ)
 				if ($has('branch_menu')) $set[] = "branch_menu = '".$sw('branch_menu')."'";
-				if ($has('price_mode') && isset($_POST['price_mode'])) $set[] = "price_mode = '".((int)$_POST['price_mode'] == 1 ? 1 : 0)."'"; // 037: 0 Оптом/Розница, 1 әр точкаға бөлек баға
+				if ($has('price_mode') && isset($_POST['price_mode'])) {
+					$pm = (int)$_POST['price_mode'] == 1 ? 1 : 0;
+					$set[] = "price_mode = '$pm'"; // 037: 0 Оптом/Розница, 1 әр точкаға бөлек баға
+					// «Әр точкаға бөлек» қосылғанда көтерме точкалар бағасыз қалмасын: өз бағасы жоқ көтерме точкаға product.opt_price көшіріледі.
+					// price_type өзгермейді, сондықтан Оптом / Розницаға қайта ауысса бәрі бұрынғыдай
+					if ($pm == 1 && $bhas('price_type') && mysqli_num_rows(db::query("SHOW TABLES LIKE 'product_branch_price'")) && fun::has_col('product', 'opt_price')) {
+						$old = (int)@mysqli_fetch_assoc(db::query("select price_mode from company where id = '$cmp'"))['price_mode'];
+						$q = db::query("select id from company_branch where company_id = '$cmp' and price_type = 1");
+						while ($q && $wb = mysqli_fetch_assoc($q)) {
+							$wid = (int)$wb['id'];
+							$empty = !mysqli_num_rows(db::query("select 1 from product_branch_price where branch_id = '$wid' limit 1"));
+							if ($old != 1 || $empty)
+								db::query("insert ignore into product_branch_price (product_id, branch_id, price) select id, '$wid', opt_price from product where company_id = '$cmp' and opt_price > 0");
+						}
+					}
+				}
 				// Тапсырыс нөмірлеу: 0 точка бойынша бөлек (белгісі company_branch.code), 1 ортақ нөмір
 				if ($has('order_num_mode') && isset($_POST['order_num_mode'])) {
 					$onm = (int)$_POST['order_num_mode']; $set[] = "order_num_mode = '".(in_array($onm, [0, 1], true) ? $onm : 0)."'";
