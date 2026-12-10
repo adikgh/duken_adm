@@ -1,0 +1,5 @@
+# GitHub-тан өзі тартылатын файлдар (config/poswin.php auto) git-ке кірмейді
+.ghcheck
+.*.part
+BerikDuken-*.zip
+BerikDuken-*.txt
