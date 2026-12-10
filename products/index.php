@@ -111,6 +111,11 @@
 					<label class="wb_fld"><span class="wb_lbl">Сату бағасы, ₸</span><input type="text" class="wb_inp pf_price" inputmode="decimal" placeholder="0" data-f="price"></label>
 					<? if ($pl_opt): ?><label class="wb_fld"><span class="wb_lbl">Көтерме баға, ₸</span><input type="text" class="wb_inp pf_opt" inputmode="decimal" placeholder="Міндетті емес" data-f="opt"></label><? endif ?>
 				</div>
+				<? if ($pl_bp): // 037: әр точкаға бөлек баға, бос болса — сату бағасы ?>
+				<div class="pf_<?=min(3, count($pl_bp))?>">
+					<? foreach ($pl_bp as $bid => $bn): ?><label class="wb_fld"><span class="wb_lbl"><?=pl::h($bn)?>, ₸</span><input type="text" class="wb_inp pf_bp" inputmode="decimal" placeholder="Сату бағасы" data-b="<?=$bid?>"></label><? endforeach ?>
+				</div>
+				<? endif ?>
 				<div class="pf_2">
 					<label class="wb_fld"><span class="wb_lbl">Артикул</span><input type="text" class="wb_inp pf_art" maxlength="64" autocomplete="off" placeholder="Міндетті емес" data-f="article"></label>
 					<label class="wb_fld"><span class="wb_lbl">Ең аз қалдық</span><input type="text" class="wb_inp pf_min" inputmode="decimal" placeholder="0 — ескертусіз" data-f="min"></label>

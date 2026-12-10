@@ -14,7 +14,15 @@
 	$cmp = (int)$company;
 	if (empty($_SESSION['stk_csrf'])) $_SESSION['stk_csrf'] = bin2hex(random_bytes(16));
 	$pl_csrf = $_SESSION['stk_csrf'];
-	$pl_opt = fun::has_col('product', 'opt_price'); // көтерме баға (008_opt_price.sql)
+	// Баға режимі (037, company.price_mode): 0 — бөлшек + көтерме баға (008_opt_price.sql), 1 — әр точкаға бөлек баға (product_branch_price)
+	$pl_mode = fun::has_col('company', 'price_mode') ? (int)@mysqli_fetch_assoc(db::query("select price_mode from company where id = '$cmp'"))['price_mode'] : 0;
+	$pl_opt = $pl_mode != 1 && fun::has_col('product', 'opt_price');
+	$pl_bp = []; // [id => name] — точкалар (тек режим 1, 2+ точка)
+	if ($pl_mode == 1 && mysqli_num_rows(db::query("SHOW TABLES LIKE 'product_branch_price'"))) {
+		$q = db::query("select id, name from company_branch where company_id = '$cmp' order by number, id");
+		while ($q && $b = mysqli_fetch_assoc($q)) $pl_bp[(int)$b['id']] = $b['name'];
+		if (count($pl_bp) < 2) $pl_bp = [];
+	}
 
 	class pl {
 		const PER = 50; // бір беттегі жол саны

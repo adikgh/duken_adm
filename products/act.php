@@ -22,6 +22,7 @@
 		if (!$p) out(false, ['msg' => 'Тауар табылмады']);
 		out(true, ['p' => ['id' => (int)$p['id'], 'name' => pl::name($p), 'cat' => (int)$p['catalog_id'], 'kg' => pl::is_kg($p['unit']) ? 1 : 0, 'unit' => un::code($p['unit']) ?: 'pc',
 			'cost' => (float)$p['cost_price'], 'price' => (int)$p['price'], 'opt' => $pl_opt && $p['opt_price'] !== null ? (int)$p['opt_price'] : '',
+			'bp' => $pl_bp ? array_map('intval', array_column(stk::all("select branch_id, price from product_branch_price where product_id = ? and price > 0", [$p['id']]), 'price', 'branch_id')) : (object)[],
 			'article' => (string)$p['article'], 'min' => (float)$p['stock_min'], 'img' => pl::img($p),
 			'bcs' => array_column(bc::codes($cmp, $p['id']), 'barcode'), 'plu' => isset($p['plu']) ? (string)$p['plu'] : '']]);
 	}
@@ -100,6 +101,12 @@
 			stk::q("update product set catalog_id = ?, unit = ?, cost_price = ?, price = ?, article = ?, stock_min = ?, upd_dt = now() where id = ? and company_id = ?",
 				[$cid ?: null, $unit, round((float)$cost, 2), (string)(int)round((float)$price), $art !== '' ? $art : null, round((float)$min, 3), $id, $cmp]);
 			if ($pl_opt) stk::q("update product set opt_price = ? where id = ?", [$opt === null ? null : (int)round($opt), $id]);
+			if ($pl_bp && is_array(@$_POST['bp'])) foreach ($_POST['bp'] as $bid => $bv) { // 037: точка бағасы, бос — өшеді (сату бағасымен сатылады)
+				$bid = (int)$bid; if (!isset($pl_bp[$bid])) continue;
+				$bv = pl::num($bv); $bv = $bv === false || $bv === null ? 0 : (int)round($bv);
+				if ($bv > 0) stk::q("insert into product_branch_price (product_id, branch_id, price) values (?, ?, ?) on duplicate key update price = ?", [$id, $bid, $bv, $bv]);
+				else stk::q("delete from product_branch_price where product_id = ? and branch_id = ?", [$id, $bid]);
+			}
 			if ($plu !== false) stk::q("update product set plu = ? where id = ?", [$plu, $id]);
 			if (bc::ok()) {
 				$have = array_column(bc::codes($cmp, $id), 'barcode', 'id');

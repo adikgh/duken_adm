@@ -193,6 +193,7 @@
 		$$('.pf_unit', pop).forEach(function (r) { r.checked = (p.unit || (p.kg ? 'kg' : 'pc')) === r.value; });
 		f('.pf_cost').value = p.cost ? p.cost : ''; f('.pf_price').value = p.price ? p.price : '';
 		if (f('.pf_opt')) f('.pf_opt').value = p.opt === '' || p.opt == null ? '' : p.opt;
+		$$('.pf_bp', pop).forEach(function (x) { var v = (p.bp || {})[x.dataset.b]; x.value = v ? v : ''; });
 		f('.pf_art').value = p.article || ''; f('.pf_min').value = p.min ? p.min : '';
 		if (f('.pf_plu')) { f('.pf_plu').value = p.plu || ''; pluShow(); }
 		bcs = (p.bcs || []).slice(); bcDraw(); bcErr(''); f('.pf_bc_in').value = '';
@@ -230,6 +231,7 @@
 				unit: ($('.pf_unit:checked', pop) || {}).value || 'pc', cost: f('.pf_cost').value, price: f('.pf_price').value,
 				article: f('.pf_art').value, min: f('.pf_min').value, bcs: JSON.stringify(bcs) };
 			if (f('.pf_opt')) d.opt = f('.pf_opt').value;
+			$$('.pf_bp', pop).forEach(function (x) { d['bp[' + x.dataset.b + ']'] = x.value; });
 			if (f('.pf_plu')) d.plu = f('.pf_plu').value;
 			busy = true; sb.classList.add('wb_btn_wait');
 			post('save', d).then(function (r) {
@@ -251,5 +253,5 @@
 		});
 	});
 	if (f('.pf_plu')) f('.pf_plu').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
-	$$('.pf_cost, .pf_price, .pf_opt, .pf_min, .pb_v').forEach(function (i) { i.addEventListener('input', function () { this.value = this.value.replace(/[^\d.,\-−]/g, ''); }); });
+	$$('.pf_cost, .pf_price, .pf_opt, .pf_bp, .pf_min, .pb_v').forEach(function (i) { i.addEventListener('input', function () { this.value = this.value.replace(/[^\d.,\-−]/g, ''); }); });
 })();
