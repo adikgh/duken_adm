@@ -155,6 +155,18 @@
 		if ($br && !stk::row("select id from company_branch where id = ? and company_id = ?", [$br, $cmp])) $br = 0;
 		$def = (int)@$_POST['def'] ? 1 : 0;
 		if ($id && !stk::warehouse($id, $cmp)) out(false, ['msg' => 'Склад табылмады']);
+		// 037: точкалар өз складын таңдайды (company_branch.warehouse_id). Негізгі склад — компанияда біреу
+		if (isset($_POST['pts']) && stk::row("SHOW COLUMNS FROM company_branch LIKE 'warehouse_id'")) {
+			if ($id) stk::q("update stock_warehouse set name = ?, is_default = ? where id = ?", [$name, $def, $id]);
+			else { stk::q("insert into stock_warehouse (company_id, branch_id, name, is_default) values (?, null, ?, ?)", [$cmp, $name, $def]); $id = stk::id(); }
+			if ($def) stk::q("update stock_warehouse set is_default = 0 where company_id = ? and id <> ?", [$cmp, $id]);
+			$ids = array_filter(array_map('intval', explode(',', (string)$_POST['pts'])));
+			foreach (stk::all("select id, warehouse_id from company_branch where company_id = ?", [$cmp]) as $b) {
+				if (in_array((int)$b['id'], $ids, true)) stk::q("update company_branch set warehouse_id = ? where id = ?", [$id, $b['id']]);
+				elseif ((int)$b['warehouse_id'] === $id) stk::q("update company_branch set warehouse_id = null where id = ?", [$b['id']]);
+			}
+			out(true, ['id' => $id]);
+		}
 		if ($id) stk::q("update stock_warehouse set name = ?, branch_id = ?, is_default = ? where id = ?", [$name, $br ?: null, $def, $id]);
 		else { stk::q("insert into stock_warehouse (company_id, branch_id, name, is_default) values (?, ?, ?, ?)", [$cmp, $br ?: null, $name, $def]); $id = stk::id(); }
 		// бір точкада бір әдепкі склад

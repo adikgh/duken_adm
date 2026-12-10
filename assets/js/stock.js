@@ -203,7 +203,9 @@
 	if (form) {
 		var nm = form.querySelector('.stk_wh_name'), br = form.querySelector('.stk_wh_br'), df = form.querySelector('.stk_wh_def');
 		var cancel = form.querySelector('.stk_wh_cancel');
-		function reset() { form.setAttribute('data-id', 0); form.querySelector('.stk_wh_form_h').textContent = 'Жаңа склад'; nm.value = ''; br.value = 0; df.value = 0; cancel.classList.add('dsp_n'); }
+		var pts = form.querySelectorAll('.stk_wh_pts input'); // 037: точкалар осы складтан сатады
+		function setPts(v) { var a = (v || '').split(','); pts.forEach(function (x) { x.checked = a.indexOf(x.value) > -1; }); }
+		function reset() { form.setAttribute('data-id', 0); form.querySelector('.stk_wh_form_h').textContent = 'Жаңа склад'; nm.value = ''; if (br) br.value = 0; df.value = 0; setPts(''); cancel.classList.add('dsp_n'); }
 		cancel.addEventListener('click', reset);
 		page.addEventListener('click', function (e) {
 			var ed = e.target.closest('.stk_wh_edit'), ar = e.target.closest('.stk_wh_arch');
@@ -211,7 +213,7 @@
 				var tr = ed.closest('.wb_tr');
 				form.setAttribute('data-id', tr.getAttribute('data-id'));
 				form.querySelector('.stk_wh_form_h').textContent = 'Складты өзгерту';
-				nm.value = tr.getAttribute('data-name'); br.value = tr.getAttribute('data-br'); df.value = tr.getAttribute('data-def');
+				nm.value = tr.getAttribute('data-name'); if (br) br.value = tr.getAttribute('data-br'); df.value = tr.getAttribute('data-def'); setPts(tr.getAttribute('data-pts'));
 				cancel.classList.remove('dsp_n'); nm.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
 			}
 			if (ar) {
@@ -220,7 +222,10 @@
 		});
 		form.querySelector('.stk_wh_save').addEventListener('click', function () {
 			var b = this; wait(b, true);
-			api('wh_save', { id: form.getAttribute('data-id'), name: nm.value, br: br.value, def: df.value }).then(function (r) {
+			var d = { id: form.getAttribute('data-id'), name: nm.value, def: df.value };
+			if (br) d.br = br.value;
+			else d.pts = Array.prototype.filter.call(pts, function (x) { return x.checked; }).map(function (x) { return x.value; }).join(',') || '0';
+			api('wh_save', d).then(function (r) {
 				wait(b, false); if (r.ok) location.reload(); else say(r.msg);
 			});
 		});
