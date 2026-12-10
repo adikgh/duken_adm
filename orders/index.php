@@ -128,11 +128,6 @@
 										<div class="or_more" data-more="+<?=$number - 2?> тағы" data-less="Жасыру"><span>+<?=$number - 2?> тағы</span><i class="far fa-chevron-down"></i></div>
 										<? endif ?>
 									</div>
-									<? if ($o_db): ?>
-									<div class="or_badges">
-										<span class="or_bdg or_bdg_d"><i class="far fa-hand-holding-usd"></i> Қарыз <?=or_money($o_db)?></span>
-									</div>
-									<? endif ?>
 									<div class="or_paybox">
 										<?=or_tot_html(or_tot($buy_d, $items_sum, $o_rt))?>
 									</div>

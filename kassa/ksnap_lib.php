@@ -415,7 +415,7 @@
 			}
 			$pay = '';
 			$a['pay_debt'] = (int)$a['total'] - (int)$a['kept'] - (int)$a['pay_cash'] - (int)$a['pay_qr'] - (int)$a['pay_transfer'] - (int)@$a['pay_bank']; // қарызға: сурет бағандарынан
-			foreach (['pay_bank' => 'Аударым', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта', 'pay_cash' => 'Қолма-қол', 'pay_debt' => 'Қарызға'] as $k => $nm)
+			foreach (['pay_bank' => 'Аударым', 'pay_qr' => 'Kaspi QR', 'pay_transfer' => 'Карта', 'pay_cash' => 'Қолма-қол'] as $k => $nm)
 				if ((int)@$a[$k]) $pay .= "  • $nm: " . tgr_money($a[$k]) . "\n";
 			if ($pay !== '') $s .= "\n<b>Төлем түрлері:</b>\n" . $pay;
 			if (!empty($rows['ret']) && (int)$rows['ret']['number'] > 0) $s .= "\n<b>Қайтару:</b> " . (int)$rows['ret']['number'] . ' · −' . tgr_money($rows['ret']['total']) . " (түсімнен шегерілген)\n";

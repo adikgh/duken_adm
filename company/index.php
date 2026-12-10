@@ -34,9 +34,10 @@
 	$bhas = function ($c) use ($bc) { return isset($bc[$c]); };
 
 	// Точка төлем түрлері (kassa-win оқиды: branch.pay_types). transfer = КАРТА, bank = Перевод (036). Реті — кассадағыдай
-	$pays = ['bank' => 'cs:Bank', 'qr' => 'Kaspi QR', 'transfer' => 'cs:Card', 'cash' => 'cs:Cash', 'mix' => 'cs:Mixed', 'unpaid' => 'cs:Unpaid'];
-	if (!paytp::bank_ok()) unset($pays['bank']);
-	foreach (paytp::off($cmp) as $pk0) unset($pays[$pk0 == 'mixed' ? 'mix' : $pk0]); // компанияда өшірілген түр точкада да жоқ
+	// Бір ғана баптау осы (2026-12-10): Аударым, Kaspi QR, Карта, Қолма-қол, Аралас — paytp::ORDER, атаулары paytp::name. «Төленбеген» (қарыз) алынды.
+	// Сақтау кілті 'mix' (бұрынғыдай, kassa-win үшін) = 'mixed'. pay_bank бағаны жоқ болса Аударым сұр (036 салу керек)
+	$pays = []; foreach (paytp::ORDER as $pk0) $pays[$pk0 == 'mixed' ? 'mix' : $pk0] = paytp::name($pk0);
+	$bank_na = !paytp::bank_ok();
 	// «Қарызға сату» қосқышы: тек Создатель / Директор / Басқарушы (1, 2, 3)
 	$can_debt = in_array((int)@$user_right['positions_id'], [1, 2, 3], true);
 	$reds = [0, 5, 10];
@@ -72,18 +73,6 @@
 				if ($has('multi_cart')) $set[] = "multi_cart = '".$sw('multi_cart')."'";
 				if ($has('multi_cart') && $has('multi_cart_max') && isset($_POST['multi_cart_max'])) $set[] = "multi_cart_max = '".max(2, min(15, (int)$_POST['multi_cart_max']))."'";
 			// Telegram (chat_send, chat_id) — тек dev өзгертеді, мұнда сақталмайды
-			} elseif ($sec == 'pay' && $has('pay_off') && $can_debt) {
-				// 2026-12-09: «Төлем түрлері» (036) — бүкіл компания: веб касса, Windows касса (API company.pay_types), сервер тексеруі
-				$base = array_values(array_diff(paytp::ORDER, ['mixed'])); if (!paytp::bank_ok()) $base = array_values(array_diff($base, ['bank']));
-				$on = array_values(array_filter($base, function ($k) use ($sw) { return $sw('pt_'.$k); }));
-				$mx = $sw('pt_mixed');
-				if (!$on) $err = $w('cs:Pay one');
-				elseif ($mx && count($on) < 2) $err = $w('cs:Mix two');
-				else {
-					$off = array_values(array_diff(paytp::ORDER, $on, $mx ? ['mixed'] : []));
-					if (!paytp::bank_ok()) $off = array_values(array_diff($off, ['bank']));
-					$set[] = "pay_off = '".implode(',', $off)."'";
-				}
 			} elseif ($sec == 'wbar' && $has('wb_on')) {
 				// 2026-12-09: таразы жапсырмасының штрихкоды (012_weight_barcode.sql)
 				require_once __DIR__.'/../config/barcode.php';
@@ -160,10 +149,12 @@
 					if ($bhas('address')) $bset[] = "address = '".$e(mb_substr(trim(strip_tags((string)@$_POST['address'])), 0, 255))."'";
 					if ($bhas('pay_types')) {
 						$pt = array_values(array_intersect(array_keys($pays), (array)@$_POST['pay_types']));
+						if ($bank_na) $pt = array_values(array_diff($pt, ['bank']));
 						if (!$pt) $err = $w('cs:Pay one');
 						else {
 							$bset[] = "pay_types = ".(count($pt) == count($pays) ? 'NULL' : "'".implode(',', $pt)."'"); // бәрі белгіленсе — бос (барлығы)
-							if ($bhas('pay_default')) { $pd = (string)@$_POST['pay_default']; $bset[] = "pay_default = ".(in_array($pd, $pt, true) ? "'$pd'" : 'NULL'); }
+							// әдепкі: таңдалғаны қосулы болса — сол, әйтпесе Қолма-қол, ол да өшірулі болса — бірінші қосулы
+							if ($bhas('pay_default')) { $pd = (string)@$_POST['pay_default']; if (!in_array($pd, $pt, true)) $pd = in_array('cash', $pt, true) ? 'cash' : $pt[0]; $bset[] = "pay_default = '$pd'"; }
 						}
 					}
 					if ($bhas('print_width')) { $pw = (int)@$_POST['print_width']; $bset[] = "print_width = ".(in_array($pw, [58, 80]) ? "'$pw'" : 'NULL'); }
@@ -458,10 +449,11 @@
 				<div class="lc_row">
 					<label class="cl_lbl"><?=$w('cs:Pay types')?></label>
 					<div class="cmp_checks">
-						<? foreach ($pays as $pk => $pn): ?>
-							<label class="cmp_chk"><input type="checkbox" name="pay_types[]" value="<?=$pk?>"<?=(in_array($pk, $bpt) ? ' checked' : '')?>><span><?=(strpos($pn, 'cs:') === 0 ? $w($pn) : $pn)?></span></label>
+						<? foreach ($pays as $pk => $pn): $na = $pk == 'bank' && $bank_na; ?>
+							<label class="cmp_chk"<?=($na ? ' title="036_pay_bank.sql" style="opacity:.5"' : '')?>><input type="checkbox" name="pay_types[]" value="<?=$pk?>"<?=(!$na && in_array($pk, $bpt) ? ' checked' : '')?><?=($na ? ' disabled' : '')?>><span><?=$h($pn)?></span></label>
 						<? endforeach ?>
 					</div>
+					<? if ($bank_na): ?><div class="cl_small" style="color:#b42318"><?=t::w('«Bank transfer» needs migration 036_pay_bank.sql.', 'Аударым (Перевод) үшін 036_pay_bank.sql миграциясын салыңыз.')?></div><? endif ?>
 					<div class="cl_small"><?=$w('cs:pay_note')?></div>
 				</div>
 				<? if ($bhas('pay_default')): $bpd = (string)@$b['pay_default']; ?>
@@ -469,7 +461,7 @@
 					<label class="cl_lbl"><?=$w('cs:Pay default')?></label>
 					<select name="pay_default" class="cl_inp cmp_inp cmp_pdef">
 						<option value=""><?=$w('cs:Not selected')?></option>
-						<? foreach ($pays as $pk => $pn): ?><option value="<?=$pk?>"<?=($bpd === $pk ? ' selected' : '')?><?=(!in_array($pk, $bpt) ? ' disabled' : '')?>><?=(strpos($pn, 'cs:') === 0 ? $w($pn) : $pn)?></option><? endforeach ?>
+						<? foreach ($pays as $pk => $pn): ?><option value="<?=$pk?>"<?=($bpd === $pk ? ' selected' : '')?><?=(!in_array($pk, $bpt) || ($pk == 'bank' && $bank_na) ? ' disabled' : '')?>><?=$h($pn)?></option><? endforeach ?>
 					</select>
 				</div>
 				<? endif ?>
@@ -577,20 +569,6 @@
 			</div>
 			<?=$save?>
 		</form>
-
-		<? // 3б. Төлем түрлері (036): бүкіл компанияға. Тек Директор / Басқарушы ?>
-		<? if ($has('pay_off') && $can_debt): $p_off = array_map('trim', explode(',', (string)$c['pay_off'])); ?>
-		<?=$form('pay')?>
-			<div class="cl_box_h"><div><i class="fal fa-wallet"></i> <?=$w('cs:Pay types')?></div></div>
-			<div class="lc_body">
-				<div class="cl_small"><?=$w('cs:pay_types_note')?></div>
-				<? foreach (paytp::ORDER as $pk): if ($pk == 'bank' && !paytp::bank_ok()) continue; ?>
-				<?=$swh('pt_'.$pk, !in_array($pk, $p_off, true), $h(paytp::name($pk)), $pk == 'mixed' ? $w('cs:mix_note') : ($pk == 'cash' ? $w('cs:cash_def_note') : ''))?>
-				<? endforeach ?>
-			</div>
-			<?=$save?>
-		</form>
-		<? endif ?>
 
 		<? // 4. Таразы жапсырмасы (салмақты штрихкод) ?>
 		<? if ($has('wb_on')): $wo = (int)$c['wb_on']; $wty = $c['wb_type'] === 'price' ? 'price' : 'weight'; ?>
