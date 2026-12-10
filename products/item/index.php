@@ -59,7 +59,9 @@
 						<div class="pcard_name"><?=fun::name_html($product_d['name_kz'] ?: $product_d['name_ru'])?></div>
 						<div class="pcard_sub">
 							<span><i class="fal fa-folder"></i> <?=($catalog_d ? htmlspecialchars($catalog_d['name_'.$lang] ?: $catalog_d['name_ru']) : t::w('No catalog', 'Каталогсыз'))?></span>
-							<span class="pcard_price"><?=number_format((int)$product_d['price'], 0, '', ' ')?> ₸</span>
+							<? $pc_opt = fun::has_col('product', 'opt_price'); // көтерме баға (008): Оптом точкасы осы бағамен сатады ?>
+							<span class="pcard_price"><?=($pc_opt ? t::w('Retail', 'Бөлшек').' ' : '')?><?=number_format((int)$product_d['price'], 0, '', ' ')?> ₸</span>
+							<? if ($pc_opt && (int)$product_d['opt_price'] > 0): ?><span class="pcard_price"><?=t::w('Wholesale', 'Көтерме')?> <?=number_format((int)$product_d['opt_price'], 0, '', ' ')?> ₸</span><? endif ?>
 							<? if ($product_d['arh']): ?><span class="pcard_arh"><i class="fal fa-archive"></i> <?=t::w('In archive', 'Архивте')?></span><? endif ?>
 						</div>
 					</div>
@@ -94,9 +96,15 @@
 						</div>
 					</div>
 					<label class="pcard_f">
-						<span class="pcard_l"><?=t::w('Price', 'Бағасы')?>, ₸</span>
+						<span class="pcard_l"><?=($pc_opt ? t::w('Retail price', 'Бөлшек бағасы (розница)') : t::w('Price', 'Бағасы'))?>, ₸</span>
 						<input type="text" class="pcard_in pc_price" inputmode="numeric" value="<?=(int)$product_d['price']?>">
 					</label>
+					<? if ($pc_opt): ?>
+						<label class="pcard_f">
+							<span class="pcard_l"><?=t::w('Wholesale price', 'Көтерме бағасы (оптом)')?>, ₸</span>
+							<input type="text" class="pcard_in pc_opt" inputmode="numeric" value="<?=((int)$product_d['opt_price'] > 0 ? (int)$product_d['opt_price'] : '')?>" placeholder="<?=htmlspecialchars(t::w('Empty: retail price', 'Бос болса — бөлшек баға'))?>">
+						</label>
+					<? endif ?>
 					<? if (fun::has_col('product', 'unit')): // кг-мен сату — баға 1 кг үшін, кассада салмағы жазылады ?>
 						<label class="pcard_f">
 							<span class="pcard_l"><?=t::w('Sold by', 'Қалай сатылады')?></span>
@@ -288,7 +296,7 @@
             box.querySelectorAll('.cp_i').forEach(function (x) { x.classList.toggle('k_br_act', x === b); });
             card.querySelector('.pc_catalog').value = b.dataset.id;
          });
-         document.addEventListener('input', function (e) { if (e.target.closest('.pcard .pc_price')) e.target.value = e.target.value.replace(/\D+/g, ''); });
+         document.addEventListener('input', function (e) { if (e.target.closest('.pcard .pc_price, .pcard .pc_opt')) e.target.value = e.target.value.replace(/\D+/g, ''); });
          document.addEventListener('click', function (e) {
             var sb = e.target.closest('.pcard .pc_save'); if (!sb) return;
             card = sb.closest('.pcard');
@@ -301,6 +309,7 @@
             fd.append('name_ru', val('.pc_name_ru'));
             fd.append('catalog', val('.pc_catalog'));
             fd.append('price', val('.pc_price'));
+            if (card.querySelector('.pc_opt')) fd.append('opt_price', val('.pc_opt'));
             if (card.querySelector('.pc_desc')) fd.append('description', val('.pc_desc'));
             if (card.querySelector('.pc_unit')) fd.append('unit', val('.pc_unit'));
             if (card.querySelector('.pc_article')) fd.append('article', val('.pc_article'));

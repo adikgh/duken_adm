@@ -160,6 +160,8 @@
 					$a = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$_POST['article']))), 0, 64);
 					$desc_sql .= ", `article` = ".($a === '' ? "NULL" : "'".mysqli_real_escape_string(db::$connect, $a)."'");
 				}
+				// көтерме баға (Оптом точкасы): бос не 0 болса NULL — бөлшек бағамен сатылады
+				if (isset($_POST['opt_price']) && fun::has_col('product', 'opt_price')) { $op = (int)preg_replace('/\D+/', '', (string)$_POST['opt_price']); $desc_sql .= ", `opt_price` = ".($op > 0 ? "'$op'" : "NULL"); }
 				if (isset($_POST['unit']) && fun::has_col('product', 'unit')) $desc_sql .= ", `unit` = ".(@$_POST['unit'] === 'kg' ? "'kg'" : "NULL"); // Опт: кг-мен сату
 				// точка (company.branch_menu): тағам міндетті түрде бір точкада
 				require_once __DIR__.'/../../config/pbranch.php';
